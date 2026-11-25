@@ -36,6 +36,7 @@ $hoje = gmdate('Y-m-d');
 $urls = [
     ['loc' => $base . '/', 'changefreq' => 'daily', 'priority' => '1.0', 'lastmod' => $hoje],
     ['loc' => $base . '/marketplace.html', 'changefreq' => 'daily', 'priority' => '1.0', 'lastmod' => $hoje],
+    ['loc' => $base . '/vender.html', 'changefreq' => 'weekly', 'priority' => '0.9', 'lastmod' => $hoje],
     ['loc' => $base . '/cadastro.html', 'changefreq' => 'weekly', 'priority' => '0.9', 'lastmod' => $hoje],
     ['loc' => $base . '/hamburgueres.html', 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => $hoje],
     ['loc' => $base . '/porcoes.html', 'changefreq' => 'weekly', 'priority' => '0.7', 'lastmod' => $hoje],

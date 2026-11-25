@@ -115,7 +115,7 @@ if ($decodedPath === '/' || $decodedPath === '') {
     $akiServeHtmlWithSeo(__DIR__ . '/marketplace.html');
     return true;
 }
-if ($decodedPath === '/marketplace.html' || $decodedPath === '/cadastro.html' || $decodedPath === '/termos.html' || $decodedPath === '/privacidade.html') {
+if ($decodedPath === '/marketplace.html' || $decodedPath === '/cadastro.html' || $decodedPath === '/vender.html' || $decodedPath === '/termos.html' || $decodedPath === '/privacidade.html') {
     $akiServeHtmlWithSeo(__DIR__ . $decodedPath);
     return true;
 }
