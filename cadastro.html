@@ -571,6 +571,7 @@
             const btnDemoEntrar = document.getElementById('btn-entrar-demo-apresentacao');
             if (btnDemoEntrar) {
                 btnDemoEntrar.addEventListener('click', function () {
+                    modoEntrar();
                     const uEl = document.getElementById('entrar-empresa-user');
                     const pEl = document.getElementById('entrar-empresa-pass');
                     if (uEl) uEl.value = 'demo';
@@ -580,6 +581,10 @@
                         else formEntrar.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
                     }
                 });
+                const modoUrl = new URLSearchParams(window.location.search).get('modo');
+                if (modoUrl === 'demo') {
+                    setTimeout(() => btnDemoEntrar.click(), 150);
+                }
             }
 
             function validarCnpjMath(cnpj) {

@@ -440,7 +440,7 @@
         });
 
         const ctrlTimeout = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timerTimeout = ctrlTimeout ? setTimeout(() => ctrlTimeout.abort(), 6000) : null;
+        const timerTimeout = ctrlTimeout ? setTimeout(() => ctrlTimeout.abort(), 1500) : null;
         const fetchOpts = ctrlTimeout ? { signal: ctrlTimeout.signal } : {};
 
         Promise.all([
@@ -818,25 +818,6 @@
             ],
         },
         {
-            slug: 'demo-mercado-central',
-            nome: 'Mercado & Adega Central',
-            nicho: 'mercado',
-            nicho_rotulo: 'Mercado',
-            cidade: 'Rio de Janeiro',
-            bairro: 'Centro',
-            aberto: true,
-            tempo_medio_min: 35,
-            taxa_entrega_base: 0.0,
-            nota_media: 4.8,
-            total_avaliacoes: 29,
-            cor_primaria: '#14532D',
-            itens: [
-                { id: 'dm1', nome: 'Arroz Tipo 1 (5kg)', preco: 26.90, desc: 'Pacote 5kg selecionado.' },
-                { id: 'dm2', nome: 'Pack Cerveja Lata (12 un)', preco: 38.00, desc: 'Pilsen 350ml gelada.' },
-                { id: 'dm3', nome: 'Água Mineral 1,5L', preco: 4.50, desc: 'Sem gás.' },
-            ],
-        },
-        {
             slug: 'demo-pet-amigo',
             nome: 'Pet Shop Amigo Fiel',
             nicho: 'petshop',
@@ -853,6 +834,25 @@
                 { id: 'dp1', nome: 'Ração Premium Cães Adultos (10kg)', preco: 119.90, desc: 'Sabor carne e cereais.' },
                 { id: 'dp2', nome: 'Areia Higiênica Gatos (4kg)', preco: 24.90, desc: 'Controle de odores.' },
                 { id: 'dp3', nome: 'Petisco Natural Frango', preco: 14.50, desc: 'Pacote 80g.' },
+            ],
+        },
+        {
+            slug: 'demo-moda-variedades',
+            nome: 'Moda & Variedades do Bairro',
+            nicho: 'moda',
+            nicho_rotulo: 'Roupas & Variedades',
+            cidade: 'Rio de Janeiro',
+            bairro: 'Centro',
+            aberto: true,
+            tempo_medio_min: 35,
+            taxa_entrega_base: 0.0,
+            nota_media: 4.8,
+            total_avaliacoes: 29,
+            cor_primaria: '#14532D',
+            itens: [
+                { id: 'dm1', nome: 'Camiseta Básica Algodão (M/G)', preco: 49.90, desc: '100% algodão, várias cores.' },
+                { id: 'dm2', nome: 'Garrafa Térmica Inox 500ml', preco: 39.90, desc: 'Conserva gelado ou quente.' },
+                { id: 'dm3', nome: 'Kit Meias Esportivas (3 pares)', preco: 24.90, desc: 'Tamanho único.' },
             ],
         },
     ];
@@ -890,7 +890,7 @@
             const ehComida = ['lanchonete', 'pizzaria'].includes(loja.nicho);
 
             body.innerHTML = '<div style="padding:20px;">'
-                + '<span style="display:inline-block;background:#FEF3C7;color:#92400E;font-weight:800;font-size:0.78rem;padding:4px 10px;border-radius:999px;margin-bottom:8px;">Loja Modelo • Demonstração</span>'
+                + '<span style="display:inline-block;background:#FEF3C7;color:#92400E;font-weight:800;font-size:0.78rem;padding:4px 10px;border-radius:999px;margin-bottom:8px;">Loja Exemplo • Demonstração</span>'
                 + '<h2 style="margin:0 0 4px;">' + esc(loja.nome) + '</h2>'
                 + '<p style="margin:0 0 14px;color:#475569;">' + esc(loja.nicho_rotulo) + ' · ' + esc(loja.bairro) + ', ' + esc(loja.cidade) + ' · ' + (frete === 0 ? 'Entrega grátis' : 'Entrega ' + brl(frete)) + '</p>'
                 + '<h3 style="margin:0 0 8px;">' + (ehComida ? 'Cardápio de demonstração' : 'Catálogo de demonstração') + '</h3>'
@@ -957,7 +957,7 @@
                     + '<div class="mkt-card-capa" style="background:linear-gradient(135deg,' + d.cor_primaria + ',#0F172A);">'
                     + '<div class="mkt-card-capa-badges">'
                     + '<span class="mkt-status on">Aberta agora</span>'
-                    + '<span style="background:#FEF3C7;color:#92400E;font-weight:800;font-size:0.75rem;padding:4px 10px;border-radius:999px;">Loja Modelo • Demonstração</span>'
+                    + '<span style="background:#FEF3C7;color:#92400E;font-weight:800;font-size:0.75rem;padding:4px 10px;border-radius:999px;">Loja Exemplo • Demonstração</span>'
                     + '</div></div>'
                     + '<div class="mkt-card-body">'
                     + '<div class="mkt-card-head"><div class="mkt-logo" style="color:' + d.cor_primaria + ';">' + d.nome.slice(0, 1) + '</div>'
