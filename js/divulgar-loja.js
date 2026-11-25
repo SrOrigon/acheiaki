@@ -206,3 +206,156 @@
         iniciarKitDivulgacao();
     }
 })();
+
+/* =========================================================
+   ONBOARDING 3 PASSOS + QR CODE PNG + 3 MODELOS DE DIVULGAÇÃO
+   ========================================================= */
+(function () {
+    'use strict';
+
+    function slugAtual() {
+        if (window.PedidoZapTenant && typeof window.PedidoZapTenant.getSlug === 'function') {
+            return window.PedidoZapTenant.getSlug() || 'default';
+        }
+        return sessionStorage.getItem('pedidozap_tenant_slug') || 'default';
+    }
+
+    function urlAtual() {
+        const slug = slugAtual();
+        return (!slug || slug === 'default')
+            ? (window.location.origin + '/index.html')
+            : (window.location.origin + '/loja/' + encodeURIComponent(slug) + '/');
+    }
+
+    function nomeAtual() {
+        const inp = document.getElementById('input-nome-loja');
+        return (inp && inp.value && inp.value.trim()) || window.NOME_LOJA || 'Nossa Loja';
+    }
+
+    function gerarMensagensProntas() {
+        const nome = nomeAtual();
+        const url = urlAtual();
+        return {
+            transmissao: 'Oi! Agora você pode pedir direto na ' + nome + ' pelo nosso link próprio, sem taxas de aplicativo: ' + url,
+            bio: 'Peça direto sem taxa de app 👇 ' + url,
+            semtaxa: 'Na ' + nome + ' você paga o preço normal de balcão, sem taxa extra de aplicativo! Peça aqui: ' + url,
+        };
+    }
+
+    function atualizarOnboarding3Passos() {
+        const slug = slugAtual();
+        const box = document.getElementById('aki-express-checklist');
+        if (!box) return;
+
+        const wppVal = (document.getElementById('input-whatsapp') && document.getElementById('input-whatsapp').value.replace(/\D/g, '')) || '';
+        const logoVal = (document.getElementById('input-logo-url') && document.getElementById('input-logo-url').value.trim()) || window.LOGO_LOJA || '';
+        const p1 = wppVal.length >= 10 && logoVal.length > 0;
+
+        const cardapio = (window.APP_CONFIG && window.APP_CONFIG.CARDAPIO) || window.CARDAPIO || {};
+        let totalProds = 0;
+        Object.keys(cardapio).forEach(function (k) {
+            if (Array.isArray(cardapio[k])) totalProds += cardapio[k].length;
+        });
+        const p2 = totalProds >= 3;
+        const p3 = localStorage.getItem('aki_onb_link_copiado_' + slug) === '1';
+
+        const feitos = (p1 ? 1 : 0) + (p2 ? 1 : 0) + (p3 ? 1 : 0);
+        const pct = Math.round((feitos / 3) * 100);
+        const bar = document.getElementById('aki-onb-progresso-bar');
+        const txt = document.getElementById('aki-onb-progresso-txt');
+        const prodCnt = document.getElementById('aki-onb-prod-cnt');
+        if (bar) bar.style.width = pct + '%';
+        if (txt) txt.textContent = feitos + ' de 3 concluídos';
+        if (prodCnt) prodCnt.textContent = totalProds + ' produto(s) cadastrado(s) (mínimo 3).';
+
+        [[1, p1], [2, p2], [3, p3]].forEach(function (par) {
+            const card = document.getElementById('aki-onb-step-' + par[0]);
+            const ico = document.getElementById('aki-onb-ico-' + par[0]);
+            if (card) card.style.borderColor = par[1] ? '#16A34A' : '#C7D2FE';
+            if (ico) ico.textContent = par[1] ? '✓' : (par[0] + '.');
+        });
+
+        const url = urlAtual();
+        const prev = document.getElementById('aki-exp-link-preview');
+        if (prev) prev.textContent = url.replace(/^https?:\/\//, '');
+    }
+
+    function inicializarKitDivulgacao() {
+        const url = urlAtual();
+        const qrBox = document.getElementById('aki-div-qrcode');
+        if (qrBox && window.QRCode && !qrBox.dataset.rendered) {
+            qrBox.innerHTML = '';
+            new window.QRCode(qrBox, { text: url, width: 148, height: 148, colorDark: '#0F172A', colorLight: '#FFFFFF' });
+            qrBox.dataset.rendered = '1';
+        }
+
+        const tpls = gerarMensagensProntas();
+        ['transmissao', 'bio', 'semtaxa'].forEach(function (k) {
+            const el = document.getElementById('aki-tpl-' + k);
+            if (el) el.textContent = tpls[k];
+        });
+
+        document.querySelectorAll('[data-div-tpl]').forEach(function (btn) {
+            if (btn.dataset.wired) return;
+            btn.dataset.wired = '1';
+            btn.addEventListener('click', function () {
+                const atual = gerarMensagensProntas()[btn.dataset.divTpl] || '';
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(atual);
+                }
+                const fb = document.getElementById('aki-div-feedback');
+                if (fb) { fb.textContent = 'Texto copiado! Agora cole no WhatsApp ou Instagram.'; fb.hidden = false; }
+                localStorage.setItem('aki_onb_link_copiado_' + slugAtual(), '1');
+                atualizarOnboarding3Passos();
+            });
+        });
+
+        const btnPng = document.getElementById('aki-div-btn-qr-png');
+        if (btnPng && !btnPng.dataset.wired) {
+            btnPng.dataset.wired = '1';
+            btnPng.addEventListener('click', function () {
+                const canvas = qrBox && qrBox.querySelector('canvas');
+                const img = qrBox && qrBox.querySelector('img');
+                const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+                if (!dataUrl) return;
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = 'qrcode-' + slugAtual() + '.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+        }
+
+        const marcarCopia = function () {
+            localStorage.setItem('aki_onb_link_copiado_' + slugAtual(), '1');
+            atualizarOnboarding3Passos();
+        };
+        ['aki-div-btn-copiar', 'aki-exp-copiar', 'aki-div-btn-zap'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el && !el.dataset.onbWired) {
+                el.dataset.onbWired = '1';
+                el.addEventListener('click', marcarCopia);
+            }
+        });
+
+        const btnMin = document.getElementById('aki-express-dispensar');
+        const gridOnb = document.getElementById('aki-onb-steps-grid');
+        if (btnMin && gridOnb && !btnMin.dataset.wiredMin) {
+            btnMin.dataset.wiredMin = '1';
+            btnMin.addEventListener('click', function () {
+                const oculto = !gridOnb.hidden;
+                gridOnb.hidden = oculto;
+                btnMin.textContent = oculto ? 'Expandir passos' : 'Minimizar';
+            });
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            atualizarOnboarding3Passos();
+            inicializarKitDivulgacao();
+        }, 700);
+        setInterval(atualizarOnboarding3Passos, 3000);
+    });
+})();

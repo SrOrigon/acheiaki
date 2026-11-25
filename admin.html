@@ -499,26 +499,32 @@
 
         <div class="admin-card" id="aki-banner-teto-plano" hidden style="border:2px solid #4F46E5;background:linear-gradient(135deg,#EEF2FF 0%,#ffffff 100%);"></div>
 
-        <div class="admin-card" id="aki-express-checklist" hidden style="border:2px solid #0d9488;background:#f0fdfa;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-                <h3 style="margin:0;color:#115e59;"><i class="fa-solid fa-bolt"></i> Primeiros passos (Modo Express — 3 passos para vender hoje)</h3>
-                <button type="button" id="aki-express-dispensar" class="btn-mini" style="background:#ccfbf1;color:#115e59;font-weight:700;">Já configurei tudo ✓</button>
+        <div class="admin-card" id="aki-express-checklist" style="border:2px solid #4F46E5;background:#EEF2FF;border-radius:20px;padding:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <div>
+                    <h3 style="margin:0;color:#0F172A;font-size:1.15rem;"><i class="fa-solid fa-rocket" style="color:#4F46E5;"></i> Configure sua loja em 3 passos</h3>
+                    <small id="aki-onb-progresso-txt" style="color:#475569;font-weight:600;">0 de 3 concluídos</small>
+                </div>
+                <button type="button" id="aki-express-dispensar" class="btn-mini" style="background:#FFFFFF;color:#0F172A;border:1px solid #CBD5E1;font-weight:700;min-height:38px;padding:6px 12px;border-radius:10px;cursor:pointer;">Minimizar</button>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;">
-                <div style="background:#fff;border:1px solid #99f6e4;border-radius:12px;padding:12px;">
-                    <strong style="color:#0f172a;display:block;margin-bottom:4px;">1. Testar WhatsApp da loja</strong>
-                    <small style="color:#475569;display:block;margin-bottom:8px;">Veja se a IA responde e se seu número está certo.</small>
-                    <button type="button" id="aki-exp-wpp" class="btn-mini" style="background:#15803d;color:#fff;width:100%;font-weight:700;"><i class="fa-brands fa-whatsapp"></i> Configurar / Testar Zap</button>
+            <div style="height:8px;background:#CBD5E1;border-radius:999px;overflow:hidden;margin-bottom:14px;">
+                <div id="aki-onb-progresso-bar" style="height:100%;width:0%;background:#4F46E5;transition:width 0.3s ease;"></div>
+            </div>
+            <div id="aki-onb-steps-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;">
+                <div id="aki-onb-step-1" style="background:#FFFFFF;border:1px solid #C7D2FE;border-radius:14px;padding:14px;">
+                    <strong style="color:#0F172A;display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span id="aki-onb-ico-1">1.</span> Logo e WhatsApp da loja</strong>
+                    <small style="color:#475569;display:block;margin-bottom:10px;">Preencha sua logo e o WhatsApp com DDD.</small>
+                    <button type="button" id="aki-exp-wpp" class="btn-mini" style="background:#4F46E5;color:#FFFFFF;width:100%;font-weight:700;min-height:40px;border-radius:10px;border:none;cursor:pointer;">Configurar agora</button>
                 </div>
-                <div style="background:#fff;border:1px solid #99f6e4;border-radius:12px;padding:12px;">
-                    <strong style="color:#0f172a;display:block;margin-bottom:4px;">2. Entrega simples</strong>
-                    <small style="color:#475569;display:block;margin-bottom:8px;">Defina taxa única ou frete grátis acima de R$ X.</small>
-                    <button type="button" id="aki-exp-frete" class="btn-mini" style="background:#4F46E5;color:#fff;width:100%;font-weight:700;"><i class="fa-solid fa-motorcycle"></i> Ajustar taxa de entrega</button>
+                <div id="aki-onb-step-2" style="background:#FFFFFF;border:1px solid #C7D2FE;border-radius:14px;padding:14px;">
+                    <strong style="color:#0F172A;display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span id="aki-onb-ico-2">2.</span> Pelo menos 3 produtos</strong>
+                    <small id="aki-onb-prod-cnt" style="color:#475569;display:block;margin-bottom:10px;">Adicione 3 itens com preço no catálogo.</small>
+                    <button type="button" id="aki-exp-prod" onclick="var t=document.querySelector('#admin-tabs [data-tab=cardapio]');if(t){t.click();t.scrollIntoView({behavior:'smooth'});}" class="btn-mini" style="background:#4F46E5;color:#FFFFFF;width:100%;font-weight:700;min-height:40px;border-radius:10px;border:none;cursor:pointer;">Cadastrar produtos</button>
                 </div>
-                <div style="background:#fff;border:1px solid #99f6e4;border-radius:12px;padding:12px;">
-                    <strong style="color:#0f172a;display:block;margin-bottom:4px;">3. Copiar link curto da loja</strong>
-                    <small style="color:#475569;display:block;margin-bottom:8px;" id="aki-exp-link-preview">acheiaki.com.br/sualoja</small>
-                    <button type="button" id="aki-exp-copiar" class="btn-mini" style="background:#0F172A;color:#fff;width:100%;font-weight:700;"><i class="fa-regular fa-copy"></i> Copiar meu link curto</button>
+                <div id="aki-onb-step-3" style="background:#FFFFFF;border:1px solid #C7D2FE;border-radius:14px;padding:14px;">
+                    <strong style="color:#0F172A;display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span id="aki-onb-ico-3">3.</span> Copiar e divulgar o link</strong>
+                    <small style="color:#475569;display:block;margin-bottom:10px;" id="aki-exp-link-preview">Copie seu link para começar a vender.</small>
+                    <button type="button" id="aki-exp-copiar" class="btn-mini" style="background:#0F172A;color:#FFFFFF;width:100%;font-weight:700;min-height:40px;border-radius:10px;border:none;cursor:pointer;">Copiar link da loja</button>
                 </div>
             </div>
         </div>
@@ -548,25 +554,56 @@
             </div>
         </div>
 
-        <div class="admin-card" id="card-divulgar-loja" style="background:#ffffff;border:1px solid rgba(35,25,21,0.12);border-left:5px solid #4F46E5;">
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div class="admin-card" id="card-divulgar-loja" style="background:#ffffff;border:1px solid #E2E8F0;border-left:5px solid #4F46E5;border-radius:20px;padding:22px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
                 <div>
-                    <span style="display:inline-block;background:#EEF2FF;color:#4338CA;font-size:0.75rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:6px;">DIVULGAR • 0% COMISSÃO</span>
-                    <h3 style="margin:0;color:#0F172A;font-size:1.15rem;"><i class="fa-solid fa-bullhorn" style="color:#4F46E5;"></i> Mande o link da sua loja para os clientes</h3>
-                    <p style="margin:4px 0 0;color:#475569;font-size:0.92rem;">Copie seu link e cole no WhatsApp ou Instagram para receber pedidos sem pagar taxa:</p>
+                    <span style="display:inline-block;background:#EEF2FF;color:#4338CA;font-size:0.75rem;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:6px;">DIVULGAR MINHA LOJA • 0% COMISSÃO</span>
+                    <h3 style="margin:0;color:#0F172A;font-size:1.2rem;"><i class="fa-solid fa-bullhorn" style="color:#4F46E5;"></i> Kit pronto para divulgar sua loja</h3>
+                    <p style="margin:4px 0 0;color:#475569;font-size:0.9375rem;">Copie seu link, baixe o QR Code para o balcão/sacolas e use as mensagens prontas:</p>
                 </div>
             </div>
-            <div class="aki-div-url-row">
+            <div class="aki-div-url-row" style="margin-bottom:16px;">
                 <input type="text" id="aki-div-url" readonly class="aki-div-url-input" value="Carregando link da loja...">
-                <button type="button" id="aki-div-btn-copiar" class="btn-save-file" style="width:auto;background:#0F172A;min-height:46px;"><i class="fa-regular fa-copy"></i> Copiar Link</button>
+                <button type="button" id="aki-div-btn-copiar" class="btn-save-file" style="width:auto;background:#4F46E5;min-height:46px;"><i class="fa-regular fa-copy"></i> Copiar Link</button>
             </div>
-            <div class="aki-div-btn-grid">
-                <button type="button" id="aki-div-btn-zap" class="btn-save-file" style="background:#15803d;"><i class="fa-brands fa-whatsapp"></i> Mandar no WhatsApp</button>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;align-items:start;">
+                <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:16px;text-align:center;">
+                    <strong style="display:block;color:#0F172A;margin-bottom:8px;">QR Code para balcão e sacolas</strong>
+                    <div id="aki-div-qrcode" style="display:inline-flex;padding:10px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;margin-bottom:10px;"></div>
+                    <div>
+                        <button type="button" id="aki-div-btn-qr-png" class="btn-save-file" style="width:100%;background:#0F172A;min-height:44px;"><i class="fa-solid fa-download"></i> Baixar QR Code (PNG)</button>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:12px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                            <strong style="font-size:0.9375rem;color:#0F172A;">1. Mensagem para Lista de Transmissão</strong>
+                            <button type="button" class="btn-mini" data-div-tpl="transmissao" style="background:#4F46E5;color:#fff;padding:6px 12px;border-radius:8px;border:none;font-weight:700;cursor:pointer;">Copiar Texto</button>
+                        </div>
+                        <small id="aki-tpl-transmissao" style="color:#475569;display:block;line-height:1.4;"></small>
+                    </div>
+                    <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:12px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                            <strong style="font-size:0.9375rem;color:#0F172A;">2. Texto para Bio do Instagram</strong>
+                            <button type="button" class="btn-mini" data-div-tpl="bio" style="background:#4F46E5;color:#fff;padding:6px 12px;border-radius:8px;border:none;font-weight:700;cursor:pointer;">Copiar Texto</button>
+                        </div>
+                        <small id="aki-tpl-bio" style="color:#475569;display:block;line-height:1.4;"></small>
+                    </div>
+                    <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:12px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                            <strong style="font-size:0.9375rem;color:#0F172A;">3. Aviso de Pedido sem Taxa</strong>
+                            <button type="button" class="btn-mini" data-div-tpl="semtaxa" style="background:#4F46E5;color:#fff;padding:6px 12px;border-radius:8px;border:none;font-weight:700;cursor:pointer;">Copiar Texto</button>
+                        </div>
+                        <small id="aki-tpl-semtaxa" style="color:#475569;display:block;line-height:1.4;"></small>
+                    </div>
+                </div>
+            </div>
+            <div class="aki-div-btn-grid" style="margin-top:14px;">
+                <button type="button" id="aki-div-btn-zap" class="btn-save-file" style="background:#14532D;"><i class="fa-brands fa-whatsapp"></i> Mandar no WhatsApp</button>
                 <button type="button" id="aki-div-btn-panfleto" class="btn-save-file" style="background:#4F46E5;"><i class="fa-solid fa-print"></i> Imprimir Panfleto da Sacola</button>
-                <button type="button" id="aki-div-btn-bio" class="btn-save-file" style="background:#57534e;"><i class="fa-solid fa-map-pin"></i> Texto p/ Instagram / Maps</button>
-                <button type="button" id="aki-div-btn-cupom" class="btn-save-file" style="background:#b45309;"><i class="fa-solid fa-ticket"></i> Criar Cupom de 10% OFF</button>
+                <button type="button" id="aki-div-btn-cupom" class="btn-save-file" style="background:#F59E0B;color:#0F172A;"><i class="fa-solid fa-ticket"></i> Criar Cupom de 10% OFF</button>
             </div>
-            <p id="aki-div-feedback" hidden style="margin:10px 0 0;padding:8px 12px;border-radius:8px;background:#ecfdf5;color:#065f46;font-size:0.88rem;font-weight:600;"></p>
+            <p id="aki-div-feedback" hidden style="margin:10px 0 0;padding:8px 12px;border-radius:8px;background:#DCFCE7;color:#14532D;font-size:0.88rem;font-weight:600;"></p>
         </div>
 
         <div class="admin-card admin-card-assistente-home" id="card-assistente-resumo" data-painel-avancado="1">
@@ -1502,6 +1539,7 @@
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
         (function () {
             const v = Date.now();
