@@ -206,8 +206,7 @@
             STATE.modoEdicaoGate = false;
             const lgpdBan = $('aki-lgpd-banner');
             if (lgpdBan) lgpdBan.hidden = true;
-            // Obrigatório na entrada normal: só permite fechar se estiver em Modo Análise (ou já estiver logado)
-            if (btnX) btnX.hidden = !emDemo;
+            if (btnX) btnX.hidden = false;
             if (pendBox) pendBox.hidden = true;
             $('mkt-auth-tabs').hidden = false;
             $('mkt-cad-senhas-row').hidden = false;
@@ -215,7 +214,7 @@
             $('mkt-cad-submit').textContent = 'Criar conta e continuar →';
             const alvoEtapa = etapaInicial || 'escolha';
             modoPortalEtapa(alvoEtapa);
-            if (forcarAbertura || (!jaPulouDemo)) {
+            if (forcarAbertura) {
                 modal.hidden = false;
                 return true;
             }
@@ -351,7 +350,7 @@
         const c = STATE.comprador;
         const primeiroNome = c && c.nome ? c.nome.split(' ')[0] : '';
         if (label) {
-            label.textContent = primeiroNome ? ('Olá, ' + primeiroNome) : 'Entrar / Cadastrar';
+            label.textContent = primeiroNome ? ('Olá, ' + primeiroNome) : 'Entrar';
         }
         if (bvNome) {
             bvNome.textContent = primeiroNome
@@ -446,7 +445,11 @@
         ])
             .then(([mktRes, algRes]) => {
                 if (!mktRes || !mktRes.success) {
-                    if (grid) grid.innerHTML = '<div class="mkt-empty">Não foi possível carregar as empresas agora.</div>';
+                    if (grid) {
+                        grid.innerHTML = '<div class="aki-empty-state"><div class="aki-empty-ico"><i class="fa-solid fa-triangle-exclamation"></i></div><h3>Erro ao buscar lojas</h3><p>Não foi possível carregar as empresas agora. Tente novamente em instantes.</p><div class="aki-empty-actions"><button type="button" class="mkt-btn-prim" id="aki-retry-lojas"><i class="fa-solid fa-rotate"></i> Tentar novamente</button></div></div>';
+                        const btnRetry = $('aki-retry-lojas');
+                        if (btnRetry) btnRetry.addEventListener('click', carregarMarketplace);
+                    }
                     return;
                 }
                 const mapaAlg = {};
@@ -486,6 +489,7 @@
                 if (mktRes.filtros_disponiveis) {
                     preencherSelect($('mkt-cidade'), mktRes.filtros_disponiveis.cidades || [], 'Todas as cidades');
                     preencherSelect($('mkt-bairro'), mktRes.filtros_disponiveis.bairros || [], 'Todos os bairros');
+                    atualizarVisibilidadeSegmentos(mktRes.filtros_disponiveis.nichos_cidade || mktRes.filtros_disponiveis.nichos || []);
                 }
 
                 renderizarComparativoSegmentos();
@@ -496,8 +500,43 @@
                 renderizarFavoritos();
             })
             .catch(() => {
-                if (grid) grid.innerHTML = '<div class="mkt-empty">Falha de conexão com o Marketplace.</div>';
+                if (grid) {
+                    grid.innerHTML = '<div class="aki-empty-state"><div class="aki-empty-ico"><i class="fa-solid fa-wifi"></i></div><h3>Erro ao buscar lojas</h3><p>Falha de conexão com o servidor. Verifique sua internet e tente novamente.</p><div class="aki-empty-actions"><button type="button" class="mkt-btn-prim" id="aki-retry-net"><i class="fa-solid fa-rotate"></i> Tentar novamente</button></div></div>';
+                    const btnRetryNet = $('aki-retry-net');
+                    if (btnRetryNet) btnRetryNet.addEventListener('click', carregarMarketplace);
+                }
             });
+    }
+
+    function atualizarVisibilidadeSegmentos(nichosDisponiveis) {
+        const setDisp = new Set((Array.isArray(nichosDisponiveis) ? nichosDisponiveis : []).map((n) => String(n || '').toLowerCase()));
+        const temLista = setDisp.size > 0;
+        const btnMais = $('mkt-btn-mais-segs');
+        const expandido = btnMais ? btnMais.getAttribute('aria-expanded') === 'true' : false;
+        let extrasVisiveis = 0;
+
+        document.querySelectorAll('#mkt-segmentos .mkt-seg[data-nicho]').forEach((btn) => {
+            const nicho = (btn.dataset.nicho || '').toLowerCase();
+            if (nicho === '') {
+                btn.hidden = false;
+                return;
+            }
+            const disponivel = !temLista || setDisp.has(nicho) || nicho === STATE.nichoAtivo;
+            const ehExtra = btn.hasAttribute('data-seg-extra');
+            if (!disponivel) {
+                btn.hidden = true;
+                return;
+            }
+            if (ehExtra) {
+                extrasVisiveis++;
+                btn.hidden = !expandido && (nicho !== STATE.nichoAtivo);
+            } else {
+                btn.hidden = false;
+            }
+        });
+        if (btnMais) {
+            btnMais.hidden = (extrasVisiveis === 0);
+        }
     }
 
     function preencherSelect(select, itens, placeholder) {
@@ -651,18 +690,17 @@
         }
         sec.hidden = false;
         if (algRes && algRes.turno_rotulo && $('mkt-pratos-titulo')) {
-            $('mkt-pratos-titulo').innerHTML = '<i class="fa-solid fa-fire-flame-curved"></i> Para você — ' + esc(algRes.turno_rotulo);
+            $('mkt-pratos-titulo').textContent = 'Mais pedidos perto de você';
         }
         lista.innerHTML = STATE.pratosIa.slice(0, 12).map((p) => {
-            const img = p.imagem ? '<img src="' + esc(p.imagem) + '" alt="' + esc(p.nome) + '">' : '<div style="display:grid;place-items:center;height:100%;font-size:1.75rem;color:#9ca3af;"><i class="fa-solid fa-utensils"></i></div>';
-            const tag = p.ja_pedido ? 'Você já pediu' : (p.motivo || p.loja_nome || 'Destaque IA');
+            const img = p.imagem ? '<img src="' + esc(p.imagem) + '" alt="' + esc(p.nome) + '">' : '<div style="display:grid;place-items:center;height:100%;font-size:1.75rem;color:#94A3B8;"><i class="fa-solid fa-utensils"></i></div>';
             const slugAlvo = p.tenant || p.loja_slug || 'default';
             return '<div class="mkt-prato-card" data-loja-prato="' + esc(slugAlvo) + '" data-prato-nome="' + esc(p.nome) + '" data-prato-preco="' + esc(p.preco) + '" data-prato-nicho="' + esc(p.nicho || '') + '">'
-                + '<div class="mkt-prato-img">' + img + '<span class="mkt-prato-tag">' + esc(tag) + '</span></div>'
+                + '<div class="mkt-prato-img">' + img + '</div>'
                 + '<div class="mkt-prato-body">'
                 + '<div class="mkt-prato-nome">' + esc(p.nome) + '</div>'
                 + '<div class="mkt-prato-loja">' + esc(p.loja_nome) + (p.distancia_km != null ? ' · ' + p.distancia_km + ' km' : '') + '</div>'
-                + '<div class="mkt-prato-foot"><span>' + brl(p.preco) + '</span><span style="font-size:0.78rem;color:#ea580c;">Pedir →</span></div>'
+                + '<div class="mkt-prato-foot"><span>' + brl(p.preco) + '</span><span style="font-size:0.875rem;font-weight:700;color:#4F46E5;">Pedir</span></div>'
                 + '</div></div>';
         }).join('');
 
@@ -693,29 +731,14 @@
             : '<div class="mkt-logo" style="color:' + esc(loja.cor_primaria || '#ea1d2c') + '">' + esc((loja.nome || 'L').slice(0, 1).toUpperCase()) + '</div>';
 
         const badges = [];
-        if (loja.compras_cliente > 0) {
-            badges.push('<span class="mkt-tag habitual"><i class="fa-solid fa-repeat"></i> Você já pediu ' + loja.compras_cliente + 'x</span>');
-        } else if (loja.eh_loja_habitual) {
-            badges.push('<span class="mkt-tag habitual"><i class="fa-solid fa-heart"></i> Sua preferida</span>');
-        }
-        if (loja.match_pct >= 60) {
-            badges.push('<span class="mkt-tag ia-match"><i class="fa-solid fa-star"></i> Combina com você</span>');
-        }
-        if (loja.economia_vs_segmento_pct >= 5) {
-            badges.push('<span class="mkt-tag eco"><i class="fa-solid fa-tag"></i> ' + loja.economia_vs_segmento_pct + '% mais barato</span>');
-        } else if (loja.melhor_preco_segmento) {
-            badges.push('<span class="mkt-tag eco"><i class="fa-solid fa-award"></i> Melhor preço da região</span>');
-        }
         if (loja.entrega_estendida) {
-            badges.push('<span class="mkt-tag estendida"><i class="fa-solid fa-truck-fast"></i> Entrega regional até ' + loja.raio_entrega_km + ' km</span>');
+            badges.push('<span class="mkt-tag estendida">Entrega regional até ' + loja.raio_entrega_km + ' km</span>');
         }
         if (loja.fora_raio) {
-            badges.push('<span class="mkt-tag alerta"><i class="fa-solid fa-circle-exclamation"></i> Acima do raio (' + loja.raio_entrega_km + ' km)</span>');
+            badges.push('<span class="mkt-tag alerta">Acima do raio (' + loja.raio_entrega_km + ' km)</span>');
         }
 
-        const cnpjBadge = loja.cnpj_verificado
-            ? '<span class="mkt-cnpj-badge" title="CNPJ validado"><i class="fa-solid fa-circle-check"></i> CNPJ</span>'
-            : '';
+        const cnpjBadge = '';
 
         const freteTxt = Number(loja.taxa_entrega_base || 0) === 0
             ? 'Frete grátis'
@@ -745,15 +768,16 @@
             + (badges.length ? '<div class="mkt-badges-row">' + badges.join('') + '</div>' : '')
             + (loja.motivo_algoritmo ? '<div class="mkt-card-motivo-ia"><i class="fa-solid fa-sparkles"></i> ' + esc(loja.motivo_algoritmo) + '</div>' : '')
             + '<div class="mkt-meta">'
-            + '<button type="button" class="mkt-rating-btn" data-ver-opinioes="' + esc(loja.slug) + '" title="Ver todas as estrelas e opiniões">★ ' + esc(loja.nota_media) + ' (' + esc(loja.total_avaliacoes || 0) + ')</button>'
-            + '<span><i class="fa-regular fa-clock"></i> ' + esc(loja.tempo_espera_txt || ((loja.tempo_medio_min || 35) + ' min')) + '</span>'
-            + '<span><i class="fa-solid fa-motorcycle"></i> ' + esc(freteTxt + distTxt) + '</span>'
-            + (Number(loja.preco_medio || 0) > 0 ? '<span>Média ' + brl(loja.preco_medio) + '</span>' : '')
+            + (Number(loja.total_avaliacoes || 0) > 0
+                ? '<button type="button" class="mkt-rating-btn" data-ver-opinioes="' + esc(loja.slug) + '" title="Ver opiniões"><i class="fa-solid fa-star" style="color:#F59E0B;"></i> ' + esc(loja.nota_media) + ' (' + esc(loja.total_avaliacoes) + ')</button>'
+                : '')
+            + '<span>' + esc(loja.tempo_espera_txt || ((loja.tempo_medio_min || 35) + ' min')) + '</span>'
+            + '<span>' + esc(freteTxt + distTxt) + '</span>'
             + '</div>'
             + quoteHtml
             + '<div class="mkt-card-actions">'
-            + '<button type="button" class="mkt-btn-outline" data-ver-loja="' + esc(loja.slug) + '"><i class="fa-solid fa-circle-info"></i> Detalhes e notas</button>'
-            + '<a class="mkt-btn-go" href="' + esc(loja.url_loja + (String(loja.url_loja).includes('?') ? '&' : '?') + 'origem=marketplace') + '" data-open-loja="' + esc(loja.slug) + '">Ver cardápio e pedir →</a>'
+            + '<button type="button" class="mkt-btn-outline" data-ver-loja="' + esc(loja.slug) + '">Detalhes</button>'
+            + '<a class="mkt-btn-go" href="' + esc(loja.url_loja + (String(loja.url_loja).includes('?') ? '&' : '?') + 'origem=marketplace') + '" data-open-loja="' + esc(loja.slug) + '">Ver cardápio e pedir</a>'
             + '</div></div></article>';
     }
 
@@ -780,11 +804,10 @@
             // Aba Favoritos vazia
             if (gridEl === $('mkt-grid-favoritos')) {
                 gridEl.innerHTML = '<div class="aki-empty-state">'
-                    + '<div class="aki-empty-ico"><i class="fa-regular fa-heart"></i></div>'
-                    + '<h3>Você ainda não favoritou nenhuma loja</h3>'
-                    + '<p>Toque no coração de qualquer empresa em Explorar para deixar suas preferidas sempre à mão.</p>'
+                    + '<h3>Você ainda não salvou nenhuma loja.</h3>'
+                    + '<p>Toque no coração de uma loja para ela aparecer aqui.</p>'
                     + '<div class="aki-empty-actions">'
-                    + '<button type="button" class="mkt-btn-prim" id="aki-fav-ir-explorar"><i class="fa-solid fa-compass"></i> Explorar lojas perto de mim</button>'
+                    + '<button type="button" class="mkt-btn-prim" id="aki-fav-ir-explorar">Ver lojas perto de mim</button>'
                     + '</div></div>';
                 const btnIr = $('aki-fav-ir-explorar');
                 if (btnIr) btnIr.addEventListener('click', () => trocarAba('descobrir'));
@@ -819,13 +842,14 @@
                     + (totalPlat > 0 && (cidSel || baiSel)
                         ? '<button type="button" class="mkt-btn-outline" id="aki-empty-todas-cidades"><i class="fa-solid fa-globe"></i> Ver lojas de outras cidades</button>'
                         : '')
-                    + '<a href="cadastro.html?modo=cadastrar" class="mkt-btn-outline" style="text-decoration:none;"><i class="fa-solid fa-store"></i> Indicar ou cadastrar uma loja (CNPJ)</a>';
+                    + '<button type="button" class="mkt-btn-outline" id="aki-empty-indicar-loja"><i class="fa-solid fa-bullhorn"></i> Indique uma loja do seu bairro!</button>';
             } else if (STATE.nichoAtivo) {
                 // Cenário 2: Há lojas na localidade, mas não há do nicho escolhido
-                icone = 'fa-utensils';
-                titulo = 'Ainda não encontramos opções de ' + esc(nichoNome) + ' perto de ' + esc(nomeLocal);
-                desc = 'Temos <strong>' + totalRegiao + '</strong> loja(s) parceira(s) atendendo sua região, mas nenhuma do segmento <strong>' + esc(nichoNome) + '</strong> está disponível para este endereço agora.';
+                icone = 'fa-store';
+                titulo = 'Ainda não temos ' + esc(nichoNome) + ' perto de ' + esc(nomeLocal);
+                desc = 'Temos <strong>' + totalRegiao + '</strong> loja(s) parceira(s) atendendo sua região, mas nenhuma do segmento <strong>' + esc(nichoNome) + '</strong> está disponível para este endereço agora. Que tal indicar uma?';
                 botoes = '<button type="button" class="mkt-btn-prim" id="aki-empty-ver-todos-nichos"><i class="fa-solid fa-border-all"></i> Ver todas as lojas da minha região</button>'
+                    + '<button type="button" class="mkt-btn-outline" id="aki-empty-indicar-loja"><i class="fa-solid fa-bullhorn"></i> Indique uma loja!</button>'
                     + '<button type="button" class="mkt-btn-outline" id="aki-empty-trocar-loc"><i class="fa-solid fa-location-dot"></i> Testar outro endereço</button>';
 
                 if (STATE.alternativas.length) {
@@ -876,6 +900,13 @@
             });
             if ($('aki-empty-ver-todos-nichos')) $('aki-empty-ver-todos-nichos').addEventListener('click', () => {
                 selecionarSegmento('');
+            });
+            if ($('aki-empty-indicar-loja')) $('aki-empty-indicar-loja').addEventListener('click', () => {
+                const formInd = $('mkt-form-indicar-loja');
+                if (formInd) {
+                    formInd.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if ($('ind-nome-loja')) $('ind-nome-loja').focus();
+                }
             });
             if ($('aki-empty-limpar-filtros')) $('aki-empty-limpar-filtros').addEventListener('click', () => {
                 if ($('mkt-busca')) $('mkt-busca').value = '';
@@ -1264,32 +1295,49 @@
     }
 
     function buscarPedidos(silencioso) {
-        const telInput = $('mkt-tel-pedido');
-        const telPref = (window.PedidoZapCelulas && window.PedidoZapCelulas.obterTelefonePreferido()) || '';
-        const tel = (telInput && telInput.value.trim()) || (STATE.comprador && STATE.comprador.telefone) || telPref;
         const box = $('mkt-lista-pedidos');
-        if (!tel.replace(/\D/g, '')) {
-            atualizarBannerPedidoAtivo([]);
-            if (!silencioso && box) box.innerHTML = '<div class="mkt-empty">Informe seu WhatsApp com DDD para acompanhar seus pedidos em tempo real.</div>';
-            return;
-        }
-        if (telInput && !telInput.value.trim()) telInput.value = tel;
+        const btnEntrar = $('mkt-pedidos-entrar-btn');
         const locais = (window.PedidoZapCelulas && typeof window.PedidoZapCelulas.obterUltimosPedidos === 'function')
             ? window.PedidoZapCelulas.obterUltimosPedidos()
             : [];
         const codigosLocais = locais.map((x) => x && x.codigo).filter(Boolean).join(',');
-        const pedUrl = 'marketplace_api.php?action=meus_pedidos&telefone=' + encodeURIComponent(tel)
+
+        if (!STATE.token && !codigosLocais) {
+            atualizarBannerPedidoAtivo([]);
+            if (btnEntrar) btnEntrar.hidden = false;
+            if (!silencioso && box) {
+                box.innerHTML = '<div class="aki-empty-state"><div class="aki-empty-ico"><i class="fa-solid fa-shield-halved"></i></div><h3>Acompanhe seus pedidos com segurança</h3><p>Para proteger seu endereço e itens, entre com seu WhatsApp (código OTP) ou senha para ver seus pedidos.</p><div class="aki-empty-actions"><button type="button" class="mkt-btn-prim" id="aki-ped-login-inline"><i class="fa-brands fa-whatsapp"></i> Entrar com WhatsApp</button></div></div>';
+                const btnInline = $('aki-ped-login-inline');
+                if (btnInline) btnInline.addEventListener('click', () => verificarGateObrigatorio(true, 'cliente'));
+            }
+            return;
+        }
+        if (btnEntrar) btnEntrar.hidden = Boolean(STATE.token);
+
+        const pedUrl = 'marketplace_api.php?action=meus_pedidos'
             + (STATE.token ? '&token=' + encodeURIComponent(STATE.token) : '')
             + (codigosLocais ? '&codigos=' + encodeURIComponent(codigosLocais) : '');
         fetch(pedUrl)
             .then((r) => r.json())
             .then((d) => {
+                if (d && d.requer_autenticacao) {
+                    atualizarBannerPedidoAtivo([]);
+                    if (btnEntrar) btnEntrar.hidden = false;
+                    if (!silencioso && box) {
+                        box.innerHTML = '<div class="aki-empty-state"><div class="aki-empty-ico"><i class="fa-solid fa-lock"></i></div><h3>Sessão necessária para ver pedidos</h3><p>' + esc(d.message || 'Entre com seu WhatsApp para acompanhar seus pedidos.') + '</p><div class="aki-empty-actions"><button type="button" class="mkt-btn-prim" id="aki-ped-login-401"><i class="fa-brands fa-whatsapp"></i> Entrar com WhatsApp</button></div></div>';
+                        const b401 = $('aki-ped-login-401');
+                        if (b401) b401.addEventListener('click', () => verificarGateObrigatorio(true, 'cliente'));
+                    }
+                    return;
+                }
                 const peds = (d && d.success && Array.isArray(d.pedidos)) ? d.pedidos : [];
                 if ($('mkt-badge-ped')) $('mkt-badge-ped').textContent = peds.length;
                 atualizarBannerPedidoAtivo(peds);
                 if (!box) return;
                 if (!peds.length) {
-                    box.innerHTML = '<div class="mkt-empty">Nenhum pedido encontrado para este WhatsApp ainda.</div>';
+                    box.innerHTML = '<div class="aki-empty-state"><h3>Você ainda não fez nenhum pedido.</h3><p>Quando você pedir, o andamento aparece aqui.</p><div class="aki-empty-actions"><button type="button" class="mkt-btn-prim" id="aki-ped-ir-explorar">Ver lojas perto de mim</button></div></div>';
+                    const bExp = $('aki-ped-ir-explorar');
+                    if (bExp) bExp.addEventListener('click', () => trocarAba('descobrir'));
                     return;
                 }
                 const mapaPassos = { novo: 1, preparando: 2, preparo: 2, cozinha: 2, entrega: 3, saiu: 3, em_entrega: 3, 'em-rota': 3, pronto: 3, concluido: 4, entregue: 4, finalizado: 4 };
@@ -1336,6 +1384,37 @@
         if ($('mkt-av-nota-label')) $('mkt-av-nota-label').textContent = labels[val] || '';
     }
 
+    function configurarAvaliacaoPorCategoria(slug) {
+        const loja = STATE.lojas.find((l) => l.slug === slug) || {};
+        const nicho = String(loja.nicho || '').toLowerCase();
+        const ehComida = ['lanchonete', 'pizzaria', 'marmitaria', 'pensao', 'acai', 'confeitaria'].includes(nicho);
+
+        const lbls = ehComida
+            ? ['Comida', 'Entrega', 'Custo-benefício']
+            : ['Atendimento', 'Produto como descrito', 'Prazo / Entrega'];
+        if ($('mkt-av-lbl-1')) $('mkt-av-lbl-1').textContent = lbls[0];
+        if ($('mkt-av-lbl-2')) $('mkt-av-lbl-2').textContent = lbls[1];
+        if ($('mkt-av-lbl-3')) $('mkt-av-lbl-3').textContent = lbls[2];
+
+        const tags = ehComida
+            ? ['Sabor incrível', 'Comida quentinha', 'Entrega rápida', 'Bem embalado', 'Preço justo', 'Porção generosa']
+            : ['Atendimento ótimo', 'Produto como descrito', 'Entrega no prazo', 'Bem embalado', 'Preço justo', 'Boa variedade'];
+        const tagsBox = $('mkt-av-tags');
+        if (tagsBox) {
+            tagsBox.innerHTML = tags.map((t) =>
+                '<button type="button" class="mkt-tag-chip-btn" data-av-tag="' + esc(t) + '">' + esc(t) + '</button>'
+            ).join('');
+            tagsBox.querySelectorAll('.mkt-tag-chip-btn').forEach((tb) => {
+                tb.addEventListener('click', () => tb.classList.toggle('ativo'));
+            });
+        }
+        if ($('mkt-av-coment')) {
+            $('mkt-av-coment').placeholder = ehComida
+                ? 'Conte o que achou da comida, entrega e preço...'
+                : 'Conte o que achou do atendimento, produto e prazo...';
+        }
+    }
+
     function abrirModalAvaliar(slug, nome, codigo) {
         $('mkt-av-slug').value = slug || 'default';
         $('mkt-av-codigo').value = codigo || '';
@@ -1343,7 +1422,7 @@
         $('mkt-av-msg').textContent = '';
         if ($('mkt-av-coment')) $('mkt-av-coment').value = '';
         setEstrelasModal(5);
-        document.querySelectorAll('#mkt-av-tags .mkt-tag-chip-btn').forEach((c) => c.classList.remove('ativo'));
+        configurarAvaliacaoPorCategoria(slug);
         const wrapNome = $('mkt-av-nome-wrap');
         if (wrapNome) {
             const precisaNome = !(STATE.comprador && STATE.comprador.nome);
@@ -1467,9 +1546,21 @@
         document.querySelectorAll('#mkt-tabs .mkt-tab').forEach((btn) => {
             btn.addEventListener('click', () => trocarAba(btn.dataset.tab));
         });
-        document.querySelectorAll('#mkt-segmentos .mkt-seg').forEach((btn) => {
+        document.querySelectorAll('#mkt-segmentos .mkt-seg[data-nicho]').forEach((btn) => {
             btn.addEventListener('click', () => selecionarSegmento(btn.dataset.nicho || ''));
         });
+        if ($('mkt-btn-mais-segs')) {
+            $('mkt-btn-mais-segs').addEventListener('click', () => {
+                const btnMais = $('mkt-btn-mais-segs');
+                const expandido = btnMais.getAttribute('aria-expanded') === 'true';
+                btnMais.setAttribute('aria-expanded', expandido ? 'false' : 'true');
+                const txtEl = btnMais.querySelector('strong');
+                if (txtEl) txtEl.textContent = expandido ? 'Ver mais' : 'Ver menos';
+                document.querySelectorAll('#mkt-segmentos .mkt-seg[data-seg-extra="1"]').forEach((b) => {
+                    b.hidden = expandido && (b.dataset.nicho !== STATE.nichoAtivo);
+                });
+            });
+        }
 
         let timerBusca = null;
         let ultimaBuscaLogada = '';
@@ -1529,42 +1620,134 @@
             $('mkt-modal-conta').hidden = true;
         });
 
-        // Mostrar/ocultar senha
+        if ($('mkt-btn-buscar')) $('mkt-btn-buscar').addEventListener('click', () => carregarMarketplace());
+        if ($('mkt-btn-esqueci-senha')) $('mkt-btn-esqueci-senha').addEventListener('click', () => {
+            document.querySelectorAll('#mkt-auth-tabs button').forEach((x) => x.classList.toggle('ativo', x.dataset.auth === 'otp'));
+            if ($('mkt-form-login')) $('mkt-form-login').hidden = true;
+            if ($('mkt-form-cadastro')) $('mkt-form-cadastro').hidden = true;
+            if ($('mkt-form-otp')) $('mkt-form-otp').hidden = false;
+            if ($('mkt-conta-msg')) {
+                $('mkt-conta-msg').style.color = '#475569';
+                $('mkt-conta-msg').textContent = 'Entre usando um código de 6 dígitos enviado para o seu WhatsApp.';
+            }
+        });
         document.querySelectorAll('[data-ver-senha]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const inp = $(btn.dataset.verSenha);
                 if (!inp) return;
                 const mostrando = inp.type === 'text';
                 inp.type = mostrando ? 'password' : 'text';
-                btn.innerHTML = mostrando
-                    ? '<i class="fa-regular fa-eye"></i> Ver'
-                    : '<i class="fa-regular fa-eye-slash"></i> Ocultar';
+                btn.textContent = mostrando ? 'Mostrar' : 'Ocultar';
             });
         });
 
         if ($('mkt-fechar-conta')) $('mkt-fechar-conta').addEventListener('click', () => {
-            if (window.PedidoZapApresentacao && window.PedidoZapApresentacao.ativo()) {
-                sessionStorage.setItem('aki_demo_gate_ok', '1');
-                $('mkt-modal-conta').hidden = true;
-            } else if (STATE.comprador && STATE.comprador.perfil_completo) {
-                $('mkt-modal-conta').hidden = true;
-            }
+            sessionStorage.setItem('aki_demo_gate_ok', '1');
+            $('mkt-modal-conta').hidden = true;
         });
         if ($('mkt-fechar-loja')) $('mkt-fechar-loja').addEventListener('click', () => { $('mkt-modal-loja').hidden = true; });
         if ($('mkt-modal-loja')) $('mkt-modal-loja').addEventListener('click', (e) => { if (e.target === $('mkt-modal-loja')) $('mkt-modal-loja').hidden = true; });
         if ($('mkt-fechar-avaliar')) $('mkt-fechar-avaliar').addEventListener('click', () => { $('mkt-modal-avaliar').hidden = true; });
 
-        // Tabs Login vs Cadastro no Gate
+        // Tabs OTP vs Cadastro vs Login no Gate
         document.querySelectorAll('#mkt-auth-tabs button').forEach((b) => {
             b.addEventListener('click', () => {
                 document.querySelectorAll('#mkt-auth-tabs button').forEach((x) => x.classList.remove('ativo'));
                 b.classList.add('ativo');
                 const modo = b.dataset.auth;
-                $('mkt-form-login').hidden = (modo !== 'login');
-                $('mkt-form-cadastro').hidden = (modo !== 'cadastrar');
+                if ($('mkt-form-otp')) $('mkt-form-otp').hidden = (modo !== 'otp');
+                if ($('mkt-form-login')) $('mkt-form-login').hidden = (modo !== 'login');
+                if ($('mkt-form-cadastro')) $('mkt-form-cadastro').hidden = (modo !== 'cadastrar');
                 $('mkt-conta-msg').textContent = '';
             });
         });
+
+        // Login rápido via OTP WhatsApp
+        if ($('mkt-form-otp')) {
+            let otpEnviado = false;
+            const solicitarOtpFn = () => {
+                const msg = $('mkt-conta-msg');
+                const tel = ($('mkt-otp-tel') && $('mkt-otp-tel').value.trim()) || '';
+                const chkTermos = $('mkt-otp-termos');
+                if (tel.replace(/\D/g, '').length < 10) {
+                    msg.style.color = '#dc2626';
+                    msg.textContent = 'Digite seu WhatsApp com DDD.';
+                    return;
+                }
+                if (chkTermos && !chkTermos.checked) {
+                    msg.style.color = '#dc2626';
+                    msg.textContent = 'Marque a caixinha para aceitar os Termos e Privacidade.';
+                    return;
+                }
+                msg.style.color = '#334155';
+                msg.textContent = 'Enviando código para seu WhatsApp...';
+                fetch('comprador_api.php?action=solicitar_otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ telefone: tel }),
+                })
+                    .then((r) => r.json())
+                    .then((d) => {
+                        if (!d || !d.success) {
+                            msg.style.color = '#dc2626';
+                            msg.textContent = (d && d.message) || 'Não foi possível enviar o código.';
+                            return;
+                        }
+                        otpEnviado = true;
+                        if ($('mkt-otp-codigo-wrap')) $('mkt-otp-codigo-wrap').hidden = false;
+                        if ($('mkt-otp-reenviar')) $('mkt-otp-reenviar').hidden = false;
+                        if ($('mkt-otp-submit')) $('mkt-otp-submit').innerHTML = 'Confirmar código e entrar <i class="fa-solid fa-arrow-right"></i>';
+                        msg.style.color = '#15803d';
+                        msg.textContent = d.message + (d.dev_codigo ? ' (Código de teste: ' + d.dev_codigo + ')' : '');
+                        if ($('mkt-otp-codigo')) $('mkt-otp-codigo').focus();
+                    })
+                    .catch(() => {
+                        msg.style.color = '#dc2626';
+                        msg.textContent = 'Erro de conexão ao enviar código.';
+                    });
+            };
+            $('mkt-form-otp').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!otpEnviado) {
+                    solicitarOtpFn();
+                    return;
+                }
+                const msg = $('mkt-conta-msg');
+                const tel = ($('mkt-otp-tel') && $('mkt-otp-tel').value.trim()) || '';
+                const codigo = ($('mkt-otp-codigo') && $('mkt-otp-codigo').value.trim()) || '';
+                const nome = ($('mkt-otp-nome') && $('mkt-otp-nome').value.trim()) || '';
+                if (codigo.replace(/\D/g, '').length !== 6) {
+                    msg.style.color = '#dc2626';
+                    msg.textContent = 'Digite o código de 6 dígitos.';
+                    return;
+                }
+                msg.style.color = '#334155';
+                msg.textContent = 'Validando código...';
+                fetch('comprador_api.php?action=verificar_otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ telefone: tel, codigo, nome }),
+                })
+                    .then((r) => r.json())
+                    .then((d) => {
+                        if (!d || !d.success) {
+                            msg.style.color = '#dc2626';
+                            msg.textContent = (d && d.message) || 'Código inválido.';
+                            return;
+                        }
+                        salvarSessaoComprador(d.token, d.comprador);
+                        atualizarUiConta();
+                        if ($('mkt-modal-conta')) $('mkt-modal-conta').hidden = true;
+                        toast('Bem-vindo ao AcheIAki!');
+                        if (STATE.abaAtiva === 'pedidos') buscarPedidos(false);
+                    })
+                    .catch(() => {
+                        msg.style.color = '#dc2626';
+                        msg.textContent = 'Erro de conexão ao validar código.';
+                    });
+            });
+            if ($('mkt-otp-reenviar')) $('mkt-otp-reenviar').addEventListener('click', solicitarOtpFn);
+        }
 
         // Máscaras CPF / CEP + Auto ViaCEP
         maskCpf($('mkt-cad-cpf'));
@@ -1782,8 +1965,8 @@
                 return;
             }
             if (!STATE.modoEdicaoGate && senha.length < 6) {
-                msg.style.color = '#dc2626';
-                msg.textContent = 'Crie uma senha com pelo menos 6 letras ou números.';
+                msg.style.color = '#991B1B';
+                msg.textContent = 'A senha precisa ter pelo menos 6 caracteres.';
                 return;
             }
 
@@ -2006,6 +2189,7 @@
         });
 
         if ($('mkt-buscar-pedidos')) $('mkt-buscar-pedidos').addEventListener('click', () => buscarPedidos(false));
+        if ($('mkt-pedidos-entrar-btn')) $('mkt-pedidos-entrar-btn').addEventListener('click', () => verificarGateObrigatorio(true, 'cliente'));
 
         document.querySelectorAll('#mkt-av-stars [data-av-star]').forEach((sb) => {
             sb.addEventListener('click', () => setEstrelasModal(sb.getAttribute('data-av-star')));

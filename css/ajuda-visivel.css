@@ -46,7 +46,7 @@
 
 .ferramenta-explica strong {
     font-size: 1rem;
-    color: #14171f;
+    color: #0F172A;
 }
 
 .ferramenta-explica span {
@@ -58,13 +58,13 @@
 .painel-titulo-pagina {
     margin: 0 0 8px;
     font-size: 1.5rem;
-    color: #14171f;
+    color: #0F172A;
 }
 
 .painel-intro-grande {
     background: #ffffff;
     border: 1px solid rgba(20, 23, 31, 0.1);
-    border-left: 3px solid #e85d04;
+    border-left: 3px solid #4F46E5;
     border-radius: 12px;
     padding: 14px 18px;
     font-size: 1rem;
@@ -100,13 +100,13 @@ body[data-pagina="cozinha"] .ferramenta-explica strong { color: #f8fafc; }
 body[data-pagina="cozinha"] .ferramenta-explica span { color: #cbd5e1; }
 
 .ajuda-visivel-bloco {
-    background: #fff7ed;
+    background: #EEF2FF;
     border: 2px solid #fdba74;
     border-radius: 16px;
     padding: 16px 18px;
     font-size: 1.12rem;
     line-height: 1.5;
-    color: #7c2d12;
+    color: #312E81;
     margin: 0 0 16px;
 }
 
@@ -142,7 +142,7 @@ body[data-pagina="motoboy"] select {
 }
 
 .ajuda-cliente {
-    background: linear-gradient(180deg, #fff7ed 0%, #fff 100%);
+    background: linear-gradient(180deg, #EEF2FF 0%, #fff 100%);
     border: 2px solid #fdba74;
     border-radius: 18px;
     padding: 20px 18px;
@@ -152,14 +152,14 @@ body[data-pagina="motoboy"] select {
 .ajuda-cliente h2 {
     margin: 0 0 10px;
     font-size: 1.45rem;
-    color: #c2410c;
+    color: #4338CA;
 }
 
 .ajuda-cliente .intro {
     margin: 0 0 16px;
     font-size: 1.1rem;
     line-height: 1.5;
-    color: #7c2d12;
+    color: #312E81;
 }
 
 .ajuda-passos-cliente {
@@ -177,7 +177,7 @@ body[data-pagina="motoboy"] select {
     gap: 12px;
     align-items: start;
     background: #fff;
-    border: 2px solid #fed7aa;
+    border: 2px solid #C7D2FE;
     border-radius: 14px;
     padding: 14px 16px;
 }
@@ -209,13 +209,13 @@ body[data-pagina="motoboy"] select {
 }
 
 .ajuda-modal-cliente {
-    background: #fff7ed;
+    background: #EEF2FF;
     border: 2px solid #fdba74;
     border-radius: 12px;
     padding: 12px 14px;
     font-size: 1.05rem;
     line-height: 1.45;
-    color: #7c2d12;
+    color: #312E81;
     margin: 0 0 12px;
 }
 
@@ -288,5 +288,5 @@ body.aki-a11y-simples select {
 body.aki-a11y-simples .aki-bento-btn,
 body.aki-a11y-simples .ajuda-passos-cliente li {
     border-width: 2px !important;
-    border-color: #ea580c !important;
+    border-color: #4F46E5 !important;
 }

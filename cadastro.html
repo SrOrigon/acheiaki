@@ -3,65 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ea580c">
+    <meta name="theme-color" content="#4F46E5">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="manifest" href="manifest.json">
-    <title>AcheIAki — Cadastre seu restaurante ou loja sem comissão (Taxa Zero)</title>
-    <meta name="description" content="Pare de perder até 25% por pedido. Cadastre sua empresa no AcheIAki: cardápio digital, IA regional, kit pronto para converter clientes na sacola/WhatsApp e 0% de comissão.">
+    <title>AcheIAki — Crie sua loja sem comissão</title>
+    <meta name="description" content="Monte seu cardápio em poucos minutos e receba pedidos direto, sem comissão.">
     <meta name="robots" content="index, follow">
-    <link rel="icon" type="image/jpeg" href="assets/images/acheiaki-icon.jpg">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AcheIAki">
+    <meta property="og:url" content="https://acheiaki-production.up.railway.app/cadastro.html">
+    <meta property="og:title" content="AcheIAki — Crie sua loja sem comissão">
+    <meta property="og:description" content="7 dias grátis e planos a partir de R$ 59,90/mês. Sem comissão por pedido.">
+    <meta property="og:image" content="https://acheiaki-production.up.railway.app/assets/images/acheiaki-hero.jpg">
+    <link rel="icon" type="image/svg+xml" href="assets/images/acheiaki-logo.svg">
     <link rel="stylesheet" href="css/acheiaki-design.css?v=1">
     <style>
         html, body { max-width: 100%; overflow-x: clip; }
-        body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--aki-canvas, #f7f6f2); color: var(--aki-ink, #14171f); font-size: 16px; line-height: 1.55; }
+        body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--aki-canvas, #F8FAFC); color: var(--aki-ink, #0F172A); font-size: 16px; line-height: 1.55; }
         main { max-width: 780px; margin: 0 auto; padding: 24px 18px 56px; }
-        .aki-top-brand { background: #231915; color: #fff; border-radius: 16px; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; border: 1px solid rgba(251,146,60,0.2); box-shadow: 0 10px 26px -10px rgba(35,25,21,0.28); }
+        .aki-top-brand { background: #0F172A; color: #fff; border-radius: 16px; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; border: 1px solid rgba(199, 210, 254,0.2); box-shadow: 0 10px 26px -10px rgba(35,25,21,0.28); }
         .aki-top-brand-left { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
         .aki-top-brand-left img { width: 42px; height: 42px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); object-fit: cover; }
         .aki-top-word { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
-        .aki-top-word .aki-ia { color: #fb923c; }
-        .aki-top-sub { font-size: 0.82rem; color: #fed7aa; margin-top: 2px; }
+        .aki-top-word .aki-ia { color: #F59E0B; }
+        .aki-top-sub { font-size: 0.82rem; color: #C7D2FE; margin-top: 2px; }
         .aki-back-mkt { color: #fff; text-decoration: none; font-size: 0.88rem; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); display: inline-flex; align-items: center; gap: 7px; }
         .aki-back-mkt:hover { background: rgba(255,255,255,0.16); }
-        h1 { font-size: 1.85rem; line-height: 1.2; margin: 10px 0 8px; color: #14171f; font-weight: 700; }
+        h1 { font-size: 1.85rem; line-height: 1.2; margin: 10px 0 8px; color: #0F172A; font-weight: 700; }
         .promessa { background: #fff; border-radius: 14px; padding: 16px 20px; margin: 16px 0; border: 1px solid rgba(20,23,31,0.08); }
         .promessa li { margin: 8px 0; }
         .aki-pitch { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
-        .aki-roi-box { background: linear-gradient(135deg, #2b1810 0%, #7c2d12 100%); color: #fff; border-radius: 18px; padding: 20px 22px; border: 1px solid rgba(251,146,60,0.22); box-shadow: 0 12px 28px -12px rgba(35,25,21,0.35); }
-        .aki-roi-kicker { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(234,88,12,0.26); color: #fed7aa; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; margin-bottom: 8px; }
+        .aki-roi-box { background: linear-gradient(135deg, #4F46E5 0%, #312E81 100%); color: #fff; border-radius: 18px; padding: 20px 22px; border: 1px solid rgba(199, 210, 254,0.22); box-shadow: 0 12px 28px -12px rgba(35,25,21,0.35); }
+        .aki-roi-kicker { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(79, 70, 229,0.26); color: #C7D2FE; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; margin-bottom: 8px; }
         .aki-roi-box h2 { margin: 0 0 6px; font-size: 1.25rem; color: #fff; }
         .aki-roi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-        .aki-roi-box label { color: #fed7aa; margin: 0 0 4px; font-size: 0.85rem; }
-        .aki-roi-box input[type="number"] { min-height: 44px; padding: 8px 12px; background: rgba(255,255,255,0.96); color: #14171f; font-weight: 700; }
+        .aki-roi-box label { color: #C7D2FE; margin: 0 0 4px; font-size: 0.85rem; }
+        .aki-roi-box input[type="number"] { min-height: 44px; padding: 8px 12px; background: rgba(255,255,255,0.96); color: #0F172A; font-weight: 700; }
         .aki-roi-result { margin-top: 14px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-        .aki-roi-stat small { display: block; font-size: 0.78rem; color: #fed7aa; }
-        .aki-roi-stat strong { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; margin-top: 2px; color: #fb923c; }
+        .aki-roi-stat small { display: block; font-size: 0.78rem; color: #C7D2FE; }
+        .aki-roi-stat strong { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; margin-top: 2px; color: #F59E0B; }
         .aki-roi-stat strong.alerta { color: #fca5a5; }
         .aki-engines-card { background: #fff; border-radius: 18px; padding: 20px 22px; border: 1px solid rgba(20,23,31,0.09); box-shadow: 0 1px 2px rgba(20,23,31,0.04), 0 8px 20px -10px rgba(20,23,31,0.08); }
-        .aki-engines-card h2 { margin: 0 0 4px; font-size: 1.15rem; color: #14171f; }
+        .aki-engines-card h2 { margin: 0 0 4px; font-size: 1.15rem; color: #0F172A; }
         .aki-engines-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
         .aki-engine-item { background: #faf9f6; border: 1px solid rgba(20,23,31,0.08); border-radius: 14px; padding: 14px; }
-        .aki-engine-tag { display: inline-block; font-size: 0.73rem; font-weight: 700; color: #c2410c; background: #ffedd5; padding: 3px 8px; border-radius: 999px; margin-bottom: 6px; }
-        .aki-engine-item h3 { margin: 0 0 5px; font-size: 0.96rem; color: #14171f; line-height: 1.3; }
+        .aki-engine-tag { display: inline-block; font-size: 0.73rem; font-weight: 700; color: #4338CA; background: #EEF2FF; padding: 3px 8px; border-radius: 999px; margin-bottom: 6px; }
+        .aki-engine-item h3 { margin: 0 0 5px; font-size: 0.96rem; color: #0F172A; line-height: 1.3; }
         .aki-engine-item p { margin: 0; font-size: 0.84rem; color: #4b5563; line-height: 1.45; }
-        .aki-garantia-box { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 14px; padding: 12px 16px; display: flex; align-items: flex-start; gap: 11px; font-size: 0.9rem; line-height: 1.45; }
+        .aki-garantia-box { background: #DCFCE7; border: 1px solid #a7f3d0; color: #065f46; border-radius: 14px; padding: 12px 16px; display: flex; align-items: flex-start; gap: 11px; font-size: 0.9rem; line-height: 1.45; }
         .aki-garantia-box i { font-size: 1.2rem; margin-top: 2px; color: #059669; }
         @media (max-width: 720px) {
             .aki-roi-grid, .aki-engines-grid { grid-template-columns: 1fr; }
         }
         form, .pronto { background: #fff; border-radius: 18px; padding: 26px 24px; box-shadow: 0 1px 2px rgba(20,23,31,0.04), 0 8px 24px -8px rgba(20,23,31,0.08); border: 1px solid rgba(20,23,31,0.08); }
-        label { display: block; font-weight: 600; font-size: 0.94rem; margin: 14px 0 6px; color: #14171f; }
+        label { display: block; font-weight: 600; font-size: 0.94rem; margin: 14px 0 6px; color: #0F172A; }
         input, select { width: 100%; box-sizing: border-box; font-size: 1rem; min-height: 48px; padding: 11px 14px; border: 1px solid rgba(20,23,31,0.16); border-radius: 10px; background: #fff; font-family: inherit; }
-        input:focus, select:focus { outline: none; border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234,88,12,0.14); }
-        button, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; background: #ea580c; color: #fff; border: 0; border-radius: 12px; min-height: 50px; padding: 12px 18px; font-size: 1rem; font-weight: 700; cursor: pointer; text-decoration: none; }
-        button:hover, .btn:hover { background: #c2410c; }
-        .cadastro-toggle-modos { background: #ece9e0; padding: 5px; border-radius: 14px; margin-bottom: 18px; }
+        input:focus, select:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79, 70, 229,0.14); }
+        button, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; background: #4F46E5; color: #fff; border: 0; border-radius: 12px; min-height: 50px; padding: 12px 18px; font-size: 1rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+        button:hover, .btn:hover { background: #4338CA; }
+        .cadastro-toggle-modos { background: #F1F5F9; padding: 5px; border-radius: 14px; margin-bottom: 18px; }
         .cadastro-toggle-modos button { margin-top: 0; background: transparent; color: #4b5563; border-radius: 10px; font-weight: 600; box-shadow: none; }
-        .cadastro-toggle-modos button.ativo { background: #fff; color: #14171f; font-weight: 700; box-shadow: 0 1px 3px rgba(20,23,31,0.09); }
+        .cadastro-toggle-modos button.ativo { background: #fff; color: #0F172A; font-weight: 700; box-shadow: 0 1px 3px rgba(20,23,31,0.09); }
         .hp { position: absolute; left: -9999px; }
         .erro { color: #b91c1c; font-weight: 600; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 10px; }
-        a.link { color: #c2410c; font-weight: 600; }
+        a.link { color: #4338CA; font-weight: 600; }
         @media (min-width: 641px) and (max-width: 1024px) {
             main { padding: 20px 20px 52px; max-width: 820px; }
             .aki-engines-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -86,36 +92,27 @@
 </head>
 <body>
     <main>
-        <div class="aki-top-brand">
-            <a href="marketplace.html" class="aki-top-brand-left">
-                <img src="assets/images/acheiaki-icon.webp?v=4" alt="AcheIAki" onerror="this.onerror=null;this.src='assets/images/acheiaki-icon.jpg'">
-                <div>
-                    <div class="aki-top-word">Ache<span class="aki-ia">IA</span>ki</div>
-                    <div class="aki-top-sub">Área da Empresa (CNPJ)</div>
-                </div>
+        <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+            <a href="marketplace.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#0F172A;">
+                <img src="assets/images/acheiaki-logo.svg" alt="AcheIAki" style="width:32px;height:32px;">
+                <span class="aki-brand-word" style="font-size:1.25rem;">Ache<span class="aki-ia">IA</span>ki</span>
+                <span style="font-size:0.875rem;color:#475569;">Área da loja</span>
             </a>
-            <a href="marketplace.html?escolha=cliente" class="aki-back-mkt"><i class="fa-solid fa-bag-shopping"></i> Sou Cliente (Quero Comprar)</a>
+            <a href="marketplace.html?escolha=cliente" style="background:#FFFFFF;color:#0F172A;border:2px solid #C7D2FE;border-radius:14px;padding:8px 16px;font-weight:700;font-size:0.875rem;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;">Sou cliente</a>
         </div>
-        <div style="background:#fff;border:1px solid rgba(20,23,31,0.09);border-radius:12px;padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="font-weight:500;color:#4b5563;font-size:0.94rem;">Você está na área de <strong style="color:#14171f;">empresas, comércios e alimentação</strong>.</span>
-            <a href="marketplace.html?escolha=cliente" style="color:#ea580c;font-weight:700;text-decoration:none;font-size:0.94rem;">Quero comprar ou pedir como cliente <i class="fa-solid fa-arrow-right"></i></a>
-        </div>
-        <div style="border-radius:16px;overflow:hidden;border:1px solid rgba(234,88,12,0.24);margin-bottom:14px;background:#231915;box-shadow:0 10px 24px -10px rgba(35,25,21,0.3);">
-            <img src="assets/images/acheiaki-logo.webp?v=4" onerror="this.onerror=null;this.src='assets/images/acheiaki-logo.jpg';" alt="AcheIAki — Todas as Lojas e Sabores perto de você" style="width:100%;max-height:175px;object-fit:cover;display:block;">
-        </div>
-        <h1>Cadastre ou acesse sua loja no AcheIAki</h1>
-        <p style="font-size:1.02rem;color:#4b5563;">Escolha abaixo se deseja criar uma nova loja com seu CNPJ ou entrar no painel de uma loja já cadastrada:</p>
-        <div class="cadastro-toggle-modos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px;">
-            <button type="button" id="btn-modo-form" class="ativo" style="min-height:50px;font-size:0.96rem;"><i class="fa-solid fa-store"></i> Cadastrar empresa</button>
-            <button type="button" id="btn-modo-entrar" style="min-height:50px;font-size:0.96rem;"><i class="fa-solid fa-right-to-bracket"></i> Já tenho loja (Entrar)</button>
-            <button type="button" id="btn-modo-assistente" style="min-height:50px;font-size:0.96rem;"><i class="fa-solid fa-comments"></i> Criar com ajuda</button>
+        <h1>Crie sua loja no AcheIAki</h1>
+        <p style="font-size:1rem;color:#475569;margin-top:0;">Monte seu cardápio em poucos minutos e receba pedidos direto, sem comissão.</p>
+        <div class="cadastro-toggle-modos" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+            <button type="button" id="btn-modo-form" class="ativo" style="min-height:48px;font-size:0.9375rem;">Criar loja</button>
+            <button type="button" id="btn-modo-entrar" style="min-height:48px;font-size:0.9375rem;">Já tenho loja</button>
+            <button type="button" id="btn-modo-assistente" style="min-height:48px;font-size:0.9375rem;">Pedir ajuda</button>
         </div>
 
         <section id="cad-pitch-vendas" class="aki-pitch" aria-label="Como sua empresa vende mais sem pagar comissão">
             <div class="aki-roi-box">
-                <span class="aki-roi-kicker"><i class="fa-solid fa-calculator"></i> Simulador Taxa Zero</span>
-                <h2>Quanto você deixa na mesa pagando comissão em outros apps?</h2>
-                <p style="margin:0;color:#cbd5e1;font-size:0.9rem;">No AcheIAki você paga <strong>0% de comissão</strong> por pedido. Veja quanto fica no seu caixa convertendo pedidos para o seu link direto:</p>
+                <span class="aki-roi-kicker"><i class="fa-solid fa-calculator"></i> Calculadora: iFood / 99Food × AcheIAki</span>
+                <h2>Quanto você economiza com mensalidade fixa e preço travado por 12 meses?</h2>
+                <p style="margin:0;color:#cbd5e1;font-size:0.9rem;">No AcheIAki você paga <strong>0% de comissão</strong> por pedido (mensalidade fixa de R$ 59,90 a R$ 150,00/mês, <strong>travada por 12 meses</strong>). Compare com apps que cobram até 25% por pedido:</p>
                 <div class="aki-roi-grid">
                     <div>
                         <label for="roi-pedidos">Pedidos/mês em apps com taxa (ex.: 25%)</label>
@@ -157,9 +154,9 @@
                         <p>Sua empresa entra automaticamente no mapa de busca do AcheIAki indexado no <strong>Google</strong>, e você já copia o link pronto para colocar no Google Meu Negócio e na bio do Instagram.</p>
                     </div>
                     <div class="aki-engine-item">
-                        <span class="aki-engine-tag">Contínuo • Rede IA</span>
-                        <h3>3. Descoberta pela IA Local</h3>
-                        <p>Cada cliente da sua cidade que entra no marketplace recebe recomendações inteligentes por preço, tempo de entrega e avaliações reais perto dele — sem leilão nem taxa.</p>
+                        <span class="aki-engine-tag">Contínuo • Assistente</span>
+                        <h3>3. Catálogo por Foto &amp; Comparação Local</h3>
+                        <p>Importe seu cardápio ou catálogo por foto ou texto em minutos e apareça na comparação de preços do bairro para clientes próximos — sem leilão nem taxa.</p>
                     </div>
                 </div>
             </div>
@@ -167,12 +164,13 @@
             <div class="aki-engines-card" style="margin-top:0;">
                 <h2>Por que a loja fica com mais margem que em app de marketplace</h2>
                 <ul style="margin:10px 0 0;padding-left:1.15rem;color:#374151;font-size:0.92rem;">
-                    <li><strong>0% de comissão por pedido</strong> — o cliente pede no seu link; o dinheiro não passa por taxa de marketplace.</li>
-                    <li><strong>Catálogo + preparo/expedição + entregador + caixa</strong> no mesmo painel, para qualquer tipo de negócio.</li>
-                    <li><strong>Uma foto por produto</strong>, painel em português simples e tutorial no primeiro acesso.</li>
-                    <li>Aparece no marketplace da região para quem busca perto — sem leilão de anúncio.</li>
+                    <li><strong>0% de comissão e preço travado por 12 meses</strong> — sem surpresas de reajuste repentino de taxa.</li>
+                    <li><strong>Sem exclusividade</strong> — venda aqui sem precisar sair do iFood ou de outros apps.</li>
+                    <li><strong>Dinheiro direto para a loja</strong> — PIX, cartão ou dinheiro direto na sua conta, sem intermediário retendo repasse.</li>
+                    <li><strong>3 modos de entrega</strong> — entrega própria, motoboys parceiros do bairro ou retirada na loja (com frete exibido antes do checkout).</li>
+                    <li><strong>Catálogo + cozinha/expedição + entregador + caixa</strong> no mesmo painel, para alimentação e comércio em geral, com suporte humano por WhatsApp em horário comercial.</li>
                 </ul>
-                <p style="margin:10px 0 0;font-size:0.84rem;color:#6b7280;">O AcheIAki não substitui a frota de um app nacional. Ele é melhor onde o dono quer <strong>ficar com a margem</strong> e atender com a própria equipe.</p>
+                <p style="margin:10px 0 0;font-size:0.84rem;color:#6b7280;">O AcheIAki é ideal para comércios de rua, mercados, farmácias e restaurantes que querem <strong>ficar com a margem</strong> e atender com autonomia.</p>
             </div>
 
             <div class="aki-garantia-box">
@@ -184,22 +182,22 @@
         </section>
 
         <form id="form-entrar-empresa" hidden>
-            <h2 style="margin-top:0;font-size:1.3rem;color:#14171f;">Entrar no painel da sua loja</h2>
+            <h2 style="margin-top:0;font-size:1.3rem;color:#0F172A;">Entrar no painel da sua loja</h2>
             <p style="margin-top:0;color:#4b5563;font-size:0.95rem;">Informe o usuário de acesso ou o nome da empresa e a senha escolhida no cadastro:</p>
             <label for="entrar-empresa-user">Usuário ou Nome da Loja *</label>
             <input id="entrar-empresa-user" required autocomplete="username" placeholder="Ex.: maria ou Pizzaria Sabor">
             <label for="entrar-empresa-pass">Sua Senha *</label>
             <div style="display:flex;gap:8px;align-items:stretch;">
                 <input id="entrar-empresa-pass" type="password" required autocomplete="current-password" placeholder="Digite sua senha" style="flex:1;">
-                <button type="button" data-cad-ver="entrar-empresa-pass" style="margin-top:0;min-height:48px;background:#f7f6f2;color:#14171f;border:1px solid rgba(20,23,31,0.16);padding:0 14px;font-size:0.92rem;font-weight:600;"><i class="fa-regular fa-eye"></i> Ver</button>
+                <button type="button" data-cad-ver="entrar-empresa-pass" style="margin-top:0;min-height:48px;background:#F8FAFC;color:#0F172A;border:1px solid rgba(20,23,31,0.16);padding:0 14px;font-size:0.92rem;font-weight:600;"><i class="fa-regular fa-eye"></i> Ver</button>
             </div>
             <p id="entrar-empresa-erro" class="erro" hidden></p>
-            <button type="submit" id="btn-entrar-empresa" style="width:100%;min-height:52px;font-size:1.05rem;background:#e85d04;">Entrar no painel da loja <i class="fa-solid fa-arrow-right"></i></button>
-            <div style="margin-top:16px;padding:14px;border-radius:12px;background:#ecfdf5;border:1px solid #bbf7d0;">
+            <button type="submit" id="btn-entrar-empresa" style="width:100%;min-height:52px;font-size:1.05rem;background:#4F46E5;">Entrar no painel da loja <i class="fa-solid fa-arrow-right"></i></button>
+            <div style="margin-top:16px;padding:14px;border-radius:12px;background:#DCFCE7;border:1px solid #bbf7d0;">
                 <strong style="display:block;color:#14532d;font-size:0.95rem;margin-bottom:4px;">🎯 Quer testar primeiro na Loja Demonstração?</strong>
                 <p style="margin:0 0 10px;font-size:0.86rem;color:#166534;">Entre com 1 clique para ver como cadastrar produtos com fotos, mudar logo/cores e testar a IA (ou digite Usuário: <code>demo</code> · Senha: <code>Demo@2026</code>).</p>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button type="button" id="btn-entrar-demo-apresentacao" style="margin:0;flex:1;min-width:210px;min-height:44px;background:#15803d;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;"><i class="fa-solid fa-key"></i> Entrar na Loja Demo (1 clique)</button>
+                    <button type="button" id="btn-entrar-demo-apresentacao" style="margin:0;flex:1;min-width:210px;min-height:44px;background:#14532D;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;"><i class="fa-solid fa-key"></i> Entrar na Loja Demo (1 clique)</button>
                     <a href="loja/loja-demonstracao-acheiaki/" target="_blank" style="display:inline-flex;align-items:center;justify-content:center;padding:0 14px;min-height:44px;background:#fff;color:#14532d;border:1px solid #86efac;border-radius:10px;font-weight:700;text-decoration:none;font-size:0.88rem;">Ver Vitrine Demo</a>
                 </div>
             </div>
@@ -219,13 +217,13 @@
 
         <div id="pz-perfil-root" class="pz-perfil"></div>
 
-        <div id="cad-demo-bar" hidden style="margin:12px 0;padding:10px 14px;border-radius:12px;background:#fff7ed;border:1px dashed #fb923c;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <span style="font-size:0.88rem;color:#9a3412;font-weight:700;">Modo Análise: crie uma loja de teste instantaneamente mantendo todas as regras CNPJ.</span>
-            <button type="button" id="btn-cad-demo-apresentacao" style="margin:0;padding:8px 12px;min-height:auto;font-size:0.85rem;background:#ea580c;border-radius:8px;">Preencher empresa de teste</button>
+        <div id="cad-demo-bar" hidden style="margin:12px 0;padding:10px 14px;border-radius:12px;background:#EEF2FF;border:1px dashed #F59E0B;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <span style="font-size:0.88rem;color:#3730A3;font-weight:700;">Modo Análise: crie uma loja de teste instantaneamente mantendo todas as regras CNPJ.</span>
+            <button type="button" id="btn-cad-demo-apresentacao" style="margin:0;padding:8px 12px;min-height:auto;font-size:0.85rem;background:#4F46E5;border-radius:8px;">Preencher empresa de teste</button>
         </div>
 
         <form id="form-cadastro">
-            <h2 style="margin-top:0;font-size:1.25rem;color:#c2410c;">0. Como você prefere usar o painel da sua loja? *</h2>
+            <h2 style="margin-top:0;font-size:1.25rem;color:#4338CA;">0. Como você prefere usar o painel da sua loja? *</h2>
             <p style="margin:0 0 8px;color:#475563;font-size:0.92rem;">Já deixamos no <strong>Modo Fácil</strong> (tudo simples e guiado). Você pode trocar quando quiser lá dentro.</p>
             <div class="pz-nivel-cards" id="cad-nivel-cards">
                 <label class="pz-nivel-card ativo" data-nivel-card="basico">
@@ -242,7 +240,7 @@
                 </label>
             </div>
 
-            <h2 style="margin-top:16px;font-size:1.25rem;color:#9a3412;">1. Dados da sua empresa</h2>
+            <h2 style="margin-top:16px;font-size:1.25rem;color:#3730A3;">1. Dados da sua empresa</h2>
             <label for="nome">Nome do estabelecimento *</label>
             <input id="nome" name="nome" required minlength="3" placeholder="Ex.: Mercado Central, Moda Bella ou Lanchonete Bom Sabor">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -287,13 +285,13 @@
                 </div>
             </div>
 
-            <h2 style="margin:22px 0 6px;font-size:1.25rem;color:#9a3412;">2. Onde fica a sua loja</h2>
+            <h2 style="margin:22px 0 6px;font-size:1.25rem;color:#3730A3;">2. Onde fica a sua loja</h2>
             <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
                 <div style="flex:1;min-width:150px;">
                     <label for="cad-cep">CEP *</label>
                     <input id="cad-cep" name="cep" inputmode="numeric" required maxlength="9" placeholder="23050-360">
                 </div>
-                <button type="button" id="btn-cad-gps" style="margin-top:0;background:#15803d;min-height:52px;font-size:0.95rem;"><i class="fa-solid fa-location-crosshairs"></i> Usar minha localização (GPS) *</button>
+                <button type="button" id="btn-cad-gps" style="margin-top:0;background:#14532D;min-height:52px;font-size:0.95rem;"><i class="fa-solid fa-location-crosshairs"></i> Usar minha localização (GPS) *</button>
             </div>
             <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
                 <div>
@@ -323,7 +321,7 @@
             <input type="hidden" id="cad-lng" value="0">
             <p id="cad-gps-status" style="font-size:0.88rem;color:#4b5563;margin:6px 0 0;">Toque no botão verde acima (se estiver na loja) ou preencha o CEP e endereço para os clientes da sua cidade te encontrarem.</p>
 
-            <h2 style="margin:22px 0 6px;font-size:1.25rem;color:#9a3412;">3. Entrega, distância e pagamento</h2>
+            <h2 style="margin:22px 0 6px;font-size:1.25rem;color:#3730A3;">3. Entrega, distância e pagamento</h2>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
                 <div>
                     <label for="cad-raio">Até quantos km entrega? *</label>
@@ -347,7 +345,7 @@
                 <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;"><input type="checkbox" id="cad-pay-dinheiro" checked style="width:auto;min-height:auto;"> Dinheiro</label>
             </div>
 
-            <h2 style="margin:22px 0 6px;font-size:1.2rem;color:#14171f;">4. Acesso ao painel da loja</h2>
+            <h2 style="margin:22px 0 6px;font-size:1.2rem;color:#0F172A;">4. Acesso ao painel da loja</h2>
             <label for="login">Escolha um usuário de acesso *</label>
             <input id="login" name="login" required minlength="3" autocomplete="username" placeholder="Ex.: maria">
             <div style="display:grid;grid-template-columns:1fr;gap:10px;">
@@ -355,63 +353,75 @@
                     <label for="senha">Crie uma senha (mínimo 6 caracteres) *</label>
                     <div style="display:flex;gap:8px;align-items:stretch;">
                         <input id="senha" name="senha" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" style="flex:1;">
-                        <button type="button" data-cad-ver="senha" style="margin-top:0;min-height:48px;background:#f7f6f2;color:#14171f;border:1px solid rgba(20,23,31,0.16);padding:0 14px;font-size:0.92rem;font-weight:600;"><i class="fa-regular fa-eye"></i> Ver</button>
+                        <button type="button" data-cad-ver="senha" style="margin-top:0;min-height:48px;background:#F8FAFC;color:#0F172A;border:1px solid rgba(20,23,31,0.16);padding:0 14px;font-size:0.92rem;font-weight:600;"><i class="fa-regular fa-eye"></i> Ver</button>
                     </div>
                 </div>
                 <div>
                     <label for="cad-senha-conf">Confirme a senha *</label>
                     <div style="display:flex;gap:8px;align-items:stretch;">
                         <input id="cad-senha-conf" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a senha" style="flex:1;">
-                        <button type="button" data-cad-ver="cad-senha-conf" style="margin-top:0;min-height:48px;background:#f7f6f2;color:#14171f;border:1px solid rgba(20,23,31,0.16);padding:0 14px;font-size:0.92rem;font-weight:600;"><i class="fa-regular fa-eye"></i> Ver</button>
+                        <button type="button" data-cad-ver="cad-senha-conf" style="margin-top:0;min-height:48px;background:#F8FAFC;color:#0F172A;border:1px solid rgba(20,23,31,0.16);padding:0 14px;font-size:0.92rem;font-weight:600;"><i class="fa-regular fa-eye"></i> Ver</button>
                     </div>
                 </div>
             </div>
-            <h2 style="margin:22px 0 6px;font-size:1.2rem;color:#231915;">5. Escolha seu plano (30 dias grátis no Scale IA · 0% comissão) *</h2>
+            <h2 style="margin:22px 0 6px;font-size:1.2rem;color:#0F172A;">5. Escolha seu plano (30 dias grátis no Scale IA · 0% comissão) *</h2>
             <p style="margin:0 0 10px;color:#475569;font-size:0.9rem;">Comece com <strong>30 dias grátis no Plano Scale IA completo</strong> e <strong>sem precisar de cartão agora</strong>. 1 unidade física = 1 assinatura. No painel, você acompanha sua economia e escolhe o plano ideal:</p>
             <div id="cad-planos-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:14px;">
                 <label class="pz-nivel-card" data-plano-card="start">
                     <strong><span>Start</span> <input type="radio" name="plano_escolhido" value="start"></strong>
-                    <div style="font-weight:800;color:#e85d04;font-size:1.05rem;">R$ 59,90/mês</div>
+                    <div style="font-weight:800;color:#4F46E5;font-size:1.05rem;">R$ 59,90/mês</div>
                     <small>Até 100 pedidos/mês e 30 produtos no catálogo, link curto e painel simples (sem cozinha/motoboy, robô ou CSV).</small>
                 </label>
                 <label class="pz-nivel-card" data-plano-card="pro">
                     <strong><span>Pro</span> <input type="radio" name="plano_escolhido" value="pro"></strong>
-                    <div style="font-weight:800;color:#e85d04;font-size:1.05rem;">R$ 109,90/mês</div>
+                    <div style="font-weight:800;color:#4F46E5;font-size:1.05rem;">R$ 109,90/mês</div>
                     <small>Até 300 pedidos/mês e 80 produtos, Tela de Cozinha, cupons, relatório mensal e até 30 recuperações de carrinho/mês.</small>
                 </label>
                 <label class="pz-nivel-card ativo" data-plano-card="scale">
                     <strong><span>⭐ Scale IA (Recomendado)</span> <input type="radio" name="plano_escolhido" value="scale" checked></strong>
-                    <div style="font-weight:800;color:#e85d04;font-size:1.05rem;">R$ 150,00/mês</div>
+                    <div style="font-weight:800;color:#4F46E5;font-size:1.05rem;">R$ 150,00/mês</div>
                     <small>Pedidos e produtos ilimitados (franquia justa R$ 20 mil/mês), Selo Oficial no topo, Robô WhatsApp + IA 24h, Motoboy ao vivo e CSV livre.</small>
                 </label>
             </div>
-            <div style="margin-top:16px;padding:14px;background:#f7f6f2;border:1px solid rgba(20,23,31,0.09);border-radius:12px;display:grid;gap:10px;">
+            <div style="margin-top:16px;padding:14px;background:#F8FAFC;border:1px solid rgba(20,23,31,0.09);border-radius:12px;display:grid;gap:10px;">
                 <label style="display:flex;align-items:flex-start;gap:10px;margin:0;font-weight:500;font-size:0.94rem;cursor:pointer;">
-                    <input type="checkbox" id="cad-aceite-termos" checked required style="width:20px;height:20px;min-height:auto;margin-top:2px;flex-shrink:0;accent-color:#15803d;">
+                    <input type="checkbox" id="cad-aceite-termos" checked required style="width:20px;height:20px;min-height:auto;margin-top:2px;flex-shrink:0;accent-color:#14532D;">
                     <span>Aceito criar minha loja no AcheIAki e declaro serem verdadeiros o CNPJ e o endereço. <a href="termos.html" target="_blank" class="link">Termos</a> · <a href="privacidade.html" target="_blank" class="link">Privacidade</a> *</span>
                 </label>
                 <input type="checkbox" id="cad-aceite-ia" checked hidden>
             </div>
             <input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
             <p id="erro" class="erro" hidden></p>
-            <button type="submit" style="width:100%;min-height:54px;font-size:1.06rem;background:#e85d04;">Concluir cadastro e criar loja <i class="fa-solid fa-arrow-right"></i></button>
+            <button type="submit" style="width:100%;min-height:54px;font-size:1.06rem;background:#4F46E5;">Concluir cadastro e criar loja <i class="fa-solid fa-arrow-right"></i></button>
         </form>
-        <section id="pronto" class="pronto" hidden>
-            <h2>Loja criada. Faça estes 4 passos hoje</h2>
-            <p id="texto-pronto"></p>
-            <ol style="margin:12px 0 18px;padding-left:1.2rem;color:#1f2937;line-height:1.55;">
-                <li><strong>Entrar no painel</strong> e salvar WhatsApp, horário e taxa de entrega.</li>
-                <li><strong>Cadastrar pelo menos 8 produtos, pratos ou serviços</strong> — cada um com preço e <em>uma</em> foto.</li>
-                <li><strong>Fazer um pedido teste</strong> na vitrine e concluir no botão laranja “Ver pedidos”.</li>
-                <li><strong>Enviar o link da loja</strong> no WhatsApp e na bio do Instagram.</li>
-            </ol>
-            <p style="display:flex;flex-wrap:wrap;gap:10px;">
-                <a id="link-painel" class="btn" href="#" style="margin-top:0;background:#e85d04;">Abrir o painel agora</a>
-                <a id="link-cardapio" class="btn" href="#" style="margin-top:0;background:#231915;">Ver minha vitrine / loja</a>
-            </p>
-            <p><button type="button" id="btn-copiar-link-loja" class="btn" style="margin-top:8px;background:#0d9488;">Copiar link da loja</button></p>
-            <p><a id="link-tutorial" class="link" href="#">Ver tutorial de primeiros passos</a></p>
-            <p><a class="link" href="marketplace.html">Voltar ao marketplace</a></p>
+        <section id="pronto" class="pronto" hidden style="text-align:center;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;">
+                <img src="assets/images/acheiaki-logo.svg" alt="AcheIAki" style="width:28px;height:28px;">
+                <span class="aki-brand-word" style="font-size:1.25rem;">Ache<span class="aki-ia">IA</span>ki</span>
+            </div>
+            <div style="width:52px;height:52px;border-radius:999px;background:#DCFCE7;color:#14532D;display:grid;place-items:center;margin:0 auto 12px;font-size:1.35rem;"><i class="fa-solid fa-check"></i></div>
+            <h2 style="margin:0 0 8px;font-size:1.6rem;">Sua loja foi criada!</h2>
+            <p id="texto-pronto" style="color:#475569;margin:0 0 18px;"></p>
+            <div style="text-align:left;margin:0 auto 20px;max-width:460px;">
+                <strong style="display:block;margin-bottom:10px;color:#0F172A;">4 passos para começar a vender</strong>
+                <ol style="margin:0;padding-left:1.2rem;color:#0F172A;line-height:1.65;">
+                    <li>Salvar WhatsApp, horário e taxa de entrega</li>
+                    <li>Cadastrar 8 produtos, cada um com preço e foto</li>
+                    <li>Fazer um pedido de teste na sua loja</li>
+                    <li>Enviar o link da loja no WhatsApp e no Instagram</li>
+                </ol>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto;">
+                <a id="link-painel" class="btn" href="#" style="margin-top:0;width:100%;background:#4F46E5;color:#FFFFFF;border-radius:14px;">Abrir meu painel</a>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <a id="link-cardapio" class="btn" href="#" style="margin-top:0;background:#FFFFFF;color:#0F172A;border:2px solid #C7D2FE;border-radius:14px;">Ver minha loja</a>
+                    <button type="button" id="btn-copiar-link-loja" class="btn" style="margin-top:0;background:#FFFFFF;color:#0F172A;border:2px solid #C7D2FE;border-radius:14px;">Copiar link da loja</button>
+                </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;max-width:420px;margin:16px auto 0;font-size:0.9375rem;">
+                <a id="link-tutorial" class="link" href="#" style="color:#4F46E5;">Ver tutorial</a>
+                <a class="link" href="marketplace.html" style="color:#4F46E5;">Voltar ao início</a>
+            </div>
         </section>
     </main>
     <script>

@@ -3,30 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ea580c">
+    <meta name="theme-color" content="#4F46E5">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="AcheIAki">
-    <title>AcheIAki — Peça comida direto da loja | Taxa Zero</title>
-    <meta name="description" content="AcheIAki: compare preços de comida na sua cidade e peça direto pelo WhatsApp ou cardápio da loja — sem taxa escondida.">
+    <title>AcheIAki — Tudo perto de você</title>
+    <meta name="description" content="Peça de lojas perto de você. Você paga o preço da loja, sem taxa extra.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AcheIAki">
-    <meta property="og:title" content="AcheIAki — O Marketplace Inteligente da sua Região">
-    <meta property="og:description" content="Compare preços por segmento na sua cidade com IA e peça direto da loja sem comissão abusiva.">
-    <meta property="og:image" content="assets/images/acheiaki-hero.jpg">
+    <meta property="og:url" content="https://acheiaki-production.up.railway.app/">
+    <meta property="og:title" content="AcheIAki — Tudo perto de você">
+    <meta property="og:description" content="Peça de lojas perto de você. Você paga o preço da loja, sem taxa extra.">
+    <meta property="og:image" content="https://acheiaki-production.up.railway.app/assets/images/acheiaki-hero.jpg">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://acheiaki-production.up.railway.app/assets/images/acheiaki-hero.jpg">
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/jpeg" href="assets/images/acheiaki-icon.jpg">
-    <link rel="apple-touch-icon" href="assets/images/acheiaki-icon.jpg">
+    <link rel="icon" type="image/svg+xml" href="assets/images/acheiaki-logo.svg">
+    <link rel="apple-touch-icon" href="assets/images/acheiaki-logo.svg">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "AcheIAki",
-      "alternateName": "AcheIAki — O Marketplace Inteligente da sua Região",
-      "description": "Marketplace regional inteligente para comparar preços e pedir direto das lojas locais com taxa zero.",
+      "url": "https://acheiaki-production.up.railway.app/",
+      "alternateName": "AcheIAki — Comércio Local, Serviços e Comida da sua Região",
+      "description": "Portal regional para comparar preços e pedir direto de mercados, farmácias, pet shops, lojas e restaurantes sem comissão.",
       "inLanguage": "pt-BR",
       "potentialAction": {
         "@type": "SearchAction",
@@ -44,24 +47,24 @@
 <body class="mkt-body" data-exige-localizacao="1">
     <header class="mkt-header">
         <div class="mkt-header-inner">
-            <a href="marketplace.html" class="mkt-brand" title="AcheIAki — Compre ou peça direto da loja perto de você">
-                <img src="assets/images/acheiaki-icon.webp?v=4" onerror="this.onerror=null;this.src='assets/images/acheiaki-icon.jpg';" alt="AcheIAki" class="mkt-brand-img">
-                <span class="mkt-brand-word">Ache<span class="aki-ia">IA</span>ki <small>Lojas &amp; Comércio</small></span>
+            <a href="marketplace.html" class="mkt-brand" title="AcheIAki — Tudo perto de você">
+                <img src="assets/images/acheiaki-logo.svg" alt="AcheIAki" class="mkt-brand-img">
+                <span class="mkt-brand-word aki-brand-word">Ache<span class="aki-ia">IA</span>ki</span>
             </a>
 
-            <button type="button" id="mkt-btn-local" class="mkt-loc-pill" title="Escolher onde você quer receber seu pedido">
-                <i class="fa-solid fa-location-dot"></i>
-                <span id="mkt-local-texto">Onde entregar? (Toque aqui)</span>
+            <button type="button" id="mkt-btn-local" class="mkt-loc-pill" title="Escolher onde entregar">
+                <i class="fa-solid fa-location-dot" style="color:#4F46E5;"></i>
+                <span id="mkt-local-texto">Entregar em: escolher endereço</span>
                 <i class="fa-solid fa-chevron-down mkt-loc-caret"></i>
             </button>
 
             <div class="mkt-actions">
                 <button type="button" id="mkt-btn-conta" class="mkt-btn-pill mkt-hide-app-nav">
                     <i class="fa-regular fa-user"></i>
-                    <span id="mkt-conta-label">Entrar / Minha Conta</span>
+                    <span id="mkt-conta-label">Entrar</span>
                 </button>
                 <a href="cadastro.html" class="mkt-btn-cta">
-                    <i class="fa-solid fa-store"></i> <span class="aki-hide-xs">Sou Empresa / Loja</span><span class="aki-show-xs" style="display:none;">Empresa</span>
+                    <span>Quero vender no AcheIAki</span>
                 </a>
             </div>
         </div>
@@ -70,19 +73,15 @@
     <nav class="mkt-tabs-bar" aria-label="Menu principal">
         <div class="mkt-tabs-inner" id="mkt-tabs">
             <button type="button" class="mkt-tab ativo" data-tab="descobrir">
-                <span class="mkt-tab-ico"><i class="fa-solid fa-store"></i></span>
-                <span class="mkt-tab-txt">Explorar Lojas</span>
+                <span class="mkt-tab-txt">Lojas</span>
             </button>
             <button type="button" class="mkt-tab" data-tab="favoritos">
-                <span class="mkt-tab-ico"><i class="fa-solid fa-heart"></i><span class="mkt-badge" id="mkt-badge-fav">0</span></span>
-                <span class="mkt-tab-txt">Salvas</span>
+                <span class="mkt-tab-txt">Favoritas <span class="mkt-badge" id="mkt-badge-fav">0</span></span>
             </button>
             <button type="button" class="mkt-tab" data-tab="pedidos">
-                <span class="mkt-tab-ico"><i class="fa-solid fa-motorcycle"></i><span class="mkt-badge" id="mkt-badge-ped">0</span></span>
-                <span class="mkt-tab-txt">Meus pedidos</span>
+                <span class="mkt-tab-txt">Meus pedidos <span class="mkt-badge" id="mkt-badge-ped">0</span></span>
             </button>
             <button type="button" class="mkt-tab" data-tab="conta">
-                <span class="mkt-tab-ico"><i class="fa-regular fa-user"></i></span>
                 <span class="mkt-tab-txt">Meu perfil</span>
             </button>
         </div>
@@ -91,139 +90,76 @@
     <main class="mkt-main">
         <section id="mkt-banner-pedido-ativo" class="mkt-banner-ativo" hidden aria-live="polite"></section>
 
-        <!-- ABA 1: PEDIR COMIDA -->
+        <!-- ABA 1: LOJAS -->
         <section id="mkt-pane-descobrir" class="mkt-pane">
             <section class="mkt-hero">
-                <div class="mkt-hero-left">
-                    <div class="mkt-hero-copy">
-                        <span class="mkt-hero-chip"><i class="fa-solid fa-store"></i> Comércio Local, Serviços &amp; Gastronomia · Sem taxa extra</span>
-                        <h1>Compre em lojas ou peça direto perto de você</h1>
-                        <p>Mercados, farmácias, pet shops, moda, eletrônicos, serviços, lanchonetes e restaurantes com preço direto da loja, sem comissão.</p>
-                    </div>
-                    <div class="mkt-search-wrap">
-                        <div class="mkt-search">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="search" id="mkt-busca" placeholder="Buscar lanche, pizza, mercado, remédio, ração, roupa ou nome da loja...">
-                            <button type="button" id="mkt-btn-gps-topo" class="mkt-btn-gps" title="Achar lojas perto de mim agora">
-                                <i class="fa-solid fa-location-crosshairs"></i> <span class="aki-hide-xs">Achar </span>Perto
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="mkt-hero-visual">
-                    <img src="assets/images/hero-marketplace.webp?v=4" onerror="this.onerror=null;this.src='assets/images/hero-marketplace.jpg';" alt="AcheIAki: mercados, farmácias, pet shops, lojas de roupas, eletrônicos, presentes e alimentação na sua região">
-                    <div class="mkt-hero-visual-emojis" aria-hidden="true">
-                        <span>🛒 Mercados</span>
-                        <span>🍔 Lanches</span>
-                        <span>💊 Farmácias</span>
-                        <span>🛍️ Lojas</span>
+                <h1>Peça de lojas perto de você</h1>
+                <p>Você paga o preço da loja, sem taxa extra</p>
+                <div class="mkt-search-wrap">
+                    <div class="mkt-search">
+                        <i class="fa-solid fa-magnifying-glass" style="color:#475569;"></i>
+                        <input type="search" id="mkt-busca" aria-label="Buscar loja ou produto" placeholder="Buscar lanche, pizza, mercado, remédio ou loja...">
+                        <button type="button" id="mkt-btn-buscar" class="mkt-btn-buscar">Buscar</button>
                     </div>
                 </div>
             </section>
 
-            <!-- Atalhos em 1 toque -->
-            <section id="mkt-atalhos-faceis" class="aki-quick-bar" aria-label="Atalhos rápidos">
-                <div class="aki-quick-top">
-                    <div>
-                        <h2 id="mkt-boas-vindas-nome">Escolha rápida em 1 toque</h2>
-                        <p>Toque no que você procura ou escolha uma categoria abaixo:</p>
-                    </div>
-                    <button type="button" id="mkt-btn-trocar-perfil" class="aki-quick-switch">
-                        <i class="fa-solid fa-store"></i> Sou dono de loja (Entrar / Cadastrar)
-                    </button>
+            <!-- O que você quer hoje? (6 cartões) -->
+            <section class="mkt-secao" aria-label="O que você quer hoje?">
+                <div class="mkt-sec-head">
+                    <h2>O que você quer hoje?</h2>
                 </div>
-                <div class="aki-quick-grid">
-                    <button type="button" class="aki-quick-btn" data-atalho-nicho="lanchonete">
-                        <span class="aki-qb-ico aki-ico-warm"><i class="fa-solid fa-burger"></i></span>
-                        <strong>🍔 Quero lanches</strong>
+                <div class="aki-cat-grid" id="mkt-segmentos" role="tablist" aria-label="Categorias">
+                    <button type="button" class="aki-cat-card" data-nicho="lanchonete">
+                        <strong>Lanches</strong>
                         <small>Hambúrguer, X-tudo e pastéis</small>
                     </button>
-                    <button type="button" class="aki-quick-btn" data-atalho-nicho="pizzaria">
-                        <span class="aki-qb-ico aki-ico-red"><i class="fa-solid fa-pizza-slice"></i></span>
-                        <strong>🍕 Quero pizza</strong>
+                    <button type="button" class="aki-cat-card" data-nicho="pizzaria">
+                        <strong>Pizzas</strong>
                         <small>Pizzas, esfihas e massas</small>
                     </button>
-                    <button type="button" class="aki-quick-btn" data-atalho-nicho="mercado">
-                        <span class="aki-qb-ico aki-ico-green"><i class="fa-solid fa-cart-shopping"></i></span>
-                        <strong>🛒 Mercado e Bebidas</strong>
-                        <small>Compras, açougue e geladas</small>
+                    <button type="button" class="aki-cat-card" data-nicho="mercado">
+                        <strong>Mercado</strong>
+                        <small>Compras, açougue e bebidas</small>
                     </button>
-                    <button type="button" class="aki-quick-btn" data-atalho-nicho="comercio">
-                        <span class="aki-qb-ico aki-ico-warm"><i class="fa-solid fa-bag-shopping"></i></span>
-                        <strong>🛍️ Lojas do Bairro</strong>
-                        <small>Farmácia, pet, roupas e presentes</small>
+                    <button type="button" class="aki-cat-card" data-nicho="farmacia">
+                        <strong>Farmácia</strong>
+                        <small>Remédios, higiene e cuidados</small>
                     </button>
-                    <button type="button" class="aki-quick-btn" id="mkt-atalho-baratos">
-                        <span class="aki-qb-ico aki-ico-green"><i class="fa-solid fa-tag"></i></span>
-                        <strong>💰 Mais baratos</strong>
-                        <small>Menor preço perto de você</small>
+                    <button type="button" class="aki-cat-card" data-nicho="petshop">
+                        <strong>Pet shop</strong>
+                        <small>Ração, petiscos e acessórios</small>
                     </button>
-                    <button type="button" class="aki-quick-btn" id="mkt-atalho-pedidos">
-                        <span class="aki-qb-ico aki-ico-blue"><i class="fa-solid fa-motorcycle"></i></span>
-                        <strong>🛵 Onde está meu pedido</strong>
-                        <small>Ver entrega agora</small>
+                    <button type="button" class="aki-cat-card" data-nicho="">
+                        <strong>Outras lojas</strong>
+                        <small>Roupas, presentes, ferragens e mais</small>
                     </button>
                 </div>
             </section>
 
-            <!-- Segmentos (Alimentação + Lojas & Comércio em Geral) -->
-            <div class="mkt-segmentos" id="mkt-segmentos" role="tablist" aria-label="Tipos de loja e comida">
-                <button type="button" class="mkt-seg ativo" data-nicho=""><span class="mkt-seg-ico"><i class="fa-solid fa-store"></i></span><strong>Tudo</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="lanchonete"><span class="mkt-seg-ico"><i class="fa-solid fa-burger"></i></span><strong>Lanches</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="pizzaria"><span class="mkt-seg-ico"><i class="fa-solid fa-pizza-slice"></i></span><strong>Pizzas</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="marmitaria"><span class="mkt-seg-ico"><i class="fa-solid fa-bowl-food"></i></span><strong>Marmitas</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="pensao"><span class="mkt-seg-ico"><i class="fa-solid fa-kitchen-set"></i></span><strong>Caseira</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="acai"><span class="mkt-seg-ico"><i class="fa-solid fa-ice-cream"></i></span><strong>Açaí</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="confeitaria"><span class="mkt-seg-ico"><i class="fa-solid fa-cake-candles"></i></span><strong>Doces</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="bebidas"><span class="mkt-seg-ico"><i class="fa-solid fa-wine-bottle"></i></span><strong>Bebidas</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="mercado"><span class="mkt-seg-ico"><i class="fa-solid fa-cart-shopping"></i></span><strong>Mercado</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="farmacia"><span class="mkt-seg-ico"><i class="fa-solid fa-pills"></i></span><strong>Farmácia</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="petshop"><span class="mkt-seg-ico"><i class="fa-solid fa-paw"></i></span><strong>Pet Shop</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="moda"><span class="mkt-seg-ico"><i class="fa-solid fa-shirt"></i></span><strong>Roupas</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="eletronicos"><span class="mkt-seg-ico"><i class="fa-solid fa-mobile-screen"></i></span><strong>Celulares</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="beleza"><span class="mkt-seg-ico"><i class="fa-solid fa-wand-magic-sparkles"></i></span><strong>Beleza</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="papelaria"><span class="mkt-seg-ico"><i class="fa-solid fa-gift"></i></span><strong>Presentes</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="ferragens"><span class="mkt-seg-ico"><i class="fa-solid fa-screwdriver-wrench"></i></span><strong>Ferragens</strong></button>
-                <button type="button" class="mkt-seg" data-nicho="comercio"><span class="mkt-seg-ico"><i class="fa-solid fa-bag-shopping"></i></span><strong>Outras Lojas</strong></button>
-            </div>
-
-            <!-- Filtros -->
+            <!-- Filtros num bloco só -->
             <section class="mkt-filtros">
                 <select id="mkt-cidade" aria-label="Filtrar por cidade"><option value="">Todas as cidades</option></select>
                 <select id="mkt-bairro" aria-label="Filtrar por bairro"><option value="">Todos os bairros</option></select>
-                <select id="mkt-ordenar" aria-label="Como mostrar as lojas">
-                    <option value="algoritmo">⭐ Melhores pra você</option>
-                    <option value="preco">💰 Mais baratos primeiro</option>
-                    <option value="territorio">🏆 Mais bem avaliadas</option>
-                    <option value="nota">⭐ Maior nota</option>
-                    <option value="tempo">⚡ Chega mais rápido</option>
-                    <option value="taxa">🛵 Menor taxa de entrega</option>
-                    <option value="distancia">📍 Mais perto de você</option>
+                <label class="mkt-check"><input type="checkbox" id="mkt-abertas"> Abertas agora</label>
+                <label class="mkt-check"><input type="checkbox" id="mkt-gratis"> Entrega grátis</label>
+                <select id="mkt-ordenar" aria-label="Ordenar por">
+                    <option value="algoritmo">Ordenar por: Melhores</option>
+                    <option value="preco">Ordenar por: Menor preço</option>
+                    <option value="territorio">Ordenar por: Maior nota</option>
+                    <option value="tempo">Ordenar por: Mais rápido</option>
+                    <option value="taxa">Ordenar por: Menor entrega</option>
+                    <option value="distancia">Ordenar por: Mais perto</option>
                 </select>
-                <label class="mkt-check"><input type="checkbox" id="mkt-abertas"> 🟢 Abertas agora</label>
-                <label class="mkt-check"><input type="checkbox" id="mkt-gratis"> 🎁 Entrega grátis</label>
             </section>
 
-            <!-- Alerta de Entrega Estendida / Sugestões -->
             <section id="mkt-expansao-box" class="mkt-expansao-box" hidden></section>
-
-            <!-- Onde está mais em conta por tipo de comida -->
-            <section id="mkt-comparativo-box" class="mkt-secao" hidden>
-                <div class="mkt-sec-head">
-                    <h2><i class="fa-solid fa-tags" style="color:#ea580c;"></i> Onde está mais barato por tipo de comida</h2>
-                    <span class="mkt-sec-sub">Toque em um cartão para ver as lojas mais econômicas</span>
-                </div>
-                <div id="mkt-comparativo-lista" class="mkt-comp-grid"></div>
-            </section>
-
-            <!-- Radar Inteligente AcheIAki (Loja onde mais compra + buscas + gostos) -->
             <section id="mkt-ia-radar" class="mkt-ia-radar" hidden></section>
 
-            <!-- Pratos Recomendados para Você pela IA -->
+            <!-- Mais pedidos perto de você -->
             <section id="mkt-secao-pratos" class="mkt-secao" hidden>
                 <div class="mkt-sec-head">
-                    <h2 id="mkt-pratos-titulo"><i class="fa-solid fa-fire-flame-curved"></i> Recomendados para você neste horário</h2>
-                    <span class="mkt-sec-sub" id="mkt-pratos-sub">Seleção por preço, região e preferências</span>
+                    <h2 id="mkt-pratos-titulo">Mais pedidos perto de você</h2>
                 </div>
                 <div id="mkt-pratos-lista" class="mkt-pratos-rail"></div>
             </section>
@@ -231,58 +167,56 @@
             <!-- Grid de Lojas -->
             <section class="mkt-secao">
                 <div class="mkt-sec-head">
-                    <h2><i class="fa-solid fa-store"></i> Empresas disponíveis</h2>
-                    <span class="mkt-sec-sub" id="mkt-lojas-resumo">Carregando lojas verificadas...</span>
+                    <h2>Lojas perto de você</h2>
+                    <span class="mkt-sec-sub" id="mkt-lojas-resumo">Carregando lojas...</span>
                 </div>
                 <section id="mkt-grid-lojas" class="mkt-grid"></section>
             </section>
 
-            <!-- Farm de lojas pelo público: Indique sua loja ou lanchonete favorita -->
-            <section class="mkt-secao" style="background:#fff7ed;border:1px solid #fdba74;border-radius:18px;padding:18px;">
-                <div class="mkt-sec-head" style="margin-bottom:10px;">
-                    <h2 style="color:#9a3412;"><i class="fa-solid fa-bullhorn" style="color:#ea580c;"></i> Sua loja ou lanchonete favorita ainda não está aqui?</h2>
-                    <span class="mkt-sec-sub">Indique abaixo para nossa equipe chamar ela e liberar pedidos com preço direto de balcão (sem taxa)!</span>
+            <!-- Indicar loja -->
+            <section class="mkt-secao" style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:20px;padding:24px;">
+                <div class="mkt-sec-head" style="margin-bottom:12px;">
+                    <h2>Não achou sua loja favorita?</h2>
+                    <span class="mkt-sec-sub">Diga o nome e a gente convida a loja para o AcheIAki.</span>
                 </div>
-                <form id="mkt-form-indicar-loja" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;align-items:end;">
+                <form id="mkt-form-indicar-loja" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end;">
                     <div>
-                        <label for="ind-nome-loja" style="display:block;font-size:0.82rem;font-weight:700;color:#231915;margin-bottom:4px;">Nome da loja / lanchonete *</label>
-                        <input type="text" id="ind-nome-loja" required placeholder="Ex.: Burger do Zé ou Pet Amigo" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #fed7aa;font-family:inherit;">
+                        <label for="ind-nome-loja" style="display:block;font-size:0.875rem;font-weight:700;color:#0F172A;margin-bottom:6px;">Nome da loja *</label>
+                        <input type="text" id="ind-nome-loja" required placeholder="Ex.: Padaria Central" style="width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;background:#FFFFFF;font-family:inherit;">
                     </div>
                     <div>
-                        <label for="ind-bairro-loja" style="display:block;font-size:0.82rem;font-weight:700;color:#231915;margin-bottom:4px;">Bairro / Região</label>
-                        <input type="text" id="ind-bairro-loja" placeholder="Ex.: Campo Grande" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #fed7aa;font-family:inherit;">
+                        <label for="ind-bairro-loja" style="display:block;font-size:0.875rem;font-weight:700;color:#0F172A;margin-bottom:6px;">Bairro *</label>
+                        <input type="text" id="ind-bairro-loja" required placeholder="Ex.: Campo Grande" style="width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;background:#FFFFFF;font-family:inherit;">
                     </div>
                     <div>
-                        <label for="ind-contato-loja" style="display:block;font-size:0.82rem;font-weight:700;color:#231915;margin-bottom:4px;">WhatsApp ou @Instagram dela</label>
-                        <input type="text" id="ind-contato-loja" placeholder="(21) 99999-9999 ou @loja" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #fed7aa;font-family:inherit;">
+                        <label for="ind-contato-loja" style="display:block;font-size:0.875rem;font-weight:700;color:#0F172A;margin-bottom:6px;">WhatsApp ou Instagram (opcional)</label>
+                        <input type="text" id="ind-contato-loja" placeholder="(21) 99999-9999 ou @loja" style="width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;background:#FFFFFF;font-family:inherit;">
                     </div>
-                    <button type="submit" class="mkt-btn-prim" style="background:#ea580c;min-height:42px;"><i class="fa-solid fa-paper-plane"></i> Indicar loja</button>
+                    <button type="submit" class="mkt-btn-prim" style="background:#0F172A;color:#FFFFFF;">Indicar loja</button>
                 </form>
                 <p id="ind-loja-msg" class="mkt-msg" style="margin-top:8px;"></p>
             </section>
         </section>
 
-        <!-- ABA 2: FAVORITOS -->
+        <!-- ABA 2: FAVORITAS -->
         <section id="mkt-pane-favoritos" class="mkt-pane" hidden>
             <div class="mkt-sec-head">
-                <h2><i class="fa-solid fa-heart" style="color:#e11d48"></i> Suas Empresas Favoritas</h2>
-                <span class="mkt-sec-sub">Acesso rápido às lojas que você salvou</span>
+                <h2>Suas lojas favoritas</h2>
+                <span class="mkt-sec-sub">Acesse rápido as lojas que você salvou.</span>
             </div>
             <div id="mkt-grid-favoritos" class="mkt-grid"></div>
         </section>
 
-        <!-- ABA 3: MEUS PEDIDOS EM TEMPO REAL -->
+        <!-- ABA 3: MEUS PEDIDOS -->
         <section id="mkt-pane-pedidos" class="mkt-pane" hidden>
             <div class="mkt-pedidos-topo">
                 <div>
-                    <h2><i class="fa-solid fa-motorcycle" style="color:#ea1d2c"></i> Acompanhe seus pedidos em tempo real</h2>
-                    <p class="mkt-sec-sub">Atualização automática direta da cozinha e entregador de cada empresa</p>
+                    <h2>Acompanhe seus pedidos</h2>
+                    <p class="mkt-sec-sub">Veja o andamento do pedido em tempo real.</p>
                 </div>
                 <div class="mkt-pedidos-acoes">
-                    <input type="tel" id="mkt-tel-pedido" placeholder="WhatsApp com DDD">
-                    <button type="button" id="mkt-buscar-pedidos" class="mkt-btn-prim">
-                        <i class="fa-solid fa-rotate"></i> Atualizar agora
-                    </button>
+                    <button type="button" id="mkt-pedidos-entrar-btn" class="mkt-btn-outline" hidden>Entrar na conta</button>
+                    <button type="button" id="mkt-buscar-pedidos" class="mkt-btn-prim">Atualizar</button>
                 </div>
             </div>
             <div id="mkt-lista-pedidos" class="mkt-pedidos-lista"></div>
@@ -293,8 +227,8 @@
             <div class="mkt-conta-grid aki-conta-facil">
                 <div class="mkt-card-box">
                     <div class="mkt-card-box-head">
-                        <h3><i class="fa-regular fa-user" style="color:var(--aki-brand);"></i> Meus dados pessoais</h3>
-                        <button type="button" id="mkt-btn-sair" class="aki-btn-sair"><i class="fa-solid fa-right-from-bracket"></i> Sair da conta</button>
+                        <h3>Meus dados</h3>
+                        <button type="button" id="mkt-btn-sair" class="aki-btn-sair-perigo">Sair da conta</button>
                     </div>
                     <form id="mkt-form-perfil" class="mkt-form aki-form-grande">
                         <label>Seu nome
@@ -306,16 +240,16 @@
                         <label>E-mail (opcional)
                             <input type="email" id="mkt-p-email" placeholder="seuemail@gmail.com">
                         </label>
-                        <label>CPF (opcional, para nota)
+                        <label>CPF (opcional, apenas se precisar na nota fiscal)
                             <input type="text" id="mkt-p-cpf" maxlength="14" placeholder="000.000.000-00">
                         </label>
                         <label class="aki-check-gigante" style="margin:4px 0 0;">
-                            <input type="checkbox" id="mkt-p-wpp-pedidos" checked>
+                            <input type="checkbox" id="mkt-p-wpp-pedidos">
                             <span>Receber atualizações dos meus pedidos no WhatsApp</span>
                         </label>
                         <label class="aki-check-gigante" style="margin:4px 0 8px;">
-                            <input type="checkbox" id="mkt-p-wpp-ofertas" checked>
-                            <span>Receber ofertas e cupons das lojas no WhatsApp</span>
+                            <input type="checkbox" id="mkt-p-wpp-ofertas">
+                            <span>Receber ofertas e cupons das lojas no WhatsApp (opcional)</span>
                         </label>
                         <button type="submit" class="mkt-btn-prim aki-btn-grande"><i class="fa-solid fa-check"></i> Salvar alterações</button>
                         <p id="mkt-p-msg" class="mkt-msg"></p>
@@ -356,8 +290,8 @@
                             <label>Estado (UF) *
                                 <input type="text" id="mkt-ne-estado" maxlength="2" placeholder="GO" required>
                             </label>
-                            <label>Identificação (Casa, Trabalho)
-                                <input type="text" id="mkt-ne-rotulo" value="Casa" placeholder="Casa" required>
+                            <label>Nome do endereço
+                                <input type="text" id="mkt-ne-rotulo" value="Casa" placeholder="Casa, Trabalho..." required>
                             </label>
                         </div>
                         <label>Complemento (opcional)
@@ -368,23 +302,22 @@
                     </form>
                 </div>
 
-                <!-- Privacidade, Termos e LGPD recolhidos no background -->
+                <!-- Seus dados e privacidade -->
                 <details class="mkt-card-box aki-lgpd-bg-box" style="grid-column:1/-1;">
-                    <summary style="cursor:pointer;font-weight:700;font-size:0.98rem;color:var(--aki-ink);display:flex;align-items:center;gap:10px;list-style:none;">
-                        <i class="fa-solid fa-shield-halved" style="color:var(--aki-brand);"></i>
-                        <span>Privacidade, Termos de Uso e Controle de Dados (LGPD)</span>
-                        <span style="margin-left:auto;font-size:0.86rem;color:var(--aki-brand);font-weight:600;">Ver opções <i class="fa-solid fa-chevron-down"></i></span>
+                    <summary style="cursor:pointer;font-weight:700;font-size:1rem;color:#0F172A;display:flex;align-items:center;gap:10px;list-style:none;min-height:44px;">
+                        <span>Seus dados e privacidade</span>
+                        <span style="margin-left:auto;font-size:0.875rem;color:#4F46E5;font-weight:600;">Ver opções</span>
                     </summary>
                     <div style="margin-top:16px;">
-                        <p style="margin:0 0 12px;color:var(--aki-ink-2);font-size:0.94rem;">Conforme a Lei nº 13.709/2018 (LGPD), você decide sobre a personalização por região e pode baixar ou excluir seus dados a qualquer momento.</p>
-                        <label style="display:flex;align-items:flex-start;gap:12px;background:var(--aki-canvas);border:1px solid var(--aki-line);padding:14px;border-radius:12px;margin-bottom:14px;cursor:pointer;">
-                            <input type="checkbox" id="mkt-conta-ia-chk" style="width:20px;height:20px;margin-top:2px;accent-color:var(--aki-brand);">
-                            <span><strong>Permitir recomendações personalizadas de preço e região</strong><br><small style="color:var(--aki-muted);">Utiliza suas buscas e bairro para sugerir ofertas mais relevantes. Desmarcar apaga o histórico comportamental.</small></span>
+                        <p style="margin:0 0 12px;color:#475569;font-size:0.9375rem;">Você decide como usamos seus dados e pode baixar uma cópia ou apagar sua conta quando quiser.</p>
+                        <label style="display:flex;align-items:flex-start;gap:12px;background:#F8FAFC;border:1px solid #E2E8F0;padding:14px;border-radius:12px;margin-bottom:14px;cursor:pointer;">
+                            <input type="checkbox" id="mkt-conta-ia-chk" style="width:20px;height:20px;margin-top:2px;accent-color:#4F46E5;">
+                            <span><strong>Mostrar sugestões de preço perto de mim</strong><br><small style="color:#475569;">Usa seu bairro e buscas para mostrar opções melhores. Se desmarcar, apagamos esse histórico.</small></span>
                         </label>
                         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                            <button type="button" id="mkt-btn-exportar-lgpd" class="mkt-btn-outline"><i class="fa-solid fa-download"></i> Baixar meus dados (JSON)</button>
-                            <button type="button" id="mkt-btn-pref-lgpd" class="mkt-btn-outline" onclick="window.AcheIAkiLGPD && window.AcheIAkiLGPD.abrirPreferencias()"><i class="fa-solid fa-sliders"></i> Preferências de cookies</button>
-                            <button type="button" id="mkt-btn-excluir-lgpd" class="mkt-btn-outline" style="color:var(--aki-danger);border-color:#fecaca;background:var(--aki-danger-bg);"><i class="fa-solid fa-trash-can"></i> Excluir minha conta</button>
+                            <button type="button" id="mkt-btn-exportar-lgpd" class="mkt-btn-outline">Baixar meus dados</button>
+                            <button type="button" id="mkt-btn-pref-lgpd" class="mkt-btn-outline" onclick="window.AcheIAkiLGPD && window.AcheIAkiLGPD.abrirPreferencias()">Cookies</button>
+                            <button type="button" id="mkt-btn-excluir-lgpd" class="aki-btn-sair-perigo">Excluir minha conta</button>
                         </div>
                         <p id="mkt-lgpd-msg" class="mkt-msg"></p>
                     </div>
@@ -394,153 +327,147 @@
     </main>
 
     <footer class="aki-footer-legal">
-        <span><strong>Ache<span style="color:#ea580c;">IA</span>ki</strong> — Lojas, Serviços &amp; Gastronomia perto de você · Direto da empresa, sem taxa extra.</span>
+        <span><strong class="aki-brand-word">Ache<span class="aki-ia">IA</span>ki</strong> — Tudo perto de você.</span>
         <span style="display:flex;gap:14px;flex-wrap:wrap;">
             <a href="termos.html">Termos de Uso</a>
-            <a href="privacidade.html">Política de Privacidade (LGPD)</a>
+            <a href="privacidade.html">Política de Privacidade</a>
             <button type="button" onclick="window.AcheIAkiLGPD && window.AcheIAkiLGPD.abrirPreferencias()">Privacidade</button>
         </span>
     </footer>
 
-    <!-- PORTAL DE ENTRADA SUPER SIMPLES: QUERO PEDIR OU TENHO LOJA -->
+    <!-- PORTAL DE ENTRADA -->
     <div id="mkt-modal-conta" class="mkt-modal aki-portal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="mkt-gate-titulo">
-        <div class="mkt-modal-card mkt-modal-gate aki-portal-card">
-            <button type="button" class="mkt-modal-x" id="mkt-fechar-conta" aria-label="Fechar" hidden>&times;</button>
+        <div class="mkt-modal-card mkt-modal-gate aki-portal-card" style="padding:24px;">
+            <button type="button" class="mkt-modal-x" id="mkt-fechar-conta" aria-label="Fechar">&times;</button>
 
-            <div class="aki-portal-visual-banner">
-                <img src="assets/images/acheiaki-logo.webp?v=4" onerror="this.onerror=null;this.src='assets/images/acheiaki-logo.jpg';" alt="AcheIAki — Todas as Lojas e Sabores perto de você">
-                <div class="aki-portal-food-strip" aria-hidden="true">
-                    <span>🍔 Lanches</span>
-                    <span>🍕 Pizzas</span>
-                    <span>🛒 Mercado</span>
-                    <span>💊 Farmácia</span>
-                    <span>🐾 Pet Shop</span>
-                    <span>🛍️ Lojas</span>
-                </div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;">
+                <img src="assets/images/acheiaki-logo.svg" alt="AcheIAki" style="width:30px;height:30px;">
+                <span class="aki-brand-word" style="font-size:1.3rem;">Ache<span class="aki-ia">IA</span>ki</span>
             </div>
 
-            <!-- PASSO 0: ESCOLHA DE PERFIL -->
+            <!-- 3.1 PRIMEIRA TELA -->
             <div id="mkt-gate-escolha">
                 <div class="mkt-gate-top">
-                    <h2 id="mkt-gate-titulo">Olá! O que você quer fazer?</h2>
-                    <p id="mkt-gate-sub">Toque em um dos 2 botões grandes abaixo:</p>
+                    <h2 id="mkt-gate-titulo">O que você quer fazer?</h2>
+                    <p id="mkt-gate-sub">Escolha uma opção:</p>
                 </div>
 
-                <div class="aki-role-grid">
-                    <button type="button" id="mkt-escolha-cliente" class="aki-role-btn aki-role-cliente">
-                        <span class="aki-role-ico"><i class="fa-solid fa-bag-shopping"></i></span>
-                        <span class="aki-role-title">🛍️ Quero comprar ou pedir</span>
-                        <span class="aki-role-desc">Ver restaurantes, lanches, mercados, farmácias e lojas perto de mim</span>
-                        <span class="aki-role-go">Entrar para pedir <i class="fa-solid fa-arrow-right"></i></span>
+                <div class="aki-role-grid" style="grid-template-columns:1fr;gap:12px;">
+                    <button type="button" id="mkt-escolha-cliente" class="aki-role-btn aki-role-prim" style="text-align:left;padding:18px 20px;border-radius:14px;">
+                        <span class="aki-role-title" style="font-size:1.08rem;">Quero pedir</span>
+                        <span class="aki-role-desc" style="font-size:0.875rem;">Ver lojas e produtos perto de mim</span>
                     </button>
 
-                    <button type="button" id="mkt-escolha-empresa" class="aki-role-btn aki-role-empresa">
-                        <span class="aki-role-ico"><i class="fa-solid fa-store"></i></span>
-                        <span class="aki-role-title">🏪 Tenho uma Empresa ou Loja</span>
-                        <span class="aki-role-desc">Quero criar minha vitrine Taxa Zero ou gerenciar meus pedidos</span>
-                        <span class="aki-role-go">Área da minha empresa <i class="fa-solid fa-arrow-right"></i></span>
+                    <button type="button" id="mkt-escolha-empresa" class="aki-role-btn aki-role-sec" style="text-align:left;padding:18px 20px;border-radius:14px;">
+                        <span class="aki-role-title" style="font-size:1.08rem;">Tenho uma loja</span>
+                        <span class="aki-role-desc" style="font-size:0.875rem;">Vender e receber pedidos</span>
                     </button>
                 </div>
 
-                <p class="aki-portal-legal-mini">
-                    Ao continuar, você concorda com nossos <a href="termos.html" target="_blank">Termos de Uso</a> e <a href="privacidade.html" target="_blank">Política de Privacidade</a>.
+                <div id="mkt-gate-demo-wrap" style="text-align:center;margin-top:14px;">
+                    <button type="button" id="mkt-gate-pular-demo" style="background:none;border:none;color:#4F46E5;font-weight:700;cursor:pointer;text-decoration:underline;font-size:0.9375rem;min-height:44px;">Só quero olhar as lojas, sem entrar</button>
+                </div>
+
+                <p class="aki-portal-legal-mini" style="margin-top:8px;">
+                    Ao continuar, você aceita os <a href="termos.html" target="_blank">Termos de Uso</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.
                 </p>
-                <div id="mkt-gate-demo-wrap" hidden style="text-align:center;margin-top:10px;">
-                    <button type="button" id="mkt-gate-pular-demo" style="background:none;border:none;color:var(--aki-muted);font-weight:600;cursor:pointer;text-decoration:underline;font-size:0.88rem;">Ver sem fazer login</button>
-                </div>
             </div>
 
-            <!-- CAMINHO EMPRESA (CNPJ) -->
+            <!-- 3.2 ÁREA DA LOJA -->
             <div id="mkt-gate-empresa" hidden>
-                <button type="button" id="mkt-voltar-empresa" class="aki-back-btn"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
                 <div class="mkt-gate-top">
-                    <h2 style="font-size:1.4rem;">Área da sua Empresa / Loja</h2>
-                    <p>Toque no botão certo para você:</p>
+                    <h2 style="font-size:1.5rem;">Sua loja no AcheIAki</h2>
+                    <p>O que você quer fazer agora?</p>
                 </div>
-                <div class="aki-role-grid" style="grid-template-columns:1fr;">
-                    <a href="cadastro.html?modo=cadastrar" class="aki-role-btn aki-role-cliente" style="text-decoration:none;">
-                        <span class="aki-role-ico"><i class="fa-solid fa-plus"></i></span>
-                        <span class="aki-role-title">Ainda não tenho cadastro — Criar minha loja</span>
-                        <span class="aki-role-desc">Monte sua vitrine / catálogo em poucos minutos e ganhe 7 dias grátis</span>
-                        <span class="aki-role-go">Criar minha loja agora <i class="fa-solid fa-arrow-right"></i></span>
+                <div class="aki-role-grid" style="grid-template-columns:1fr;gap:12px;">
+                    <a href="cadastro.html?modo=cadastrar" class="aki-role-btn aki-role-prim" style="text-decoration:none;text-align:left;padding:18px 20px;border-radius:14px;">
+                        <span class="aki-role-title" style="font-size:1.08rem;">Criar minha loja</span>
+                        <span class="aki-role-desc" style="font-size:0.875rem;">7 dias grátis. Leva poucos minutos.</span>
                     </a>
-                    <a href="cadastro.html?modo=entrar" class="aki-role-btn aki-role-empresa" style="text-decoration:none;">
-                        <span class="aki-role-ico"><i class="fa-solid fa-right-to-bracket"></i></span>
-                        <span class="aki-role-title">Já tenho loja — Entrar nos meus pedidos</span>
-                        <span class="aki-role-desc">Ver pedidos, mudar preços do catálogo e gerenciar atendimento</span>
-                        <span class="aki-role-go">Entrar na minha loja <i class="fa-solid fa-arrow-right"></i></span>
+                    <a href="cadastro.html?modo=entrar" class="aki-role-btn aki-role-sec" style="text-decoration:none;text-align:left;padding:18px 20px;border-radius:14px;">
+                        <span class="aki-role-title" style="font-size:1.08rem;">Já tenho loja</span>
+                        <span class="aki-role-desc" style="font-size:0.875rem;">Ver pedidos e mudar preços</span>
                     </a>
-                    <button type="button" id="mkt-btn-demo-admin" class="aki-role-btn" style="background:#f0fdf4;border:1px solid #86efac;">
-                        <span class="aki-role-ico" style="background:#15803d;color:#fff;"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
-                        <span class="aki-role-title" style="color:#14532d;">🎯 Testar Loja Demonstração por Dentro (1 clique)</span>
-                        <span class="aki-role-desc" style="color:#166534;">Veja como cadastrar produtos com fotos, mudar cores e testar a IA antes de criar a sua</span>
-                        <span class="aki-role-go" style="color:#15803d;">Abrir Painel Demo agora <i class="fa-solid fa-arrow-right"></i></span>
+                    <button type="button" id="mkt-btn-demo-admin" class="aki-role-btn aki-role-dashed" style="text-align:left;padding:18px 20px;border-radius:14px;">
+                        <span class="aki-role-title" style="font-size:1.08rem;">Conhecer o painel</span>
+                        <span class="aki-role-desc" style="font-size:0.875rem;">Teste com uma loja de exemplo, sem criar conta</span>
                     </button>
                 </div>
+                <div style="text-align:center;margin-top:12px;">
+                    <button type="button" id="mkt-voltar-empresa" style="background:none;border:none;color:#4F46E5;font-weight:700;cursor:pointer;text-decoration:underline;font-size:0.9375rem;min-height:44px;">Voltar</button>
+                </div>
             </div>
 
-            <!-- CAMINHO CLIENTE: ENTRAR OU CADASTRAR ANTES DE USAR -->
+            <!-- 3.3 / 3.4 CRIAR CONTA E ENTRAR (CLIENTE) -->
             <div id="mkt-gate-cliente" hidden>
-                <button type="button" id="mkt-voltar-cliente" class="aki-back-btn"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+                <button type="button" id="mkt-voltar-cliente" class="aki-back-btn" style="color:#4F46E5;">← Voltar</button>
 
                 <div class="mkt-gate-top">
-                    <h2 id="mkt-cli-titulo" style="font-size:1.38rem;">Acesse sua conta de cliente</h2>
-                    <p id="mkt-cli-sub">Entre ou cadastre-se em menos de 1 minuto para ver lojas e fazer pedidos.</p>
+                    <h2 id="mkt-cli-titulo" style="font-size:1.5rem;">Crie sua conta</h2>
+                    <p id="mkt-cli-sub">Leva menos de 1 minuto.</p>
                 </div>
 
                 <div id="mkt-gate-pendencias" class="mkt-alerta-erro" hidden></div>
 
                 <div class="mkt-conta-tabs aki-tabs-grandes" id="mkt-auth-tabs">
-                    <button type="button" data-auth="cadastrar" class="ativo">Sou novo (Criar conta)</button>
-                    <button type="button" data-auth="login">Já tenho conta (Entrar)</button>
+                    <button type="button" data-auth="cadastrar" class="ativo">Criar conta</button>
+                    <button type="button" data-auth="login">Já tenho conta</button>
+                    <button type="button" data-auth="otp">Código WhatsApp</button>
                 </div>
 
                 <div id="mkt-google-wrap" hidden style="margin-bottom:14px;">
                     <div id="mkt-google-btn-oficial" style="display:flex;justify-content:center;"></div>
                 </div>
 
-                <!-- FORM CADASTRO DO CLIENTE -->
+                <!-- FORM LOGIN RÁPIDO VIA OTP WHATSAPP -->
+                <form id="mkt-form-otp" class="mkt-form aki-form-grande" hidden>
+                    <label>Seu nome (se for seu 1º acesso)
+                        <input type="text" id="mkt-otp-nome" placeholder="Ex.: Maria da Silva">
+                    </label>
+                    <label>WhatsApp com DDD
+                        <input type="tel" id="mkt-otp-tel" placeholder="Ex.: (21) 99999-9999" required>
+                    </label>
+                    <div id="mkt-otp-codigo-wrap" hidden>
+                        <label>Código de 6 dígitos enviado no WhatsApp
+                            <input type="text" id="mkt-otp-codigo" inputmode="numeric" maxlength="6" placeholder="000000">
+                        </label>
+                    </div>
+                    <label class="aki-check-gigante">
+                        <input type="checkbox" id="mkt-otp-termos" required>
+                        <span>Li e aceito os <a href="termos.html" target="_blank">Termos de Uso</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</span>
+                    </label>
+                    <button type="submit" id="mkt-otp-submit" class="mkt-btn-prim aki-btn-grande">Receber código no WhatsApp</button>
+                    <button type="button" id="mkt-otp-reenviar" class="mkt-btn-outline" hidden style="width:100%;margin-top:8px;">Enviar novo código</button>
+                </form>
+
+                <!-- FORM CADASTRO DO CLIENTE (3.3) -->
                 <form id="mkt-form-cadastro" class="mkt-form aki-form-grande">
-                    <label>Seu nome *
+                    <label for="mkt-cad-nome">Seu nome
                         <input type="text" name="nome" id="mkt-cad-nome" placeholder="Ex.: Maria da Silva" required>
                     </label>
-                    <label>WhatsApp com DDD *
+                    <label for="mkt-cad-tel">WhatsApp com DDD
                         <input type="tel" name="telefone" id="mkt-cad-tel" placeholder="Ex.: (21) 99999-9999" required>
                     </label>
-                    <label>E-mail (opcional)
-                        <input type="email" name="email" id="mkt-cad-email" placeholder="Opcional (ou para login Google)">
-                    </label>
                     <div id="mkt-cad-senhas-row">
-                        <label>Crie uma senha (mínimo 6 caracteres) *
+                        <label for="mkt-cad-senha">Senha (mínimo 6 caracteres)
                             <div class="aki-pass-wrap">
-                                <input type="password" name="senha" id="mkt-cad-senha" minlength="6" placeholder="Digite sua senha">
-                                <button type="button" class="aki-btn-ver-senha" data-ver-senha="mkt-cad-senha"><i class="fa-regular fa-eye"></i> Ver</button>
+                                <input type="password" name="senha" id="mkt-cad-senha" minlength="6" placeholder="Crie sua senha">
+                                <button type="button" class="aki-btn-ver-senha" data-ver-senha="mkt-cad-senha">Mostrar</button>
                             </div>
                         </label>
                     </div>
 
-                    <div class="mkt-cad-end-box aki-end-simples">
-                        <label style="margin-bottom:4px;">Onde você está? (Para achar lojas próximas)</label>
-                        <button type="button" id="mkt-cad-gps-btn" class="aki-btn-gps-gigante">
-                            <i class="fa-solid fa-location-crosshairs"></i> Usar minha localização atual (GPS)
-                        </button>
-                        <small id="mkt-cad-gps-status" class="mkt-gps-status" style="font-size:0.9rem;"></small>
-                        <div class="mkt-form-2">
-                            <label>Ou digite o CEP
-                                <input type="text" name="cep" id="mkt-cad-cep" maxlength="9" placeholder="00000-000">
-                            </label>
-                            <label>Número
-                                <input type="text" name="numero" id="mkt-cad-numero" placeholder="Ex.: 120">
-                            </label>
-                        </div>
-                        <div class="mkt-form-2">
-                            <label>Cidade
-                                <input type="text" name="cidade" id="mkt-cad-cidade" placeholder="Sua cidade">
-                            </label>
-                            <label>Bairro
-                                <input type="text" name="bairro" id="mkt-cad-bairro" placeholder="Seu bairro">
-                            </label>
-                        </div>
+                    <div class="mkt-cad-end-box aki-end-simples" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:16px;">
+                        <label style="margin-bottom:8px;font-weight:700;color:#0F172A;">Onde você está?</label>
+                        <button type="button" id="mkt-cad-gps-btn" class="mkt-btn-outline" style="width:100%;margin-bottom:10px;">Usar minha localização</button>
+                        <small id="mkt-cad-gps-status" class="mkt-gps-status" style="font-size:0.875rem;"></small>
+                        <label for="mkt-cad-cep" style="margin-top:4px;">Ou digite o CEP
+                            <input type="text" name="cep" id="mkt-cad-cep" maxlength="9" placeholder="00000-000">
+                        </label>
+                        <input type="hidden" name="email" id="mkt-cad-email">
+                        <input type="hidden" name="numero" id="mkt-cad-numero">
+                        <input type="hidden" name="cidade" id="mkt-cad-cidade">
+                        <input type="hidden" name="bairro" id="mkt-cad-bairro">
                         <input type="hidden" name="rua" id="mkt-cad-rua">
                         <input type="hidden" name="estado" id="mkt-cad-estado">
                         <input type="hidden" name="complemento" id="mkt-cad-comp">
@@ -550,34 +477,33 @@
                     </div>
 
                     <label class="aki-check-gigante">
-                        <input type="checkbox" id="mkt-cad-wpp-optin" checked>
-                        <span>Receber avisos de preparo/entrega e atendimento direto no meu WhatsApp.</span>
+                        <input type="checkbox" id="mkt-cad-wpp-optin">
+                        <span>Quero receber avisos do pedido no meu WhatsApp.</span>
                     </label>
                     <label class="aki-check-gigante">
-                        <input type="checkbox" id="mkt-cad-termos" checked required>
-                        <span>Concordo com os <a href="termos.html" target="_blank">Termos de Uso</a> e autorizo recomendações de preços na minha região (<a href="privacidade.html" target="_blank">Privacidade</a>).</span>
+                        <input type="checkbox" id="mkt-cad-termos" required>
+                        <span>Li e aceito os <a href="termos.html" target="_blank">Termos de Uso</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</span>
                     </label>
-                    <input type="checkbox" id="mkt-cad-ia" checked hidden>
+                    <input type="checkbox" id="mkt-cad-ia" hidden>
 
-                    <button type="submit" id="mkt-cad-submit" class="mkt-btn-prim aki-btn-grande" style="background:var(--aki-accent);">Criar conta e continuar <i class="fa-solid fa-arrow-right"></i></button>
+                    <button type="submit" id="mkt-cad-submit" class="mkt-btn-prim aki-btn-grande">Criar conta</button>
                 </form>
 
-                <!-- FORM LOGIN CLIENTE -->
+                <!-- FORM LOGIN CLIENTE (3.4) -->
                 <form id="mkt-form-login" class="mkt-form aki-form-grande" hidden>
-                    <label>WhatsApp ou E-mail *
-                        <input type="text" name="telefone" id="mkt-login-ident" placeholder="Ex.: 62999999999 ou seuemail@gmail.com" autocomplete="username" required>
+                    <label for="mkt-login-ident">WhatsApp ou e-mail
+                        <input type="text" name="telefone" id="mkt-login-ident" placeholder="Ex.: (21) 99999-9999" autocomplete="username" required>
                     </label>
-                    <label>Sua senha *
+                    <label for="mkt-login-senha">Senha
                         <div class="aki-pass-wrap">
                             <input type="password" name="senha" id="mkt-login-senha" placeholder="Digite sua senha" autocomplete="current-password" required>
-                            <button type="button" class="aki-btn-ver-senha" data-ver-senha="mkt-login-senha"><i class="fa-regular fa-eye"></i> Ver</button>
+                            <button type="button" class="aki-btn-ver-senha" data-ver-senha="mkt-login-senha">Mostrar</button>
                         </div>
                     </label>
-                    <label class="aki-check-gigante">
-                        <input type="checkbox" id="mkt-login-termos" checked required>
-                        <span>Continuar aceitando os <a href="termos.html" target="_blank">Termos</a> e recomendações da região.</span>
-                    </label>
-                    <button type="submit" class="mkt-btn-prim aki-btn-grande">Entrar na conta <i class="fa-solid fa-arrow-right"></i></button>
+                    <div style="margin:-4px 0 12px;">
+                        <button type="button" id="mkt-btn-esqueci-senha" style="background:none;border:none;padding:0;color:#4F46E5;font-weight:700;text-decoration:underline;cursor:pointer;font-size:0.9375rem;">Esqueci minha senha</button>
+                    </div>
+                    <button type="submit" class="mkt-btn-prim aki-btn-grande">Entrar</button>
                 </form>
 
                 <p id="mkt-conta-msg" class="mkt-msg" style="font-size:0.96rem;text-align:center;"></p>
@@ -617,7 +543,7 @@
                     </div>
                 </div>
                 <div class="mkt-form-3" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
-                    <label>Comida
+                    <label><span id="mkt-av-lbl-1">Qualidade / Produto</span>
                         <select id="mkt-av-comida">
                             <option value="5">5 ★</option>
                             <option value="4">4 ★</option>
@@ -626,7 +552,7 @@
                             <option value="1">1 ★</option>
                         </select>
                     </label>
-                    <label>Entrega
+                    <label><span id="mkt-av-lbl-2">Prazo / Entrega</span>
                         <select id="mkt-av-entrega">
                             <option value="5">5 ★</option>
                             <option value="4">4 ★</option>
@@ -635,7 +561,7 @@
                             <option value="1">1 ★</option>
                         </select>
                     </label>
-                    <label>Custo-benefício
+                    <label><span id="mkt-av-lbl-3">Custo-benefício</span>
                         <select id="mkt-av-custo">
                             <option value="5">5 ★</option>
                             <option value="4">4 ★</option>

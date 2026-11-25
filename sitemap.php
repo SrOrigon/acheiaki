@@ -47,6 +47,7 @@ $urls = [
 ];
 
 $registro = pedidozap_ler_registro();
+$cidadesSeo = [];
 if (is_array($registro)) {
     foreach ($registro as $slug => $meta) {
         if (!is_array($meta)) {
@@ -60,6 +61,13 @@ if (is_array($registro)) {
         if (($efetivo['status'] ?? 'ativo') === 'bloqueado') {
             continue;
         }
+        $cidRaw = trim((string) ($meta['cidade'] ?? ''));
+        if ($cidRaw !== '') {
+            $cidSlug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $cidRaw) ?: $cidRaw), '-'));
+            if ($cidSlug !== '') {
+                $cidadesSeo[$cidSlug] = true;
+            }
+        }
         $updated = (string) ($meta['updated_at'] ?? $meta['criado_em'] ?? '');
         $lastmod = preg_match('/^\d{4}-\d{2}-\d{2}/', $updated) ? substr($updated, 0, 10) : $hoje;
         $urls[] = [
@@ -69,6 +77,14 @@ if (is_array($registro)) {
             'lastmod' => $lastmod,
         ];
     }
+}
+foreach (array_keys($cidadesSeo) as $cidSlug) {
+    $urls[] = [
+        'loc' => $base . '/cidade/' . rawurlencode($cidSlug),
+        'changefreq' => 'daily',
+        'priority' => '0.8',
+        'lastmod' => $hoje,
+    ];
 }
 
 echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";

@@ -4,15 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ea580c">
+    <meta name="theme-color" content="#4F46E5">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Painel Administrativo</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/jpeg" href="assets/images/acheiaki-icon.jpg">
+    <link rel="icon" type="image/svg+xml" href="assets/images/acheiaki-logo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="css/acheiaki-design.css?v=1">
     <link rel="stylesheet" href="css/styles.css?v=20">
@@ -23,8 +23,8 @@
     <link rel="stylesheet" href="css/perfil-qualificado.css?v=2">
     <style>
         body {
-            background-color: var(--aki-canvas, #f7f6f2);
-            color: var(--aki-ink, #14171f);
+            background-color: var(--aki-canvas, #F8FAFC);
+            color: var(--aki-ink, #0F172A);
             font-size: 16px;
             line-height: 1.5;
         }
@@ -68,7 +68,7 @@
             margin-bottom: 6px;
             font-weight: 600;
             font-size: 0.94rem;
-            color: var(--aki-ink, #14171f);
+            color: var(--aki-ink, #0F172A);
         }
 
         .form-group-admin input,
@@ -87,7 +87,7 @@
         .form-group-admin textarea:focus,
         .form-group-admin select:focus {
             outline: none;
-            border-color: #ea580c;
+            border-color: #4F46E5;
             box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
         }
 
@@ -107,7 +107,7 @@
             align-items: center;
             gap: 13px;
             min-height: 72px;
-            color: var(--aki-ink, #14171f);
+            color: var(--aki-ink, #0F172A);
             font-family: inherit;
             box-shadow: 0 1px 2px rgba(20, 23, 31, 0.04);
         }
@@ -163,7 +163,7 @@
             border: none;
             border-radius: 10px;
             cursor: pointer;
-            background: #ea580c;
+            background: #4F46E5;
             color: #fff;
             display: flex;
             align-items: center;
@@ -208,7 +208,7 @@
             min-width: 0;
             width: 100%;
             font-weight: 600;
-            color: #231915;
+            color: #0F172A;
             background: #faf7f2;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
@@ -245,8 +245,8 @@
         }
 
         .btn-edit {
-            background: #ffedd5;
-            color: #c2410c;
+            background: #EEF2FF;
+            color: #4338CA;
         }
 
         .btn-delete {
@@ -328,8 +328,8 @@
 
         .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 16px; }
         .admin-tabs button { border: 1px solid rgba(20, 23, 31, 0.12); background: #fff; border-radius: 10px; padding: 11px 15px; cursor: pointer; font-weight: 600; font-size: 0.94rem; min-height: 46px; color: #374151; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-        .admin-tabs button:hover { background: #f7f6f2; color: #14171f; }
-        .admin-tabs button.ativo { background: #ea580c; color: #fff; border-color: #ea580c; font-weight: 700; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.22); }
+        .admin-tabs button:hover { background: #F8FAFC; color: #0F172A; }
+        .admin-tabs button.ativo { background: #4F46E5; color: #fff; border-color: #4F46E5; font-weight: 700; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.22); }
         .admin-guia { background: #fffbeb; border: 2px solid #f59e0b; }
         .admin-guia ol { margin: 8px 0 0; padding-left: 22px; font-size: 1.05rem; }
         .admin-guia li { margin-bottom: 8px; }
@@ -483,20 +483,20 @@
             <span class="dica-modo" id="dica-modo-admin">Modo Fácil ligado: só o essencial na sua tela para você vender hoje sem complicação.</span>
             <button type="button" id="aki-admin-ouvir-passos" class="btn-mini" style="background:#ecfdf5;color:#065f46;font-weight:700;" aria-label="Ouvir explicação do painel em voz alta">🔊 Ouvir passos</button>
             <button type="button" id="aki-admin-letras-grandes" class="btn-mini" style="background:#f8fafc;color:#0f172a;font-weight:700;" aria-pressed="false">Aa Letras Grandes</button>
-            <button type="button" id="btn-abrir-escolha-nivel" class="btn-mini" style="background:#f5f2ed;color:#231915;font-weight:700;">Ver diferença</button>
+            <button type="button" id="btn-abrir-escolha-nivel" class="btn-mini" style="background:#f5f2ed;color:#0F172A;font-weight:700;">Ver diferença</button>
         </div>
 
         <div class="admin-card pz-basico-ia-hero" id="card-basico-ia-guia" data-painel-basico="1">
-            <h3 style="margin:0 0 6px;color:#9a3412;"><i class="fa-solid fa-wand-magic-sparkles"></i> Quer ajuda da IA para montar sua loja?</h3>
+            <h3 style="margin:0 0 6px;color:#3730A3;"><i class="fa-solid fa-wand-magic-sparkles"></i> Quer ajuda da IA para montar sua loja?</h3>
             <p style="margin:0;color:#431407;font-size:0.96rem;">Toque no botão verde para a IA preencher produtos, categorias e textos do seu ramo, ou use os 4 botões abaixo.</p>
             <div class="pz-basico-ia-acoes">
                 <button type="button" id="btn-basico-ia-montar" class="btn-save-file" style="width:auto;background:#15803d;"><i class="fa-solid fa-wand-magic-sparkles"></i> Montar página inicial sozinho</button>
-                <button type="button" id="btn-basico-ia-ensinar" class="btn-save-file" style="width:auto;background:#ea580c;"><i class="fa-solid fa-graduation-cap"></i> Como montar meu catálogo</button>
-                <button type="button" id="btn-basico-ia-auditar" class="btn-save-file" style="width:auto;background:#231915;"><i class="fa-solid fa-list-check"></i> Ver o que falta</button>
+                <button type="button" id="btn-basico-ia-ensinar" class="btn-save-file" style="width:auto;background:#4F46E5;"><i class="fa-solid fa-graduation-cap"></i> Como montar meu catálogo</button>
+                <button type="button" id="btn-basico-ia-auditar" class="btn-save-file" style="width:auto;background:#0F172A;"><i class="fa-solid fa-list-check"></i> Ver o que falta</button>
             </div>
         </div>
 
-        <div class="admin-card" id="aki-banner-teto-plano" hidden style="border:2px solid #ea580c;background:linear-gradient(135deg,#fff7ed 0%,#ffffff 100%);"></div>
+        <div class="admin-card" id="aki-banner-teto-plano" hidden style="border:2px solid #4F46E5;background:linear-gradient(135deg,#EEF2FF 0%,#ffffff 100%);"></div>
 
         <div class="admin-card" id="aki-express-checklist" hidden style="border:2px solid #0d9488;background:#f0fdfa;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
@@ -512,12 +512,12 @@
                 <div style="background:#fff;border:1px solid #99f6e4;border-radius:12px;padding:12px;">
                     <strong style="color:#0f172a;display:block;margin-bottom:4px;">2. Entrega simples</strong>
                     <small style="color:#475569;display:block;margin-bottom:8px;">Defina taxa única ou frete grátis acima de R$ X.</small>
-                    <button type="button" id="aki-exp-frete" class="btn-mini" style="background:#ea580c;color:#fff;width:100%;font-weight:700;"><i class="fa-solid fa-motorcycle"></i> Ajustar taxa de entrega</button>
+                    <button type="button" id="aki-exp-frete" class="btn-mini" style="background:#4F46E5;color:#fff;width:100%;font-weight:700;"><i class="fa-solid fa-motorcycle"></i> Ajustar taxa de entrega</button>
                 </div>
                 <div style="background:#fff;border:1px solid #99f6e4;border-radius:12px;padding:12px;">
                     <strong style="color:#0f172a;display:block;margin-bottom:4px;">3. Copiar link curto da loja</strong>
                     <small style="color:#475569;display:block;margin-bottom:8px;" id="aki-exp-link-preview">acheiaki.com.br/sualoja</small>
-                    <button type="button" id="aki-exp-copiar" class="btn-mini" style="background:#231915;color:#fff;width:100%;font-weight:700;"><i class="fa-regular fa-copy"></i> Copiar meu link curto</button>
+                    <button type="button" id="aki-exp-copiar" class="btn-mini" style="background:#0F172A;color:#fff;width:100%;font-weight:700;"><i class="fa-regular fa-copy"></i> Copiar meu link curto</button>
                 </div>
             </div>
         </div>
@@ -529,11 +529,11 @@
             </div>
             <div class="aki-admin-bento">
                 <button type="button" onclick="document.getElementById('link-kanban').click()" class="aki-bento-btn">
-                    <span class="aki-bento-ico" style="background:#fff7ed;color:#c2410c;"><i class="fa-solid fa-bell"></i></span>
+                    <span class="aki-bento-ico" style="background:#EEF2FF;color:#4338CA;"><i class="fa-solid fa-bell"></i></span>
                     <span><strong>1. Ver pedidos novos</strong><small>Aceitar pedido e mandar para preparo/expedição</small></span>
                 </button>
                 <button type="button" onclick="var t=document.querySelector('#admin-tabs [data-tab=cardapio]');if(t){t.click();t.scrollIntoView({behavior:'smooth'});}" class="aki-bento-btn">
-                    <span class="aki-bento-ico" style="background:#ffedd5;color:#ea580c;"><i class="fa-solid fa-tags"></i></span>
+                    <span class="aki-bento-ico" style="background:#EEF2FF;color:#4F46E5;"><i class="fa-solid fa-tags"></i></span>
                     <span><strong>2. Produtos e preços</strong><small>Colocar foto, preço, promoção ou pausar item</small></span>
                 </button>
                 <button type="button" onclick="var t=document.querySelector('#admin-tabs [data-tab=contato]');if(t){t.click();t.scrollIntoView({behavior:'smooth'});}" class="aki-bento-btn">
@@ -541,27 +541,27 @@
                     <span><strong>3. WhatsApp + IA ao vivo</strong><small>Ligar robô IA, ver conversas e horário</small></span>
                 </button>
                 <button type="button" onclick="document.getElementById('link-ver-site').click()" class="aki-bento-btn">
-                    <span class="aki-bento-ico" style="background:#f5f2ed;color:#231915;"><i class="fa-solid fa-eye"></i></span>
+                    <span class="aki-bento-ico" style="background:#f5f2ed;color:#0F172A;"><i class="fa-solid fa-eye"></i></span>
                     <span><strong>4. Ver minha loja</strong><small>Abrir sua vitrine como o cliente vê no celular</small></span>
                 </button>
             </div>
         </div>
 
-        <div class="admin-card" id="card-divulgar-loja" style="background:#ffffff;border:1px solid rgba(35,25,21,0.12);border-left:5px solid #ea580c;">
+        <div class="admin-card" id="card-divulgar-loja" style="background:#ffffff;border:1px solid rgba(35,25,21,0.12);border-left:5px solid #4F46E5;">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
                 <div>
-                    <span style="display:inline-block;background:#ffedd5;color:#c2410c;font-size:0.75rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:6px;">DIVULGAR • 0% COMISSÃO</span>
-                    <h3 style="margin:0;color:#231915;font-size:1.15rem;"><i class="fa-solid fa-bullhorn" style="color:#ea580c;"></i> Mande o link da sua loja para os clientes</h3>
+                    <span style="display:inline-block;background:#EEF2FF;color:#4338CA;font-size:0.75rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:6px;">DIVULGAR • 0% COMISSÃO</span>
+                    <h3 style="margin:0;color:#0F172A;font-size:1.15rem;"><i class="fa-solid fa-bullhorn" style="color:#4F46E5;"></i> Mande o link da sua loja para os clientes</h3>
                     <p style="margin:4px 0 0;color:#475569;font-size:0.92rem;">Copie seu link e cole no WhatsApp ou Instagram para receber pedidos sem pagar taxa:</p>
                 </div>
             </div>
             <div class="aki-div-url-row">
                 <input type="text" id="aki-div-url" readonly class="aki-div-url-input" value="Carregando link da loja...">
-                <button type="button" id="aki-div-btn-copiar" class="btn-save-file" style="width:auto;background:#231915;min-height:46px;"><i class="fa-regular fa-copy"></i> Copiar Link</button>
+                <button type="button" id="aki-div-btn-copiar" class="btn-save-file" style="width:auto;background:#0F172A;min-height:46px;"><i class="fa-regular fa-copy"></i> Copiar Link</button>
             </div>
             <div class="aki-div-btn-grid">
                 <button type="button" id="aki-div-btn-zap" class="btn-save-file" style="background:#15803d;"><i class="fa-brands fa-whatsapp"></i> Mandar no WhatsApp</button>
-                <button type="button" id="aki-div-btn-panfleto" class="btn-save-file" style="background:#ea580c;"><i class="fa-solid fa-print"></i> Imprimir Panfleto da Sacola</button>
+                <button type="button" id="aki-div-btn-panfleto" class="btn-save-file" style="background:#4F46E5;"><i class="fa-solid fa-print"></i> Imprimir Panfleto da Sacola</button>
                 <button type="button" id="aki-div-btn-bio" class="btn-save-file" style="background:#57534e;"><i class="fa-solid fa-map-pin"></i> Texto p/ Instagram / Maps</button>
                 <button type="button" id="aki-div-btn-cupom" class="btn-save-file" style="background:#b45309;"><i class="fa-solid fa-ticket"></i> Criar Cupom de 10% OFF</button>
             </div>
@@ -569,7 +569,7 @@
         </div>
 
         <div class="admin-card admin-card-assistente-home" id="card-assistente-resumo" data-painel-avancado="1">
-            <h3 style="margin-top:0;color:#c2410c;"><i class="fa-solid fa-robot"></i> Assistente de Gestão</h3>
+            <h3 style="margin-top:0;color:#4338CA;"><i class="fa-solid fa-robot"></i> Assistente de Gestão</h3>
             <p style="margin:0 0 12px;color:#334155;">Acompanhe suas vendas, estoque, fichas técnicas, caixa, contas e pedidos no resumo abaixo ou toque no botão de ajuda no canto da tela.</p>
             <p style="margin:0;font-size:0.95rem;color:#64748b;">Para liberar controle completo de estoque e nota fiscal, clique em <strong>Completo</strong> lá em cima.</p>
         </div>
@@ -583,24 +583,24 @@
             </ul>
         </div>
 
-        <div class="admin-card" data-painel-avancado="1" style="display: flex; gap: 15px; flex-wrap: wrap; background: #fff7ed; border: 1px solid #fdba74;">
+        <div class="admin-card" data-painel-avancado="1" style="display: flex; gap: 15px; flex-wrap: wrap; background: #EEF2FF; border: 1px solid #fdba74;">
             <div style="flex: 1; min-width: 200px;">
-                <h4 style="margin: 0 0 10px 0; color: #c2410c;"><i class="fa-solid fa-clipboard-list"></i> Pedidos</h4>
-                <p style="font-size: 1rem; color: #9a3412; margin-bottom: 15px;">Veja quem pediu e avance cada pedido com um toque.</p>
+                <h4 style="margin: 0 0 10px 0; color: #4338CA;"><i class="fa-solid fa-clipboard-list"></i> Pedidos</h4>
+                <p style="font-size: 1rem; color: #3730A3; margin-bottom: 15px;">Veja quem pediu e avance cada pedido com um toque.</p>
                 <a id="link-kanban" href="painel.html" class="btn-save-file" style="background-color: #f59e0b; justify-content: center; min-height:56px; font-size:1.1rem;">Ver pedidos</a>
                 <a id="link-cozinha" href="cozinha.html" target="_blank" class="btn-save-file" style="background-color: #b45309; justify-content: center; min-height:56px; font-size:1rem; margin-top:8px;">Tela da cozinha (após copiar o link no painel)</a>
                 <a id="link-atendimento" href="atendimento.html" class="btn-save-file" style="background-color: #0d9488; justify-content: center; min-height:56px; font-size:1rem; margin-top:8px;">Pedido manual (balcão)</a>
             </div>
             <div style="flex: 1; min-width: 200px;">
-                <h4 style="margin: 0 0 10px 0; color: #9a3412;"><i class="fa-solid fa-motorcycle"></i> Entregador</h4>
-                <p style="font-size: 1rem; color: #7c2d12; margin-bottom: 15px;">Abra no celular de quem faz a entrega.</p>
-                <a id="link-motoboy" href="motoboy.html" class="btn-save-file" style="background-color: #ea580c; justify-content: center; min-height:56px; font-size:1.05rem;">Tela do entregador</a>
+                <h4 style="margin: 0 0 10px 0; color: #3730A3;"><i class="fa-solid fa-motorcycle"></i> Entregador</h4>
+                <p style="font-size: 1rem; color: #312E81; margin-bottom: 15px;">Abra no celular de quem faz a entrega.</p>
+                <a id="link-motoboy" href="motoboy.html" class="btn-save-file" style="background-color: #4F46E5; justify-content: center; min-height:56px; font-size:1.05rem;">Tela do entregador</a>
             </div>
             <div style="flex: 1; min-width: 200px;">
                 <h4 style="margin: 0 0 10px 0; color: #374151;"><i class="fa-solid fa-globe"></i> Como o cliente vê</h4>
                 <p style="font-size: 1rem; color: #4b5563; margin-bottom: 15px;">Abra o cardápio da sua loja ou o Marketplace da cidade.</p>
                 <a id="link-ver-site" href="index.html" target="_blank" class="btn-save-file" style="background-color: #4b5563; justify-content: center; min-height:52px; font-size:1.05rem;">Ver minha loja</a>
-                <a href="marketplace.html" target="_blank" class="btn-save-file" style="background-color: #231915; border: 1px solid #fb923c; justify-content: center; min-height:52px; font-size:1rem; margin-top:8px;"><i class="fa-solid fa-store"></i> Abrir AcheIAki Marketplace</a>
+                <a href="marketplace.html" target="_blank" class="btn-save-file" style="background-color: #0F172A; border: 1px solid #fb923c; justify-content: center; min-height:52px; font-size:1rem; margin-top:8px;"><i class="fa-solid fa-store"></i> Abrir AcheIAki Marketplace</a>
             </div>
         </div>
 
@@ -875,7 +875,7 @@
                         <input type="checkbox" id="wpp-chk-ia" checked style="width:auto;">
                         <span>🤖 Robô IA responde clientes sozinho no WhatsApp</span>
                     </label>
-                    <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;cursor:pointer;font-size:0.9rem;font-weight:600;color:#9a3412;">
+                    <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#EEF2FF;border:1px solid #C7D2FE;cursor:pointer;font-size:0.9rem;font-weight:600;color:#3730A3;">
                         <input type="checkbox" id="wpp-chk-notif" checked style="width:auto;">
                         <span>📦 Avisar cliente no WhatsApp a cada etapa do pedido</span>
                     </label>
@@ -885,7 +885,7 @@
                     <button type="button" id="wpp-btn-salvar" class="btn-save-file" style="width:auto;background:#15803d;min-height:42px;"><i class="fa-solid fa-check"></i> Salvar WhatsApp + IA</button>
                     <button type="button" id="wpp-btn-qr" class="btn-save-file" style="width:auto;background:#0f766e;min-height:42px;"><i class="fa-solid fa-qrcode"></i> Conectar QR Code</button>
                     <button type="button" id="wpp-btn-enviar-teste" class="btn-save-file" style="width:auto;background:#0369a1;min-height:42px;"><i class="fa-brands fa-whatsapp"></i> Enviar Msg Teste</button>
-                    <button type="button" id="wpp-btn-testar" class="btn-save-file" style="width:auto;background:#ea580c;min-height:42px;"><i class="fa-solid fa-robot"></i> Testar IA agora</button>
+                    <button type="button" id="wpp-btn-testar" class="btn-save-file" style="width:auto;background:#4F46E5;min-height:42px;"><i class="fa-solid fa-robot"></i> Testar IA agora</button>
                     <button type="button" id="wpp-btn-toggle-api" class="btn-mini btn-edit" style="min-height:40px;"><i class="fa-solid fa-plug"></i> Configurar API própria / Saudação</button>
                 </div>
 
@@ -992,8 +992,8 @@
             </div>
 
             <!-- Horários de Funcionamento -->
-            <div style="margin-top: 25px; padding: 18px; background: #fffcfb; border-radius: 12px; border: 1px solid #fed7aa;">
-                <h4 style="margin: 0 0 15px 0; color: #c2410c;"><i class="fa-solid fa-clock"></i> Horário da loja</h4>
+            <div style="margin-top: 25px; padding: 18px; background: #fffcfb; border-radius: 12px; border: 1px solid #C7D2FE;">
+                <h4 style="margin: 0 0 15px 0; color: #4338CA;"><i class="fa-solid fa-clock"></i> Horário da loja</h4>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
                     <div class="form-group-admin" style="margin-bottom:0;">
                         <label for="input-horario-semana-inicio">Seg a Qui - Abertura:</label>
@@ -1135,7 +1135,7 @@
 
         <div class="admin-card" data-painel="cardapio" hidden>
             <h3><i class="fa-solid fa-icons"></i> Categorias da vitrine</h3>
-            <p class="dica-secao" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;">Aqui você só muda o <strong>nome das categorias</strong> (Promoções, Eletrônicos, Lanches, Serviços…). Para <strong>foto e preço de cada item</strong>, role até a caixa laranja <strong>“Produtos, itens e preços”</strong> logo abaixo.</p>
+            <p class="dica-secao" style="background:#EEF2FF;border-color:#fdba74;color:#3730A3;">Aqui você só muda o <strong>nome das categorias</strong> (Promoções, Eletrônicos, Lanches, Serviços…). Para <strong>foto e preço de cada item</strong>, role até a caixa laranja <strong>“Produtos, itens e preços”</strong> logo abaixo.</p>
             <p style="font-size:1rem;color:#4b5563;">Categoria sem itens cadastrados fica oculta na vitrine.</p>
             <div class="grade-admin">
                 <div class="form-group-admin"><label for="input-nova-cat-slug">Identificador</label><input id="input-nova-cat-slug" placeholder="marmitas"></div>
@@ -1287,37 +1287,37 @@
             <h3><i class="fa-solid fa-file-invoice"></i> Seu plano e mensalidade (0% comissão por pedido)</h3>
             <p class="dica-secao" data-ajuda-aba="conta"></p>
             <p id="conta-resumo" style="font-size:1.02em;font-weight:600;">Consultando plano...</p>
-            <div id="conta-aviso-box" style="display:none;margin:12px 0;padding:14px 16px;border-radius:12px;border:1px solid #fed7aa;background:#fff7ed;color:#7c2d12;line-height:1.5;font-size:0.94rem;"></div>
+            <div id="conta-aviso-box" style="display:none;margin:12px 0;padding:14px 16px;border-radius:12px;border:1px solid #C7D2FE;background:#EEF2FF;color:#312E81;line-height:1.5;font-size:0.94rem;"></div>
 
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 10px;">
                 <span style="font-weight:700;font-size:0.92rem;color:#334155;">Ciclo de cobrança:</span>
-                <button type="button" id="conta-ciclo-mensal" class="btn-mini" style="background:#ea580c;color:#fff;padding:7px 14px;border-radius:999px;border:none;cursor:pointer;font-weight:700;">Mensal</button>
-                <button type="button" id="conta-ciclo-anual" class="btn-mini" style="background:#f5f2ed;color:#231915;padding:7px 14px;border-radius:999px;border:1px solid #d6d3d1;cursor:pointer;font-weight:700;">Anual (20% OFF)</button>
+                <button type="button" id="conta-ciclo-mensal" class="btn-mini" style="background:#4F46E5;color:#fff;padding:7px 14px;border-radius:999px;border:none;cursor:pointer;font-weight:700;">Mensal</button>
+                <button type="button" id="conta-ciclo-anual" class="btn-mini" style="background:#f5f2ed;color:#0F172A;padding:7px 14px;border-radius:999px;border:1px solid #d6d3d1;cursor:pointer;font-weight:700;">Anual (20% OFF)</button>
             </div>
 
             <div id="conta-planos-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:12px 0 18px;"></div>
 
             <div style="margin:14px 0 18px;padding:14px;border-radius:14px;background:#f8fafc;border:1px dashed #cbd5e1;">
-                <strong style="display:block;font-size:0.96rem;color:#0f172a;margin-bottom:8px;"><i class="fa-solid fa-rocket" style="color:#ea580c;"></i> Próximos recursos — Em Breve para lojas parceiras</strong>
+                <strong style="display:block;font-size:0.96rem;color:#0f172a;margin-bottom:8px;"><i class="fa-solid fa-rocket" style="color:#4F46E5;"></i> Próximos recursos — Em Breve para lojas parceiras</strong>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;">
                     <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
                             <strong style="font-size:0.9rem;color:#1e293b;">Rede de Entregadores</strong>
-                            <span style="font-size:0.7rem;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-weight:700;">Em breve</span>
+                            <span style="font-size:0.7rem;background:#EEF2FF;color:#4338CA;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-weight:700;">Em breve</span>
                         </div>
                         <small style="color:#475569;line-height:1.4;display:block;">Motoboys e entregadores do bairro sob demanda nos horários de pico.</small>
                     </div>
                     <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
                             <strong style="font-size:0.9rem;color:#1e293b;">Split Automático Pix</strong>
-                            <span style="font-size:0.7rem;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-weight:700;">Em breve</span>
+                            <span style="font-size:0.7rem;background:#EEF2FF;color:#4338CA;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-weight:700;">Em breve</span>
                         </div>
                         <small style="color:#475569;line-height:1.4;display:block;">Pagamento online direto na conta da loja com baixa automática.</small>
                     </div>
                     <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
                             <strong style="font-size:0.9rem;color:#1e293b;">Clube de Cashback</strong>
-                            <span style="font-size:0.7rem;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-weight:700;">Em breve</span>
+                            <span style="font-size:0.7rem;background:#EEF2FF;color:#4338CA;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-weight:700;">Em breve</span>
                         </div>
                         <small style="color:#475569;line-height:1.4;display:block;">Cashback local para trazer clientes do bairro de volta sem pagar taxas.</small>
                     </div>
@@ -1325,17 +1325,17 @@
             </div>
 
             <div id="conta-pagamento" style="display:none;margin:14px 0;padding:16px;border-radius:14px;background:#faf7f2;border:1px solid #e7e5e4;">
-                <p id="conta-valor" style="font-size:1.08em;font-weight:800;margin:0 0 10px;color:#231915;"></p>
+                <p id="conta-valor" style="font-size:1.08em;font-weight:800;margin:0 0 10px;color:#0F172A;"></p>
                 <div id="conta-modo-cobranca" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:10px 0 14px;">
-                    <label data-modo-card="recorrente" style="cursor:pointer;border:2px solid #ea580c;background:#fff7ed;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;">
-                        <span style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#231915;">
+                    <label data-modo-card="recorrente" style="cursor:pointer;border:2px solid #4F46E5;background:#EEF2FF;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;">
+                        <span style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#0F172A;">
                             <span>💳 Pagamento Automático</span>
                             <input type="radio" name="conta_modo_pag" value="recorrente" checked style="width:auto;min-height:auto;">
                         </span>
                         <small style="color:#475569;line-height:1.4;">Renovação automática recorrente no Cartão/Mercado Pago. Evita atraso, shadowban e acréscimo de 10%. Cancele quando quiser.</small>
                     </label>
                     <label data-modo-card="avulso" style="cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;">
-                        <span style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#231915;">
+                        <span style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#0F172A;">
                             <span>⚡ Avulso (PIX / Cartão / Boleto)</span>
                             <input type="radio" name="conta_modo_pag" value="avulso" style="width:auto;min-height:auto;">
                         </span>
@@ -1354,7 +1354,7 @@
             </div>
 
             <div id="conta-notificacoes-box" style="display:none;margin:14px 0;padding:14px;border-radius:12px;background:#faf7f2;border:1px solid #e7e5e4;">
-                <strong style="display:block;margin-bottom:8px;color:#231915;font-size:0.92rem;"><i class="fa-solid fa-bell"></i> Histórico de avisos de prazo e pagamentos</strong>
+                <strong style="display:block;margin-bottom:8px;color:#0F172A;font-size:0.92rem;"><i class="fa-solid fa-bell"></i> Histórico de avisos de prazo e pagamentos</strong>
                 <ul id="conta-notificacoes-lista" style="margin:0;padding-left:18px;font-size:0.86rem;color:#334155;line-height:1.5;"></ul>
             </div>
 
@@ -1445,8 +1445,8 @@
             <div id="expert-resumo-grid" class="pz-expert-grid"></div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
                 <button type="button" id="btn-expert-recarregar" class="btn-save-file" style="width:auto;background:#334155;"><i class="fa-solid fa-rotate"></i> Atualizar JSON atual</button>
-                <button type="button" id="btn-expert-aplicar" class="btn-save-file" style="width:auto;background:#ea580c;"><i class="fa-solid fa-check-double"></i> Aplicar JSON no painel</button>
-                <button type="button" id="btn-expert-baixar" class="btn-save-file" style="width:auto;background:#231915;"><i class="fa-solid fa-download"></i> Exportar pacote completo (.json)</button>
+                <button type="button" id="btn-expert-aplicar" class="btn-save-file" style="width:auto;background:#4F46E5;"><i class="fa-solid fa-check-double"></i> Aplicar JSON no painel</button>
+                <button type="button" id="btn-expert-baixar" class="btn-save-file" style="width:auto;background:#0F172A;"><i class="fa-solid fa-download"></i> Exportar pacote completo (.json)</button>
                 <button type="button" id="btn-expert-copiar-api" class="btn-save-file" style="width:auto;background:#15803d;"><i class="fa-regular fa-copy"></i> Copiar endpoints da API</button>
             </div>
             <div class="form-group-admin">
@@ -1459,15 +1459,19 @@
             </div>
         </div>
 
-        <div class="admin-card" style="border-left: 5px solid #10b981; background: #f0fdf4;">
-            <h3 style="color: #166534;" id="sim-lem-titulo-dom"><i class="fa-solid fa-cloud-check"></i> Não esqueça de Salvar</h3>
-            <p style="line-height: 1.6; color: #166534; font-weight: 500; font-size: 1.05rem;" id="sim-lem-texto-dom">O cliente só vê as mudanças depois que você tocar em Salvar no topo.</p>
+        <div id="aki-admin-savebar" style="position:fixed;left:0;right:0;bottom:0;z-index:900;background:#0F172A;color:#FFFFFF;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 -8px 24px rgba(15,23,42,0.22);">
+            <span style="font-weight:700;font-size:0.9375rem;" id="sim-lem-titulo-dom">Você tem alterações não salvas</span>
+            <span id="sim-lem-texto-dom" hidden></span>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <button type="button" onclick="location.reload()" style="background:#FFFFFF;color:#0F172A;border:none;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer;">Desfazer</button>
+                <button type="button" onclick="document.getElementById('btn-gerar-arquivo') && document.getElementById('btn-gerar-arquivo').click()" style="background:#F59E0B;color:#0F172A;border:none;border-radius:12px;min-height:44px;padding:0 18px;font-weight:800;cursor:pointer;">Salvar alterações</button>
+            </div>
         </div>
     </div>
 
     <div id="modal-nivel-boas-vindas" class="modal-boas-vindas" hidden role="dialog" aria-modal="true" aria-labelledby="modal-nv-titulo">
         <div class="caixa" style="max-width:720px;text-align:left;">
-            <h2 id="modal-nv-titulo" style="margin-top:0;color:#231915;"><i class="fa-solid fa-layer-group" style="color:#ea580c;"></i> Como você quer usar o seu painel?</h2>
+            <h2 id="modal-nv-titulo" style="margin-top:0;color:#0F172A;"><i class="fa-solid fa-layer-group" style="color:#4F46E5;"></i> Como você quer usar o seu painel?</h2>
             <p style="margin:0 0 12px;color:#475569;">Se está começando agora, escolha o <strong>Modo Fácil</strong>. Você pode trocar quando quiser lá em cima.</p>
             <div class="pz-nivel-cards">
                 <button type="button" class="pz-nivel-card" data-escolher-nivel-modal="basico">
@@ -1475,11 +1479,11 @@
                     <small>Só o essencial: produtos, preços, WhatsApp e pedidos sem tela cheia de botões difíceis.</small>
                 </button>
                 <button type="button" class="pz-nivel-card" data-escolher-nivel-modal="avancado">
-                    <strong><span>🛠️ Mais Opções</span><span style="font-size:0.75rem;color:#ea580c;">Intermediário</span></strong>
+                    <strong><span>🛠️ Mais Opções</span><span style="font-size:0.75rem;color:#4F46E5;">Intermediário</span></strong>
                     <small>Libera entrega por bairro, cupons de desconto, lista de clientes e relatórios.</small>
                 </button>
                 <button type="button" class="pz-nivel-card" data-escolher-nivel-modal="expert">
-                    <strong><span>⚙️ Completo</span><span style="font-size:0.75rem;color:#231915;">Tudo</span></strong>
+                    <strong><span>⚙️ Completo</span><span style="font-size:0.75rem;color:#0F172A;">Tudo</span></strong>
                     <small>Controle completo de estoque, nota fiscal (NFC-e), caixa, funcionários e integrações.</small>
                 </button>
             </div>

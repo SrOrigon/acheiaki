@@ -57,6 +57,7 @@ if ($acao === 'listar_lojas') {
     $cidades = [];
     $bairros = [];
     $nichos = [];
+    $nichosCidade = [];
     foreach ($todas as $l) {
         if ($l['cidade'] !== '') {
             $cidades[$l['cidade']] = true;
@@ -65,7 +66,11 @@ if ($acao === 'listar_lojas') {
             $bairros[$l['bairro']] = true;
         }
         if ($l['nicho'] !== '') {
-            $nichos[$l['nicho']] = true;
+            $nNorm = pz_territorio_norm((string) $l['nicho']);
+            $nichos[$nNorm] = true;
+            if ($cidadeFiltro === '' || pz_territorio_norm((string) $l['cidade']) === $cidadeFiltro) {
+                $nichosCidade[$nNorm] = true;
+            }
         }
     }
 
@@ -315,6 +320,7 @@ if ($acao === 'listar_lojas') {
             'cidades' => array_keys($cidades),
             'bairros' => array_keys($bairros),
             'nichos' => array_keys($nichos),
+            'nichos_cidade' => array_keys($nichosCidade),
         ],
     ], JSON_UNESCAPED_UNICODE);
     exit;
@@ -381,21 +387,24 @@ function pz_mkt_validar_token_comprador($token)
 if ($acao === 'meus_pedidos') {
     $token = (string) ($_GET['token'] ?? $body['token'] ?? '');
     $telToken = pz_mkt_validar_token_comprador($token);
-    $telBusca = $telToken ?: preg_replace('/\D/', '', (string) ($_GET['telefone'] ?? $body['telefone'] ?? ''));
-    if (strlen($telBusca) >= 12 && strpos($telBusca, '55') === 0) {
-        $telBusca = substr($telBusca, 2);
-    }
-    if (strlen($telBusca) < 10) {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Informe seu WhatsApp completo com DDD (10 ou 11 dígitos) para localizar os pedidos.'], JSON_UNESCAPED_UNICODE);
+    $codigosLocaisRaw = $_GET['codigos'] ?? $body['codigos'] ?? '';
+    $codigosLocais = is_array($codigosLocaisRaw)
+        ? array_values(array_filter(array_map('trim', $codigosLocaisRaw)))
+        : array_values(array_filter(array_map('trim', explode(',', (string) $codigosLocaisRaw))));
+
+    if ($telToken === null && empty($codigosLocais)) {
+        http_response_code(401);
+        echo json_encode([
+            'success' => false,
+            'autenticado' => false,
+            'requer_autenticacao' => true,
+            'message' => 'Por segurança, entre com seu WhatsApp (código OTP) ou senha para visualizar seus pedidos.',
+            'pedidos' => [],
+        ], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
-    $codigosLocaisRaw = $_GET['codigos'] ?? $body['codigos'] ?? '';
-    $codigosLocais = is_array($codigosLocaisRaw)
-        ? $codigosLocaisRaw
-        : array_filter(array_map('trim', explode(',', (string) $codigosLocaisRaw)));
-
+    $telBusca = $telToken ?: '';
     $lojas = pz_territorio_coletar_lojas();
     $anterior = Database::getTenant();
     $encontrados = [];
@@ -415,16 +424,23 @@ if ($acao === 'meus_pedidos') {
             if (!is_array($p)) {
                 continue;
             }
-            $telPed = preg_replace('/\D/', '', (string) ($p['celular'] ?? $p['telefone'] ?? $p['whatsapp'] ?? $p['cliente_telefone'] ?? ''));
-            if (strlen($telPed) >= 12 && strpos($telPed, '55') === 0) {
-                $telPed = substr($telPed, 2);
-            }
-            if ($telPed === '' || $telPed !== $telBusca) {
-                continue;
-            }
             $idPed = (string) ($p['id'] ?? '');
             $cod = (string) ($p['codigo'] ?? $p['codigo_acesso'] ?? '');
-            $podeRastrear = ($telToken !== null) || ($cod !== '' && in_array($cod, $codigosLocais, true));
+            $temCodigoLocal = ($cod !== '' && in_array($cod, $codigosLocais, true));
+
+            if ($telToken !== null) {
+                $telPed = preg_replace('/\D/', '', (string) ($p['celular'] ?? $p['telefone'] ?? $p['whatsapp'] ?? $p['cliente_telefone'] ?? ''));
+                if (strlen($telPed) >= 12 && strpos($telPed, '55') === 0) {
+                    $telPed = substr($telPed, 2);
+                }
+                if (($telPed === '' || $telPed !== $telBusca) && !$temCodigoLocal) {
+                    continue;
+                }
+            } elseif (!$temCodigoLocal) {
+                continue;
+            }
+
+            $podeRastrear = ($telToken !== null) || $temCodigoLocal;
             $rastreioUrl = $podeRastrear
                 ? ('rastreio.html?id=' . rawurlencode($idPed)
                     . ($cod !== '' ? '&c=' . rawurlencode($cod) : '')

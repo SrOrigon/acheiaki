@@ -16,7 +16,7 @@
 
 .pz-loc-gate-card {
     background: #ffffff;
-    color: #14171f;
+    color: #0F172A;
     border-radius: 20px;
     padding: 26px 24px;
     width: min(100%, 460px);
@@ -28,8 +28,8 @@
     width: 50px;
     height: 50px;
     border-radius: 14px;
-    background: #fff7ed;
-    color: #e85d04;
+    background: #EEF2FF;
+    color: #4F46E5;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -54,7 +54,7 @@
     min-height: 50px;
     border-radius: 12px;
     border: none;
-    background: #e85d04;
+    background: #4F46E5;
     color: #ffffff;
     font-weight: 700;
     font-size: 1rem;
@@ -64,7 +64,7 @@
     justify-content: center;
     gap: 8px;
 }
-.pz-loc-btn:hover { background: #c2410c; }
+.pz-loc-btn:hover { background: #4338CA; }
 
 .pz-loc-btn:disabled {
     opacity: 0.65;

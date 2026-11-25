@@ -25,7 +25,7 @@
 .fg-kpi-valor {
     font-size: 1.48rem;
     font-weight: 700;
-    color: #14171f;
+    color: #0F172A;
     margin: 5px 0 3px;
 }
 
@@ -46,12 +46,12 @@
 
 .fg-kpi.destaque-ia {
     border-color: rgba(234, 88, 12, 0.25);
-    border-left: 3px solid #ea580c;
+    border-left: 3px solid #4F46E5;
 }
 
 /* Central do Copiloto IA na Visão Geral */
 .fg-ia-hub {
-    background: #231915;
+    background: #0F172A;
     color: #ffffff;
     border: 1px solid rgba(251, 146, 60, 0.2);
     border-radius: 16px;
@@ -291,7 +291,7 @@
 .fg-pill.ok { background: #d1fae5; color: #065f46; }
 .fg-pill.warn { background: #fef3c7; color: #92400e; }
 .fg-pill.bad { background: #fee2e2; color: #991b1b; }
-.fg-pill.info { background: #ffedd5; color: #9a3412; }
+.fg-pill.info { background: #EEF2FF; color: #3730A3; }
 
 .fg-btn {
     border: none;
@@ -357,8 +357,8 @@
     font-weight: 700;
     padding: 3px 8px;
     border-radius: 6px;
-    background: #fff7ed;
-    color: #c2410c;
+    background: #EEF2FF;
+    color: #4338CA;
     margin-top: 4px;
 }
 

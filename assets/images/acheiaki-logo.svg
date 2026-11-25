@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Pin índigo -->
+  <path d="M32 6C19.85 6 10 15.85 10 28c0 15.4 18.25 28.45 20.65 30.1a2.35 2.35 0 0 0 2.7 0C35.75 56.45 54 43.4 54 28 54 15.85 44.15 6 32 6Z" fill="#4F46E5"/>
+  <!-- Casinha branca -->
+  <path d="M21 26.5 32 18l11 8.5v1.5h-2.2v9.5h-5.6v-6h-6.4v6h-5.6V28H21v-1.5Z" fill="#FFFFFF"/>
+  <!-- Estrela dourada no canto superior direito -->
+  <path d="M51.5 5.5 53.7 11l5.5 2.2-5.5 2.2-2.2 5.5-2.2-5.5-5.5-2.2 5.5-2.2 2.2-5.5Z" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>

@@ -1,7 +1,7 @@
 :root {
-    --pz-primaria: #e85d04;
-    --pz-secundaria: #14171f;
-    --pz-fundo: #f7f6f2;
+    --pz-primaria: #4F46E5;
+    --pz-secundaria: #0F172A;
+    --pz-fundo: #F8FAFC;
 }
 
 /* Evita flash com textos padrão antes da API hidratar a vitrine */
@@ -40,7 +40,7 @@ body {
     padding: 0;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--pz-fundo);
-    color: #14171f;
+    color: #0F172A;
     transition: opacity 0.4s ease;
     display: flex;
     flex-direction: column;
@@ -56,7 +56,7 @@ h4,
 h5,
 h6 {
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    color: #14171f;
+    color: #0F172A;
     letter-spacing: -0.025em;
     font-weight: 700;
 }
@@ -65,7 +65,7 @@ h6 {
 #preloader {
     position: fixed;
     inset: 0;
-    background-color: var(--pz-fundo, #f7f6f2);
+    background-color: var(--pz-fundo, #F8FAFC);
     z-index: 9999;
     display: flex;
     flex-direction: column;
@@ -135,7 +135,7 @@ h6 {
 .loader-text {
     margin: 0;
     font-weight: 700;
-    color: #14171f;
+    color: #0F172A;
     font-size: 0.88rem;
 }
 
@@ -228,7 +228,7 @@ h6 {
 }
 
 .header-acoes .btn-pedir-agora:hover {
-    background-color: #ea580c;
+    background-color: #4F46E5;
     transform: translateY(-2px);
     box-shadow: 0 6px 15px rgba(249, 115, 22, 0.5);
 }
@@ -549,7 +549,7 @@ h6 {
 
 .categoria h3 i {
     color: var(--pz-primaria);
-    background: #fff7ed;
+    background: #EEF2FF;
     width: 50px;
     height: 50px;
     border-radius: 50%;
@@ -672,7 +672,7 @@ h6 {
 /* Shared button styles */
 .produto-acoes button,
 .botao-principal {
-    background: linear-gradient(135deg, var(--pz-primaria) 0%, #ea580c 100%);
+    background: linear-gradient(135deg, var(--pz-primaria) 0%, #4F46E5 100%);
     color: white;
     border: none;
     cursor: pointer;
@@ -721,7 +721,7 @@ h6 {
     position: relative;
     overflow: hidden;
     text-align: center;
-    border: 2px solid #fff7ed;
+    border: 2px solid #EEF2FF;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1413,7 +1413,7 @@ input:focus {
 
 .radio-pagamento.selecionado {
     border-color: var(--pz-primaria);
-    background: #fff7ed;
+    background: #EEF2FF;
 }
 
 #campo-troco {
@@ -1596,7 +1596,7 @@ select {
     padding: 28px 20px;
     text-align: center;
     font-size: 1.15rem;
-    color: #9a3412;
+    color: #3730A3;
     margin: 12px auto 28px;
     max-width: 640px;
 }
@@ -1823,7 +1823,7 @@ img, video, svg {
 }
 .pz-vrep-cta-btn {
     border: none;
-    background: var(--pz-primaria, #e85d04);
+    background: var(--pz-primaria, #4F46E5);
     color: #fff;
     padding: 10px 16px;
     border-radius: 12px;
@@ -1851,7 +1851,7 @@ img, video, svg {
     align-items: center;
 }
 .pz-vrep-score { text-align: center; }
-.pz-vrep-score strong { font-size: 2.5rem; line-height: 1; color: #14171f; display: block; }
+.pz-vrep-score strong { font-size: 2.5rem; line-height: 1; color: #0F172A; display: block; }
 .pz-vrep-score-stars { color: #f59e0b; font-size: 1.15rem; margin: 4px 0; }
 .pz-vrep-score small { color: #64748b; font-weight: 600; font-size: 0.84rem; }
 .pz-vrep-bars { display: grid; gap: 6px; }
@@ -1865,7 +1865,7 @@ img, video, svg {
     color: #475569;
 }
 .pz-vrep-track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-.pz-vrep-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #e85d04); border-radius: 999px; }
+.pz-vrep-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #4F46E5); border-radius: 999px; }
 .pz-vrep-filtros, .pz-vrep-tags { display: flex; gap: 7px; flex-wrap: wrap; }
 .pz-vrep-filtro-btn {
     border: 1px solid #cbd5e1;
@@ -1877,8 +1877,8 @@ img, video, svg {
     font-size: 0.84rem;
     cursor: pointer;
 }
-.pz-vrep-filtro-btn.ativo { background: #14171f; color: #fff; border-color: #14171f; }
-.pz-vrep-tag { background: #fff7ed; color: #c2410c; font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.pz-vrep-filtro-btn.ativo { background: #0F172A; color: #fff; border-color: #0F172A; }
+.pz-vrep-tag { background: #EEF2FF; color: #4338CA; font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
 .pz-vrep-verif { background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
 .pz-vrep-reply {
     margin-top: 10px;

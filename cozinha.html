@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#231915">
+    <meta name="theme-color" content="#0F172A">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Tela de Preparo / Expedição</title>
@@ -12,14 +12,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="css/acheiaki-design.css?v=1">
     <link rel="stylesheet" href="css/ajuda-visivel.css?v=2">
-    <link rel="icon" type="image/jpeg" href="assets/images/acheiaki-icon.jpg">
+    <link rel="icon" type="image/svg+xml" href="assets/images/acheiaki-logo.svg">
     <style>
         * { box-sizing: border-box; }
         body {
             margin: 0;
             font-family: 'Inter', system-ui, sans-serif;
-            background: #1c1411;
-            color: #faf7f2;
+            background: #14110F;
+            color: #F8FAFC;
             min-height: 100vh;
             font-size: 16px;
         }
@@ -27,7 +27,7 @@
             position: sticky;
             top: 0;
             z-index: 10;
-            background: rgba(28, 20, 17, 0.95);
+            background: rgba(20, 17, 15, 0.96);
             backdrop-filter: blur(8px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             padding: 12px 18px;
@@ -37,29 +37,31 @@
             align-items: center;
             justify-content: space-between;
         }
-        .topo h1 { margin: 0; font-size: 1.4rem; color: #f8fafc; }
-        .topo .meta { color: #94a3b8; font-size: 0.94rem; }
+        .topo h1 { margin: 0; font-size: 1.4rem; color: #FFFFFF; font-weight: 800; }
+        .topo .meta { color: #94A3B8; font-size: 0.9375rem; }
         .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
         .acoes button {
             border: none;
             border-radius: 12px;
             padding: 14px 16px;
             font-weight: 700;
-            font-size: 1rem;
+            font-size: 0.9375rem;
             cursor: pointer;
-            min-height: 54px;
+            min-height: 48px;
         }
-        #btn-auto-imprimir { background: #c2410c; color: #fff; }
-        #btn-som-cozinha { background: #15803d; color: #fff; }
-        #btn-atualizar { background: #e85d04; color: #fff; }
-        #btn-notificacao { background: #475569; color: #fff; }
+        #btn-auto-imprimir { background: #4F46E5; color: #FFFFFF; }
+        #btn-som-cozinha { background: #15803D; color: #FFFFFF; }
+        #btn-atualizar { background: #F59E0B; color: #0F172A; font-weight: 800; }
+        #btn-notificacao { background: #334155; color: #FFFFFF; }
         .erro { background: #7f1d1d; color: #fecaca; padding: 12px 16px; font-weight: 600; }
         .conteudo { padding: 16px; }
         .vazio {
             text-align: center;
-            padding: 48px 16px;
-            color: #94a3b8;
-            font-size: 1.1rem;
+            padding: 56px 20px;
+            color: #CBD5E1;
+            font-size: 1.05rem;
+            border: 2px dashed rgba(255, 255, 255, 0.18);
+            border-radius: 20px;
         }
         .grade {
             display: grid;
@@ -77,7 +79,7 @@
         .ficha {
             background: #2b1e19;
             border: 1px solid rgba(251, 146, 60, 0.22);
-            border-top: 3px solid #e85d04;
+            border-top: 3px solid #4F46E5;
             border-radius: 14px;
             padding: 16px;
             display: flex;
@@ -111,7 +113,7 @@
         .dica {
             background: #362219;
             border: 1px solid #fb923c;
-            color: #ffedd5;
+            color: #EEF2FF;
             padding: 12px 16px;
             margin: 0 16px 16px;
             border-radius: 10px;
@@ -129,16 +131,16 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <a id="cozinha-link-painel" href="painel.html" style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; border-radius:10px; background:#334155; color:#f8fafc; font-weight:700; text-decoration:none; font-size:0.9rem;"><i class="fa-solid fa-arrow-left"></i> Painel</a>
-            <a id="cozinha-link-loja" href="index.html" style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; border-radius:10px; background:#ea580c; color:#ffffff; font-weight:700; text-decoration:none; font-size:0.9rem;"><i class="fa-solid fa-store"></i> Ver loja</a>
+            <a id="cozinha-link-loja" href="index.html" style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; border-radius:10px; background:#4F46E5; color:#ffffff; font-weight:700; text-decoration:none; font-size:0.9rem;"><i class="fa-solid fa-store"></i> Ver loja</a>
         </div>
     </header>
     <p class="dica ajuda-visivel-bloco" id="cozinha-intro" style="margin:12px 16px;background:#1e293b;border-color:#f97316;color:#fdba74;"></p>
     <div class="ferramentas-grade" style="padding:0 16px 8px;" id="cozinha-ferramentas">
         <div class="ferramenta-linha" style="grid-column:1 / -1;">
-            <button type="button" id="btn-iniciar-turno-cozinha" class="btn-ferramenta" style="background:#e85d04;width:100%;"><i class="fa-solid fa-volume-high"></i> Iniciar Turno / Liberar Som da Fila</button>
+            <button type="button" id="btn-iniciar-turno-cozinha" class="btn-ferramenta" style="background:#4F46E5;width:100%;"><i class="fa-solid fa-volume-high"></i> Iniciar Turno / Liberar Som da Fila</button>
         </div>
         <div class="ferramenta-linha">
-            <button type="button" id="btn-auto-imprimir" class="btn-ferramenta" style="background:#c2410c;"><i class="fa-solid fa-print"></i> Impressão automática</button>
+            <button type="button" id="btn-auto-imprimir" class="btn-ferramenta" style="background:#4338CA;"><i class="fa-solid fa-print"></i> Impressão automática</button>
             <div class="ferramenta-explica"><strong id="ajuda-cozinha-titulo-impressao">Impressão</strong><span id="ajuda-cozinha-texto-impressao"></span></div>
         </div>
         <div class="ferramenta-linha">

@@ -3,47 +3,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pedido manual</title>
+    <title>Anotar pedido</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="icon" type="image/jpeg" href="assets/images/acheiaki-icon.jpg">
-    <link rel="stylesheet" href="css/acheiaki-design.css?v=1">
+    <link rel="icon" type="image/svg+xml" href="assets/images/acheiaki-logo.svg">
+    <link rel="stylesheet" href="css/acheiaki-design.css?v=2">
     <link rel="stylesheet" href="css/ajuda-visivel.css?v=2">
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #f7f6f2; color: #14171f; font-size: 16px; }
-        .wrap { max-width: 520px; margin: 0 auto; padding: 28px 16px 56px; }
-        .card { background: #fff; border-radius: 18px; padding: 26px; box-shadow: 0 1px 2px rgba(20,23,31,.04), 0 8px 24px -8px rgba(20,23,31,.08); border: 1px solid rgba(20,23,31,.09); }
-        h1 { margin: 0 0 8px; font-size: 1.45rem; }
-        p.lead { margin: 0 0 20px; color: #4b5563; line-height: 1.5; }
-        label { display: block; font-weight: 600; font-size: 0.94rem; margin-bottom: 6px; }
-        input { width: 100%; padding: 12px 14px; border: 1px solid rgba(20,23,31,.16); border-radius: 10px; font-size: 1rem; min-height: 48px; margin-bottom: 16px; }
-        .btn { width: 100%; border: none; border-radius: 12px; padding: 14px 16px; font-size: 1rem; font-weight: 700; cursor: pointer; min-height: 52px; }
-        .btn-prim { background: #e85d04; color: #fff; }
-        .btn-prim:hover { background: #c2410c; }
-        .btn-sec { background: #f1efe9; color: #14171f; margin-top: 10px; text-decoration: none; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(20,23,31,.1); }
+        body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #F8FAFC; color: #0F172A; font-size: 16px; }
+        .wrap { max-width: 480px; margin: 0 auto; padding: 24px 16px 56px; }
+        .card { background: #FFFFFF; border-radius: 20px; padding: 24px; border: 1px solid #E2E8F0; box-shadow: 0 4px 16px -6px rgba(15,23,42,.08); }
+        h1 { margin: 0 0 12px; font-size: 1.55rem; font-weight: 800; color: #0F172A; }
+        .aviso-atd { background: #FEF3C7; border: 1px solid #FDE68A; color: #78350F; border-radius: 14px; padding: 12px 14px; font-size: 0.9375rem; line-height: 1.45; margin-bottom: 18px; }
+        label { display: block; font-weight: 700; font-size: 0.9375rem; margin-bottom: 6px; color: #0F172A; }
+        input[type="text"], input[type="tel"] { width: 100%; padding: 12px 14px; border: 1px solid #CBD5E1; border-radius: 12px; font-size: 1rem; min-height: 48px; margin-bottom: 16px; background: #FFFFFF; color: #0F172A; }
+        .btn { width: 100%; border: none; border-radius: 14px; padding: 14px 16px; font-size: 1rem; font-weight: 700; cursor: pointer; min-height: 48px; }
+        .btn-prim { background: #4F46E5; color: #FFFFFF; }
+        .btn-prim:hover { background: #4338CA; }
         .topo { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-        .topo a { font-size: 0.94rem; color: #14171f; font-weight: 600; padding: 10px 14px; background: #fff; border-radius: 10px; border: 1px solid rgba(20,23,31,.12); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; gap: 7px; }
+        .topo a { font-size: 0.9375rem; color: #0F172A; font-weight: 700; padding: 10px 16px; background: #FFFFFF; border-radius: 14px; border: 2px solid #C7D2FE; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+        .atd-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #E2E8F0; }
+        .atd-switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
+        .atd-switch input { opacity: 0; width: 0; height: 0; }
+        .atd-slider { position: absolute; inset: 0; background: #CBD5E1; border-radius: 999px; cursor: pointer; transition: 0.2s; }
+        .atd-slider::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: 0.2s; }
+        .atd-switch input:checked + .atd-slider { background: #4F46E5; }
+        .atd-switch input:checked + .atd-slider::before { transform: translateX(20px); }
     </style>
 </head>
 <body data-pagina="atendimento">
     <div class="wrap">
         <div class="topo">
-            <a href="admin.html" id="link-admin"><i class="fa-solid fa-store"></i> Painel</a>
-            <a href="painel.html" id="link-painel"><i class="fa-solid fa-clipboard-list"></i> Pedidos</a>
+            <a href="admin.html" id="link-admin">Painel</a>
+            <a href="painel.html" id="link-painel">Pedidos</a>
         </div>
         <div class="card">
-            <h1 id="titulo-atendimento">Pedido manual</h1>
-            <p class="ajuda-visivel-bloco" id="atendimento-ajuda-extra" style="margin-bottom:16px;"></p>
-            <p class="lead" id="instrucao-atendimento">Carregando...</p>
+            <h1 id="titulo-atendimento">Anotar pedido</h1>
+            <div class="aviso-atd" id="instrucao-atendimento">Coloque o nome e o telefone do cliente. Depois toque em “Ver produtos” para montar o pedido.</div>
+            <p class="ajuda-visivel-bloco" id="atendimento-ajuda-extra" hidden></p>
             <form id="form-cliente">
                 <label for="cli-nome" id="label-nome">Nome do cliente</label>
                 <input type="text" id="cli-nome" required autocomplete="name">
-                <label for="cli-tel" id="label-tel">Telefone</label>
+                <label for="cli-tel" id="label-tel">Telefone (com DDD)</label>
                 <input type="tel" id="cli-tel" required inputmode="numeric" autocomplete="tel">
-                <button type="submit" class="btn btn-prim" id="btn-abrir-cardapio">Abrir catálogo</button>
+                <button type="submit" class="btn btn-prim" id="btn-abrir-cardapio">Ver produtos</button>
             </form>
-            <a href="painel.html" class="btn btn-sec" id="link-voltar">Voltar ao painel de pedidos</a>
+            <div class="atd-toggle-row">
+                <div>
+                    <strong style="display:block;font-size:0.9375rem;color:#0F172A;">Abrir o WhatsApp depois</strong>
+                    <small style="color:#475569;font-size:0.875rem;">Só se você quiser.</small>
+                </div>
+                <label class="atd-switch" aria-label="Abrir o WhatsApp depois">
+                    <input type="checkbox" id="cli-abrir-wpp">
+                    <span class="atd-slider"></span>
+                </label>
+            </div>
+            <a href="painel.html" id="link-voltar" style="display:none;">Voltar</a>
         </div>
     </div>
     <script src="js/tenant.js"></script>

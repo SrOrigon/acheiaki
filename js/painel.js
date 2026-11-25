@@ -209,19 +209,272 @@ function ehHoje(pedido) {
     return d.toDateString() === new Date().toDateString();
 }
 
+function ehEstaSemana(p) {
+    const bruto = p.created_at || p.timestamp;
+    if (!bruto) return false;
+    let d = new Date(bruto);
+    if (isNaN(d.getTime())) d = new Date(String(bruto).replace(' ', 'T'));
+    if (isNaN(d.getTime())) return false;
+    const agora = new Date();
+    const diffDias = (agora - d) / (1000 * 60 * 60 * 24);
+    return diffDias >= 0 && diffDias <= 7;
+}
+
 function renderizarResumoDia() {
     const alvo = document.getElementById('resumo-dia');
-    if (!alvo) return;
     const hoje = pedidos.filter((p) => ehHoje(p) && p.status !== 'arquivado');
-    const faturamento = hoje.reduce((acc, p) => acc + (Number(p.total) || 0), 0);
-    const ticket = hoje.length ? faturamento / hoje.length : 0;
+    const semana = pedidos.filter((p) => ehEstaSemana(p) && p.status !== 'arquivado');
+
+    const resetDiaTs = Number(localStorage.getItem(painelStorage('resumo_dia_reset_ts')) || 0);
+    const resetSemTs = Number(localStorage.getItem(painelStorage('resumo_sem_reset_ts')) || 0);
+
+    const filtrarPosReset = (lista, ts) => {
+        if (!ts) return lista;
+        return lista.filter((p) => {
+            const d = new Date(String(p.created_at || p.timestamp || '').replace(' ', 'T'));
+            return !isNaN(d.getTime()) && d.getTime() >= ts;
+        });
+    };
+
+    const hojeVis = filtrarPosReset(hoje, resetDiaTs);
+    const semVis = filtrarPosReset(semana, resetSemTs);
+    const fatHoje = hojeVis.reduce((acc, p) => acc + (Number(p.total) || 0), 0);
+    const fatSem = semVis.reduce((acc, p) => acc + (Number(p.total) || 0), 0);
+
+    const elHojeVal = document.getElementById('aki-resumo-hoje-valor');
+    const elHojeQtd = document.getElementById('aki-resumo-hoje-qtd');
+    const elSemVal = document.getElementById('aki-resumo-semana-valor');
+    const elSemQtd = document.getElementById('aki-resumo-semana-qtd');
+    if (elHojeVal) elHojeVal.textContent = moeda(fatHoje);
+    if (elHojeQtd) elHojeQtd.textContent = hojeVis.length + ' pedido(s)';
+    if (elSemVal) elSemVal.textContent = moeda(fatSem);
+    if (elSemQtd) elSemQtd.textContent = semVis.length + ' pedido(s)';
+
+    if (!alvo) return;
+    const ticket = hojeVis.length ? fatHoje / hojeVis.length : 0;
     const abertos = pedidos.filter((p) => ['novo', 'preparo', 'em-rota'].includes(p.status || 'novo')).length;
     alvo.innerHTML =
-        '<div><span>Pedidos hoje</span><strong>' + hoje.length + '</strong></div>' +
-        '<div><span>Vendido hoje</span><strong>' + moeda(faturamento) + '</strong></div>' +
+        '<div><span>Pedidos hoje</span><strong>' + hojeVis.length + '</strong></div>' +
+        '<div><span>Vendido hoje</span><strong>' + moeda(fatHoje) + '</strong></div>' +
         '<div><span>Ticket médio</span><strong>' + moeda(ticket) + '</strong></div>' +
         '<div><span>Em andamento</span><strong>' + abertos + '</strong></div>';
 }
+
+window.encerrarDiaResumo = function () {
+    if (!confirm('Tem certeza que deseja encerrar o dia? Isso zera apenas a contagem de HOJE na tela.')) return;
+    localStorage.setItem(painelStorage('resumo_dia_reset_ts'), String(Date.now()));
+    renderizarResumoDia();
+};
+
+window.encerrarSemanaResumo = function () {
+    if (!confirm('Tem certeza que deseja encerrar a semana? Isso zera a contagem da SEMANA na tela.')) return;
+    localStorage.setItem(painelStorage('resumo_sem_reset_ts'), String(Date.now()));
+    renderizarResumoDia();
+};
+
+window.resetTotalResumo = function () {
+    if (!confirm('Tem certeza? Isso zera o total de HOJE e da SEMANA e não dá para desfazer.')) return;
+    const agora = String(Date.now());
+    localStorage.setItem(painelStorage('resumo_dia_reset_ts'), agora);
+    localStorage.setItem(painelStorage('resumo_sem_reset_ts'), agora);
+    renderizarResumoDia();
+};
+
+// =========================================================
+// PEDIDO MANUAL (CARDÁPIO + FRETE R$ 5,00 + KANBAN)
+// =========================================================
+const PM_STATE = { itens: {}, modo: 'retirada', cardapio: [] };
+
+function coletarCardapioManual() {
+    const lista = [];
+    const cardapioObj = (window.APP_CONFIG && window.APP_CONFIG.CARDAPIO) || {};
+    Object.keys(cardapioObj).forEach((cat) => {
+        const arr = Array.isArray(cardapioObj[cat]) ? cardapioObj[cat] : [];
+        arr.forEach((p) => {
+            if (p && p.nome && !p.esgotado) {
+                lista.push({
+                    id: String(p.id || p.nome),
+                    nome: String(p.nome),
+                    preco: Number(p.preco || 0),
+                    categoria: cat,
+                });
+            }
+        });
+    });
+    PM_STATE.cardapio = lista;
+    return lista;
+}
+
+function renderizarListaCardapioManual(filtro) {
+    const box = document.getElementById('pm-cardapio-lista');
+    if (!box) return;
+    const q = String(filtro || '').toLowerCase().trim();
+    const itens = PM_STATE.cardapio.filter((it) => !q || it.nome.toLowerCase().includes(q));
+    if (!itens.length) {
+        box.innerHTML = '<div style="grid-column:1/-1;color:#475569;padding:8px;">Nenhum item encontrado no cardápio.</div>';
+        return;
+    }
+    box.innerHTML = itens.map((it) =>
+        '<button type="button" onclick="adicionarItemManual(\'' + esc(it.id).replace(/'/g, "\\'") + '\')" style="text-align:left;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;cursor:pointer;min-height:48px;">' +
+        '<strong style="display:block;font-size:0.875rem;color:#0F172A;">' + esc(it.nome) + '</strong>' +
+        '<span style="font-size:0.875rem;color:#4F46E5;font-weight:700;">' + moeda(it.preco) + '</span>' +
+        '</button>'
+    ).join('');
+}
+
+function atualizarResumoManual() {
+    const resumoBox = document.getElementById('pm-itens-resumo');
+    const totalEl = document.getElementById('pm-total-valor');
+    const chaves = Object.keys(PM_STATE.itens);
+    let subtotal = 0;
+
+    if (!chaves.length) {
+        if (resumoBox) resumoBox.textContent = 'Nenhum item selecionado ainda.';
+    } else if (resumoBox) {
+        resumoBox.innerHTML = chaves.map((id) => {
+            const it = PM_STATE.itens[id];
+            const sub = it.preco * it.qtd;
+            subtotal += sub;
+            return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #E2E8F0;">' +
+                '<span><strong>' + it.qtd + 'x</strong> ' + esc(it.nome) + '</span>' +
+                '<span style="display:flex;align-items:center;gap:6px;">' +
+                '<strong>' + moeda(sub) + '</strong>' +
+                '<button type="button" onclick="alterarQtdManual(\'' + esc(id).replace(/'/g, "\\'") + '\', -1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;cursor:pointer;">-</button>' +
+                '<button type="button" onclick="alterarQtdManual(\'' + esc(id).replace(/'/g, "\\'") + '\', 1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;cursor:pointer;">+</button>' +
+                '</span></div>';
+        }).join('');
+    }
+    const frete = PM_STATE.modo === 'entrega' ? 5.0 : 0.0;
+    if (totalEl) totalEl.textContent = moeda(subtotal + frete);
+}
+
+window.adicionarItemManual = function (id) {
+    const item = PM_STATE.cardapio.find((x) => x.id === id);
+    if (!item) return;
+    if (!PM_STATE.itens[id]) PM_STATE.itens[id] = { id: item.id, nome: item.nome, preco: item.preco, qtd: 0 };
+    PM_STATE.itens[id].qtd += 1;
+    atualizarResumoManual();
+};
+
+window.alterarQtdManual = function (id, delta) {
+    if (!PM_STATE.itens[id]) return;
+    PM_STATE.itens[id].qtd += delta;
+    if (PM_STATE.itens[id].qtd <= 0) delete PM_STATE.itens[id];
+    atualizarResumoManual();
+};
+
+window.setModoEntregaManual = function (modo) {
+    PM_STATE.modo = modo === 'entrega' ? 'entrega' : 'retirada';
+    const bRet = document.getElementById('pm-btn-retirada');
+    const bEnt = document.getElementById('pm-btn-entrega');
+    const wrapEnd = document.getElementById('pm-endereco-wrap');
+    if (bRet) {
+        bRet.style.borderColor = PM_STATE.modo === 'retirada' ? '#4F46E5' : '#C7D2FE';
+        bRet.style.background = PM_STATE.modo === 'retirada' ? '#EEF2FF' : '#FFFFFF';
+    }
+    if (bEnt) {
+        bEnt.style.borderColor = PM_STATE.modo === 'entrega' ? '#4F46E5' : '#C7D2FE';
+        bEnt.style.background = PM_STATE.modo === 'entrega' ? '#EEF2FF' : '#FFFFFF';
+    }
+    if (wrapEnd) wrapEnd.hidden = (PM_STATE.modo !== 'entrega');
+    atualizarResumoManual();
+};
+
+window.abrirModalPedidoManual = function () {
+    PM_STATE.itens = {};
+    setModoEntregaManual('retirada');
+    coletarCardapioManual();
+    renderizarListaCardapioManual('');
+    const modal = document.getElementById('modal-pedido-manual');
+    const err = document.getElementById('pm-erro');
+    if (err) err.hidden = true;
+    if (modal) {
+        modal.hidden = false;
+        modal.style.display = 'flex';
+    }
+};
+
+window.fecharModalPedidoManual = function () {
+    const modal = document.getElementById('modal-pedido-manual');
+    if (modal) {
+        modal.hidden = true;
+        modal.style.display = 'none';
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const busca = document.getElementById('pm-busca-item');
+    if (busca) busca.addEventListener('input', () => renderizarListaCardapioManual(busca.value));
+
+    const formPm = document.getElementById('form-pedido-manual');
+    if (formPm) {
+        formPm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const err = document.getElementById('pm-erro');
+            const nome = (document.getElementById('pm-nome')?.value || '').trim();
+            const tel = (document.getElementById('pm-tel')?.value || '').replace(/\D/g, '');
+            const end = (document.getElementById('pm-endereco')?.value || '').trim();
+            const pag = document.getElementById('pm-pagamento')?.value || 'Dinheiro';
+            const chaves = Object.keys(PM_STATE.itens);
+
+            const mostrarErro = (m) => {
+                if (err) { err.textContent = m; err.hidden = false; }
+            };
+            if (nome.length < 2) return mostrarErro('Informe o nome do cliente.');
+            if (tel.length < 10) return mostrarErro('Informe o telefone com DDD.');
+            if (!chaves.length) return mostrarErro('Selecione pelo menos 1 item do cardápio.');
+            if (PM_STATE.modo === 'entrega' && end.length < 5) return mostrarErro('Informe o endereço para entrega.');
+
+            let subtotal = 0;
+            const itensPayload = chaves.map((id) => {
+                const it = PM_STATE.itens[id];
+                subtotal += it.preco * it.qtd;
+                return {
+                    id: it.id,
+                    idProduto: it.id,
+                    nome: it.nome,
+                    precoBase: it.preco,
+                    precoTotal: it.preco,
+                    quantidade: it.qtd,
+                    opcionais: [],
+                };
+            });
+            const frete = PM_STATE.modo === 'entrega' ? 5.0 : 0.0;
+
+            const btn = document.getElementById('pm-submit-btn');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch(apiUrl('save_order.php'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cliente: nome,
+                        celular: tel,
+                        recebimento: PM_STATE.modo,
+                        endereco: PM_STATE.modo === 'entrega' ? { rua: end } : {},
+                        frete,
+                        total: subtotal + frete,
+                        pagamento: pag,
+                        canal: 'atendente',
+                        itens: itensPayload,
+                    }),
+                });
+                const d = await res.json();
+                if (!res.ok || !d.success) {
+                    mostrarErro((d && d.message) || 'Não foi possível registrar o pedido.');
+                } else {
+                    fecharModalPedidoManual();
+                    formPm.reset();
+                    carregarPedidos();
+                }
+            } catch (ex) {
+                mostrarErro('Erro de conexão ao salvar pedido.');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        });
+    }
+});
 
 function painelStorage(nome) {
     return (typeof TENANT !== 'undefined') ? TENANT.storageKey(nome) : nome;

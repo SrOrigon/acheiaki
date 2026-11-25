@@ -413,8 +413,8 @@ if ($acao === 'entrar_google') {
         'senha_hash' => '',
         'enderecos' => $endsOpt,
         'favoritos' => [],
-        'wpp_notificar_pedidos' => !array_key_exists('wpp_notificar_pedidos', $body) || !empty($body['wpp_notificar_pedidos']),
-        'wpp_notificar_ofertas' => !array_key_exists('wpp_notificar_ofertas', $body) || !empty($body['wpp_notificar_ofertas']),
+        'wpp_notificar_pedidos' => !empty($body['wpp_notificar_pedidos']),
+        'wpp_notificar_ofertas' => !empty($body['wpp_notificar_ofertas']),
         'perfil_completo' => true,
         'consentimento_lgpd' => [
             'termos_aceitos' => true,
@@ -481,7 +481,7 @@ if ($acao === 'cadastrar') {
     }
     if ($senha !== '' && strlen($senha) < 6) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Se quiser criar senha, use pelo menos 6 caracteres.'], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['success' => false, 'message' => 'A senha precisa ter pelo menos 6 caracteres.'], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
@@ -508,8 +508,8 @@ if ($acao === 'cadastrar') {
         'senha_hash' => $hash,
         'enderecos' => $endsOpt,
         'favoritos' => [],
-        'wpp_notificar_pedidos' => !array_key_exists('wpp_notificar_pedidos', $body) || !empty($body['wpp_notificar_pedidos']),
-        'wpp_notificar_ofertas' => !array_key_exists('wpp_notificar_ofertas', $body) || !empty($body['wpp_notificar_ofertas']),
+        'wpp_notificar_pedidos' => !empty($body['wpp_notificar_pedidos']),
+        'wpp_notificar_ofertas' => !empty($body['wpp_notificar_ofertas']),
         'perfil_completo' => true,
         'consentimento_lgpd' => [
             'termos_aceitos' => true,
@@ -628,6 +628,169 @@ if ($acao === 'vincular_rapido') {
         'encontrado' => $perfil !== null,
         'requer_login' => ($existe && !$autorizadoProprio),
         'perfil' => $perfil,
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($acao === 'solicitar_otp') {
+    if (function_exists('pedidozap_limite_requisicao') && !pedidozap_limite_requisicao('comprador_otp_req', 5, 300)) {
+        http_response_code(429);
+        echo json_encode(['success' => false, 'message' => 'Muitas solicitações de código. Aguarde alguns minutos.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $tel = pz_comprador_normalizar_tel($body['telefone'] ?? $_GET['telefone'] ?? '');
+    if (strlen($tel) < 10 || strlen($tel) > 11) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Informe um WhatsApp válido com DDD (10 ou 11 dígitos).'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $codigo = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $hash = password_hash($codigo, PASSWORD_DEFAULT);
+    $agora = time();
+
+    Database::mutate('compradores_otp.json', function (&$lista) use ($tel, $hash, $agora) {
+        if (!is_array($lista)) {
+            $lista = [];
+        }
+        $lista = array_values(array_filter($lista, function ($item) use ($tel, $agora) {
+            return is_array($item) && ($item['telefone'] ?? '') !== $tel && (int) ($item['expira_em'] ?? 0) > $agora;
+        }));
+        $lista[] = [
+            'telefone' => $tel,
+            'codigo_hash' => $hash,
+            'expira_em' => $agora + 600,
+            'tentativas' => 0,
+            'criado_em' => date('c'),
+        ];
+    });
+
+    $enviadoWpp = false;
+    $msgWpp = "AcheIAki: seu código de acesso é *{$codigo}*. Ele vale por 10 minutos e não deve ser compartilhado.";
+    if (function_exists('pz_enviar_whatsapp_texto')) {
+        $enviadoWpp = (bool) @pz_enviar_whatsapp_texto('55' . $tel, $msgWpp);
+    }
+
+    $appEnv = strtolower(trim((string) (function_exists('pz_db_env_val') ? pz_db_env_val('APP_ENV') : (getenv('APP_ENV') ?: ''))));
+    $resp = [
+        'success' => true,
+        'enviado_whatsapp' => $enviadoWpp,
+        'expira_segundos' => 600,
+        'message' => $enviadoWpp
+            ? 'Código de 6 dígitos enviado para o seu WhatsApp!'
+            : 'Código gerado! Digite o código de 6 dígitos enviado para o seu WhatsApp.',
+    ];
+    if ($appEnv !== 'production' && !$enviadoWpp) {
+        $resp['dev_codigo'] = $codigo;
+    }
+    echo json_encode($resp, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($acao === 'verificar_otp') {
+    if (function_exists('pedidozap_limite_requisicao') && !pedidozap_limite_requisicao('comprador_otp_ver', 10, 300)) {
+        http_response_code(429);
+        echo json_encode(['success' => false, 'message' => 'Muitas tentativas. Aguarde alguns minutos.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $tel = pz_comprador_normalizar_tel($body['telefone'] ?? '');
+    $codigo = preg_replace('/\D/', '', (string) ($body['codigo'] ?? ''));
+    $nomeRaw = trim(strip_tags((string) ($body['nome'] ?? '')));
+
+    if (strlen($tel) < 10 || strlen($tel) > 11 || strlen($codigo) !== 6) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Informe o WhatsApp e o código de 6 dígitos.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $valido = false;
+    $erroOtp = 'Código inválido ou expirado. Solicite um novo código.';
+    $agora = time();
+
+    Database::mutate('compradores_otp.json', function (&$lista) use ($tel, $codigo, $agora, &$valido, &$erroOtp) {
+        if (!is_array($lista)) {
+            $lista = [];
+            return;
+        }
+        $novaLista = [];
+        foreach ($lista as $item) {
+            if (!is_array($item) || (int) ($item['expira_em'] ?? 0) <= $agora) {
+                continue;
+            }
+            if (($item['telefone'] ?? '') !== $tel) {
+                $novaLista[] = $item;
+                continue;
+            }
+            $tent = (int) ($item['tentativas'] ?? 0);
+            if ($tent >= 5) {
+                $erroOtp = 'Limite de tentativas atingido. Solicite um novo código.';
+                continue;
+            }
+            if (password_verify($codigo, (string) ($item['codigo_hash'] ?? ''))) {
+                $valido = true;
+                continue;
+            }
+            $item['tentativas'] = $tent + 1;
+            $novaLista[] = $item;
+        }
+        $lista = $novaLista;
+    });
+
+    if (!$valido) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'message' => $erroOtp], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $compradorFinal = null;
+    Database::mutate('compradores_mkt.json', function (&$lista) use ($tel, $nomeRaw, $body, &$compradorFinal) {
+        if (!is_array($lista)) {
+            $lista = [];
+        }
+        foreach ($lista as &$c) {
+            if (is_array($c) && pz_comprador_normalizar_tel($c['telefone'] ?? '') === $tel) {
+                if ($nomeRaw !== '' && empty($c['nome'])) {
+                    $c['nome'] = $nomeRaw;
+                }
+                $c['atualizado_em'] = date('Y-m-d H:i:s');
+                $compradorFinal = $c;
+                return;
+            }
+        }
+        unset($c);
+        $compradorFinal = [
+            'id' => time(),
+            'telefone' => $tel,
+            'cpf' => '',
+            'nome' => $nomeRaw !== '' ? $nomeRaw : ('Cliente ' . substr($tel, -4)),
+            'email' => '',
+            'senha_hash' => '',
+            'enderecos' => [],
+            'favoritos' => [],
+            'wpp_notificar_pedidos' => !empty($body['wpp_notificar_pedidos']),
+            'wpp_notificar_ofertas' => false,
+            'perfil_completo' => true,
+            'consentimento_lgpd' => [
+                'termos_aceitos' => true,
+                'versao_termos' => '2026-11',
+                'ia_personalizacao' => !empty($body['ia_personalizacao']),
+                'aceito_em' => date('c'),
+                'ip_hash' => hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? '')),
+            ],
+            'criado_em' => date('Y-m-d H:i:s'),
+            'atualizado_em' => date('Y-m-d H:i:s'),
+        ];
+        $lista[] = $compradorFinal;
+    });
+
+    if ($compradorFinal) {
+        pz_comprador_sync_sql($compradorFinal);
+    }
+
+    echo json_encode([
+        'success' => true,
+        'token' => pz_comprador_gerar_token($tel),
+        'comprador' => pz_comprador_publico($compradorFinal),
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }

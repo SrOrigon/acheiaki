@@ -120,6 +120,53 @@ if ($decodedPath === '/marketplace.html' || $decodedPath === '/cadastro.html' ||
     return true;
 }
 
+// Páginas SEO locais por cidade (/cidade/{slug-cidade}) renderizadas no servidor
+if (preg_match('#^/cidade/([a-z0-9-]+)/?$#i', $decodedPath, $mCidade)) {
+    require_once __DIR__ . '/tenant_init.php';
+    require_once __DIR__ . '/saas_lib.php';
+    require_once __DIR__ . '/territorio_lib.php';
+    $slugCidade = strtolower($mCidade[1]);
+    $todasLojas = pz_territorio_coletar_lojas();
+    $lojasCidade = [];
+    $nomeCidade = ucwords(str_replace('-', ' ', $slugCidade));
+    foreach ($todasLojas as $l) {
+        $cid = trim((string) ($l['cidade'] ?? ''));
+        if ($cid === '') continue;
+        $cidSlug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $cid) ?: $cid), '-'));
+        if ($cidSlug === $slugCidade) {
+            $nomeCidade = $cid;
+            $lojasCidade[] = $l;
+        }
+    }
+    header('Content-Type: text/html; charset=utf-8');
+    $cidEsc = htmlspecialchars($nomeCidade, ENT_QUOTES, 'UTF-8');
+    echo "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">";
+    echo "<title>Lojas, Serviços e Comida em {$cidEsc} | AcheIAki Taxa Zero</title>";
+    echo "<meta name=\"description\" content=\"Peça direto de mercados, farmácias, pet shops, lojas e restaurantes em {$cidEsc}. Sem comissão para a loja, preço de balcão pra você.\">";
+    echo "<meta property=\"og:title\" content=\"AcheIAki em {$cidEsc} — Lojas e Comida direto da loja\">";
+    echo "<meta property=\"og:image\" content=\"https://acheiaki-production.up.railway.app/assets/images/acheiaki-hero.jpg\">";
+    echo "<link rel=\"stylesheet\" href=\"/css/acheiaki-design.css\"><link rel=\"stylesheet\" href=\"/css/marketplace.css\"></head>";
+    echo "<body class=\"mkt-body\"><main class=\"mkt-main\" style=\"padding:24px 16px;\">";
+    echo "<a href=\"/marketplace.html\" style=\"color:#c2410c;font-weight:700;text-decoration:none;\">← Voltar para o AcheIAki</a>";
+    echo "<h1 style=\"margin:12px 0 6px;\">Lojas, Serviços e Comida em {$cidEsc}</h1>";
+    echo "<p style=\"color:#4b5563;margin:0 0 20px;\">Sem comissão para a loja, preço de balcão pra você. A taxa de entrega é definida por cada loja.</p>";
+    if (empty($lojasCidade)) {
+        echo "<div class=\"aki-empty-state\"><h3>Ainda não temos lojas cadastradas em {$cidEsc}</h3><p>Indique uma loja do seu bairro ou cadastre a sua empresa com 7 dias grátis.</p><a class=\"mkt-btn-prim\" href=\"/cadastro.html?modo=cadastrar\">Cadastrar empresa em {$cidEsc}</a></div>";
+    } else {
+        echo "<div class=\"mkt-grid\">";
+        foreach ($lojasCidade as $lc) {
+            $n = htmlspecialchars((string) $lc['nome'], ENT_QUOTES, 'UTF-8');
+            $b = htmlspecialchars((string) ($lc['bairro'] ?? ''), ENT_QUOTES, 'UTF-8');
+            $u = htmlspecialchars((string) $lc['url_loja'], ENT_QUOTES, 'UTF-8');
+            $st = !empty($lc['aberto']) ? 'Aberta agora' : 'Fechada';
+            echo "<article class=\"mkt-card\"><div class=\"mkt-card-body\"><h3>{$n}</h3><p>{$b} · {$st}</p><a class=\"mkt-btn-go\" href=\"{$u}\">Ver catálogo e pedir</a></div></article>";
+        }
+        echo "</div>";
+    }
+    echo "</main></body></html>";
+    return true;
+}
+
 // Fallback dinâmico caso .webp pré-comprimido ainda não exista em disco local (converte o .png/.jpg original)
 if (preg_match('#^(?:/loja/[a-zA-Z0-9_-]+)?/assets/images/([a-zA-Z0-9._-]+)\.webp$#i', $decodedPath, $mWebp)) {
     $webpDisk = __DIR__ . '/assets/images/' . $mWebp[1] . '.webp';
