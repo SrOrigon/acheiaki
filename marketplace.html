@@ -172,9 +172,46 @@
             <section class="mkt-secao">
                 <div class="mkt-sec-head">
                     <h2>Lojas perto de você</h2>
-                    <span class="mkt-sec-sub" id="mkt-lojas-resumo">Carregando lojas...</span>
+                    <span class="mkt-sec-sub" id="mkt-lojas-resumo">Lojas disponíveis na sua região</span>
                 </div>
-                <section id="mkt-grid-lojas" class="mkt-grid"></section>
+                <section id="mkt-grid-lojas" class="mkt-grid">
+                    <article class="mkt-card">
+                        <div class="mkt-card-capa" style="background:linear-gradient(135deg,#4F46E5,#0F172A);">
+                            <div class="mkt-card-capa-badges">
+                                <span class="mkt-status on">Aberta agora</span>
+                                <span style="background:#FEF3C7;color:#92400E;font-weight:800;font-size:0.75rem;padding:4px 10px;border-radius:999px;">Loja Exemplo • Demonstração</span>
+                            </div>
+                        </div>
+                        <div class="mkt-card-body">
+                            <div class="mkt-card-head"><div class="mkt-logo" style="color:#4F46E5;">B</div><div class="mkt-title-wrap"><h3>Burger do Bairro</h3><div class="mkt-sub-meta"><span>Lanches</span><span>•</span><span>Campo Grande, Rio de Janeiro</span></div></div></div>
+                            <div class="mkt-meta"><span>30 min</span><span>Entrega R$ 5,00</span></div>
+                        </div>
+                    </article>
+                    <article class="mkt-card">
+                        <div class="mkt-card-capa" style="background:linear-gradient(135deg,#0F172A,#1E293B);">
+                            <div class="mkt-card-capa-badges">
+                                <span class="mkt-status on">Aberta agora</span>
+                                <span style="background:#FEF3C7;color:#92400E;font-weight:800;font-size:0.75rem;padding:4px 10px;border-radius:999px;">Loja Exemplo • Demonstração</span>
+                            </div>
+                        </div>
+                        <div class="mkt-card-body">
+                            <div class="mkt-card-head"><div class="mkt-logo" style="color:#0F172A;">P</div><div class="mkt-title-wrap"><h3>Pet Shop Amigo Fiel</h3><div class="mkt-sub-meta"><span>Pet Shop</span><span>•</span><span>Bangu, Rio de Janeiro</span></div></div></div>
+                            <div class="mkt-meta"><span>40 min</span><span>Entrega R$ 5,00</span></div>
+                        </div>
+                    </article>
+                    <article class="mkt-card">
+                        <div class="mkt-card-capa" style="background:linear-gradient(135deg,#14532D,#0F172A);">
+                            <div class="mkt-card-capa-badges">
+                                <span class="mkt-status on">Aberta agora</span>
+                                <span style="background:#FEF3C7;color:#92400E;font-weight:800;font-size:0.75rem;padding:4px 10px;border-radius:999px;">Loja Exemplo • Demonstração</span>
+                            </div>
+                        </div>
+                        <div class="mkt-card-body">
+                            <div class="mkt-card-head"><div class="mkt-logo" style="color:#14532D;">M</div><div class="mkt-title-wrap"><h3>Moda &amp; Variedades do Bairro</h3><div class="mkt-sub-meta"><span>Roupas &amp; Variedades</span><span>•</span><span>Centro, Rio de Janeiro</span></div></div></div>
+                            <div class="mkt-meta"><span>35 min</span><span>Entrega grátis</span></div>
+                        </div>
+                    </article>
+                </section>
             </section>
 
             <!-- Indicar loja -->
@@ -578,12 +615,12 @@
                 <div>
                     <label style="margin-bottom:6px;display:block;">O que mais chamou atenção? (opcional)</label>
                     <div class="mkt-tag-picker" id="mkt-av-tags">
-                        <button type="button" class="mkt-tag-chip-btn" data-av-tag="Sabor incrível">Sabor incrível</button>
-                        <button type="button" class="mkt-tag-chip-btn" data-av-tag="Comida quentinha">Comida quentinha</button>
-                        <button type="button" class="mkt-tag-chip-btn" data-av-tag="Entrega rápida">Entrega rápida</button>
+                        <button type="button" class="mkt-tag-chip-btn" data-av-tag="Atendimento ótimo">Atendimento ótimo</button>
+                        <button type="button" class="mkt-tag-chip-btn" data-av-tag="Produto como descrito">Produto como descrito</button>
+                        <button type="button" class="mkt-tag-chip-btn" data-av-tag="Entrega no prazo">Entrega no prazo</button>
                         <button type="button" class="mkt-tag-chip-btn" data-av-tag="Bem embalado">Bem embalado</button>
                         <button type="button" class="mkt-tag-chip-btn" data-av-tag="Preço justo">Preço justo</button>
-                        <button type="button" class="mkt-tag-chip-btn" data-av-tag="Porção generosa">Porção generosa</button>
+                        <button type="button" class="mkt-tag-chip-btn" data-av-tag="Qualidade excelente">Qualidade excelente</button>
                     </div>
                 </div>
                 <label id="mkt-av-nome-wrap" hidden>Seu nome *
