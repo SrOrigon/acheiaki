@@ -305,7 +305,7 @@
             <h2 style="margin:0 0 4px;font-size:1.35rem;color:#0F172A;">Pedido Manual</h2>
             <p style="margin:0 0 16px;color:#475569;font-size:0.9375rem;">Clique nos itens do cardápio para somar automaticamente no total.</p>
             <form id="form-pedido-manual">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                <div class="pm-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
                     <div>
                         <label for="pm-nome" style="display:block;font-weight:700;font-size:0.875rem;margin-bottom:4px;">Nome *</label>
                         <input type="text" id="pm-nome" required placeholder="Nome do cliente" style="width:100%;min-height:48px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:12px;">
@@ -325,7 +325,7 @@
                     <div id="pm-itens-resumo" style="font-size:0.9375rem;color:#475569;">Nenhum item selecionado ainda.</div>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+                <div class="pm-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
                     <button type="button" id="pm-btn-retirada" onclick="setModoEntregaManual('retirada')" style="min-height:48px;border-radius:14px;border:2px solid #4F46E5;background:#EEF2FF;color:#0F172A;font-weight:700;cursor:pointer;">Retirada no local (R$ 0,00)</button>
                     <button type="button" id="pm-btn-entrega" onclick="setModoEntregaManual('entrega')" style="min-height:48px;border-radius:14px;border:2px solid #C7D2FE;background:#FFFFFF;color:#0F172A;font-weight:700;cursor:pointer;">Entrega (+ R$ 5,00 frete)</button>
                 </div>
@@ -335,7 +335,7 @@
                     <input type="text" id="pm-endereco" placeholder="Rua, número, bairro e ponto de referência" style="width:100%;min-height:48px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:12px;">
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-bottom:16px;">
+                <div class="pm-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-bottom:16px;">
                     <div>
                         <label for="pm-pagamento" style="display:block;font-weight:700;font-size:0.875rem;margin-bottom:4px;">Pagamento</label>
                         <select id="pm-pagamento" style="width:100%;min-height:48px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:12px;background:#FFFFFF;">

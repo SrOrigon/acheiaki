@@ -141,3 +141,110 @@ label {
 .aki-brand-on-indigo .aki-brand-word .aki-ia {
     color: #F59E0B;
 }
+
+/* =========================================================
+   RESPONSIVIDADE UNIVERSAL (CELULARES, TABLETS E DESKTOP)
+   ========================================================= */
+@media (max-width: 1024px) {
+    .mkt-main {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+@media (max-width: 640px) {
+    body {
+        padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    .mkt-header-inner {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 14px;
+    }
+    .mkt-loc-pill {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+    }
+    .mkt-actions {
+        margin-left: auto;
+        gap: 6px;
+    }
+    .mkt-btn-cta,
+    .mkt-btn-pill {
+        padding: 8px 12px;
+        font-size: 0.875rem;
+        min-height: 44px;
+    }
+    .mkt-tabs-inner {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 0 12px;
+        gap: 4px;
+    }
+    .mkt-tabs-inner::-webkit-scrollbar {
+        display: none;
+    }
+    .mkt-tab {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        min-height: 44px;
+    }
+    .mkt-hero {
+        padding: 22px 16px;
+        border-radius: 16px;
+    }
+    .mkt-hero .mkt-search {
+        flex-wrap: wrap;
+        padding: 8px;
+    }
+    .mkt-hero .mkt-search input {
+        width: 100%;
+    }
+    .mkt-btn-buscar {
+        width: 100%;
+        justify-content: center;
+    }
+    .mkt-filtros {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .mkt-filtros select {
+        width: 100%;
+    }
+    .mkt-conta-grid,
+    .mkt-form-2,
+    .mkt-form-3,
+    .pm-grid-2 {
+        grid-template-columns: 1fr !important;
+    }
+    .mkt-modal {
+        padding: 10px;
+    }
+    .mkt-modal-card {
+        padding: 18px 16px !important;
+        max-height: 92vh;
+        overflow-y: auto;
+    }
+    #aki-admin-savebar {
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) !important;
+    }
+    #aki-admin-savebar > div {
+        width: 100%;
+        justify-content: stretch;
+    }
+    #aki-admin-savebar button {
+        flex: 1;
+    }
+}
+
+@media (max-width: 380px) {
+    .aki-cat-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .mkt-brand-word {
+        font-size: 1.15rem;
+    }
+}
