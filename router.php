@@ -69,8 +69,8 @@ if ($decodedPath === '/robots.txt') {
     return true;
 }
 
-// Helper leve para injetar meta tag do Google Search Console caso configurada no Painel Master
-$akiServeHtmlWithSeo = static function (string $filePath) {
+// Helper leve para injetar SEO, Open Graph dinâmico (por domínio e por loja) e dados da plataforma
+$akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = null) {
     $html = @file_get_contents($filePath);
     if ($html === false) {
         http_response_code(404);
@@ -81,6 +81,87 @@ $akiServeHtmlWithSeo = static function (string $filePath) {
         require_once __DIR__ . '/tenant_init.php';
         require_once __DIR__ . '/saas_lib.php';
         $saas = pedidozap_saas_config();
+        $rawHost = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? '';
+        if (strpos($rawHost, ',') !== false) {
+            $rawHost = trim(explode(',', $rawHost)[0]);
+        }
+        $host = preg_replace('/[^a-zA-Z0-9.\-:]/', '', trim((string) $rawHost));
+        $domOficial = preg_replace('/[^a-zA-Z0-9.\-:]/', '', trim((string) ($saas['dominio_base'] ?? '')));
+
+        // Redirecionamento limpo de *.up.railway.app para o domínio oficial quando configurado
+        if ($domOficial !== '' && stripos($domOficial, 'up.railway.app') === false && stripos($host, '.up.railway.app') !== false) {
+            $reqUri = $_SERVER['REQUEST_URI'] ?? '/';
+            header('Location: https://' . $domOficial . $reqUri, true, 301);
+            return;
+        }
+
+        if ($host === '') {
+            $host = $domOficial !== '' ? $domOficial : 'localhost';
+        }
+        $isLocal = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/i', $host) === 1;
+        $https = (!$isLocal)
+            || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+            || (($_SERVER['SERVER_PORT'] ?? '') === '443');
+        $baseUrl = ($https ? 'https' : 'http') . '://' . $host;
+        $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $fullUrl = $baseUrl . $reqPath;
+
+        // Expande URLs relativas de og:url, og:image, twitter:image e canonical para o domínio ativo
+        $html = preg_replace_callback('/(<meta[^>]+property=["\']og:url["\'][^>]+content=["\'])([^"\']*)(["\'])/i', static function ($m) use ($fullUrl) {
+            return $m[1] . htmlspecialchars($fullUrl, ENT_QUOTES, 'UTF-8') . $m[3];
+        }, $html) ?? $html;
+        $html = preg_replace_callback('/(<meta[^>]+name=["\']twitter:url["\'][^>]+content=["\'])([^"\']*)(["\'])/i', static function ($m) use ($fullUrl) {
+            return $m[1] . htmlspecialchars($fullUrl, ENT_QUOTES, 'UTF-8') . $m[3];
+        }, $html) ?? $html;
+        $html = preg_replace_callback('/(<link[^>]+rel=["\']canonical["\'][^>]+href=["\'])([^"\']*)(["\'])/i', static function ($m) use ($fullUrl) {
+            return $m[1] . htmlspecialchars($fullUrl, ENT_QUOTES, 'UTF-8') . $m[3];
+        }, $html) ?? $html;
+        $html = preg_replace_callback('/(<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]+content=["\'])(\/[^"\']*)(["\'])/i', static function ($m) use ($baseUrl) {
+            return $m[1] . htmlspecialchars($baseUrl . $m[2], ENT_QUOTES, 'UTF-8') . $m[3];
+        }, $html) ?? $html;
+
+        // SSR dinâmico de Open Graph / Twitter Cards para páginas individuais de loja (/loja/{slug}/)
+        if ($tenantSlug !== null && $tenantSlug !== '') {
+            $antT = Database::getTenant();
+            Database::setTenant($tenantSlug);
+            $cfgLoja = Database::read('config.json');
+            Database::setTenant($antT);
+            $reg = pedidozap_ler_registro();
+            $metaLoja = is_array($reg[$tenantSlug] ?? null) ? $reg[$tenantSlug] : [];
+            $cfgLoja = is_array($cfgLoja) ? $cfgLoja : [];
+
+            $nomeLoja = trim((string) ($cfgLoja['NOME_LOJA'] ?? $cfgLoja['nomeLoja'] ?? $metaLoja['nome'] ?? ''));
+            if ($nomeLoja === '') {
+                $nomeLoja = ucwords(str_replace(['-', '_'], ' ', $tenantSlug)) . ' — AcheIAki';
+            }
+            $slogan = trim((string) ($cfgLoja['SLOGAN'] ?? $cfgLoja['slogan'] ?? $metaLoja['slogan'] ?? ''));
+            $descLoja = $slogan !== ''
+                ? $slogan . ' · Peça direto pelo AcheIAki, sem taxa extra.'
+                : 'Peça direto na ' . $nomeLoja . ' pelo AcheIAki — preço da loja, sem taxa extra.';
+
+            $imgLoja = trim((string) ($cfgLoja['HERO_IMG'] ?? $cfgLoja['LOGO_URL'] ?? $metaLoja['logo_url'] ?? ''));
+            if ($imgLoja === '') {
+                $imgLoja = $baseUrl . '/assets/images/acheiaki-hero.jpg';
+            } elseif (strpos($imgLoja, 'http') !== 0) {
+                $imgLoja = $baseUrl . '/' . ltrim($imgLoja, '/');
+            }
+
+            $nEsc = htmlspecialchars($nomeLoja, ENT_QUOTES, 'UTF-8');
+            $dEsc = htmlspecialchars($descLoja, ENT_QUOTES, 'UTF-8');
+            $iEsc = htmlspecialchars($imgLoja, ENT_QUOTES, 'UTF-8');
+
+            $html = preg_replace('/<title>.*?<\/title>/is', '<title>' . $nEsc . ' — Peça direto</title>', $html, 1) ?? $html;
+            $html = preg_replace('/(<meta[^>]+name=["\']description["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $dEsc . '$2', $html, 1) ?? $html;
+            $html = preg_replace('/(<meta[^>]+property=["\']og:title["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $nEsc . '$2', $html, 1) ?? $html;
+            $html = preg_replace('/(<meta[^>]+property=["\']og:site_name["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $nEsc . '$2', $html, 1) ?? $html;
+            $html = preg_replace('/(<meta[^>]+property=["\']og:description["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $dEsc . '$2', $html, 1) ?? $html;
+            $html = preg_replace('/(<meta[^>]+property=["\']og:image["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $iEsc . '$2', $html, 1) ?? $html;
+            $html = preg_replace('/(<meta[^>]+name=["\']twitter:title["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $nEsc . '$2', $html, 1) ?? $html;
+            $html = preg_replace('/(<meta[^>]+name=["\']twitter:description["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $dEsc . '$2', $html, 1) ?? $html;
+            $html = preg_replace('/(<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $iEsc . '$2', $html, 1) ?? $html;
+        }
+
         $gsc = trim((string) ($saas['google_site_verification'] ?? ''));
         if ($gsc !== '' && stripos($html, 'google-site-verification') === false) {
             $meta = '<meta name="google-site-verification" content="' . htmlspecialchars($gsc, ENT_QUOTES, 'UTF-8') . '">' . "\n</head>";
@@ -336,7 +417,7 @@ if (preg_match('#^/loja/([a-zA-Z0-9_-]+)(?:/([A-Za-z0-9_-]+\.html)?)?$#i', $deco
     $htmlFile = __DIR__ . '/' . $htmlName;
     if (is_file($htmlFile)) {
         header('Cache-Control: no-cache, no-store, must-revalidate');
-        $akiServeHtmlWithSeo($htmlFile);
+        $akiServeHtmlWithSeo($htmlFile, $slugLojaRota);
         return true;
     }
     http_response_code(404);
