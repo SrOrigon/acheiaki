@@ -439,17 +439,19 @@
             nicho: STATE.nichoAtivo || '',
         });
 
+        const ctrlTimeout = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timerTimeout = ctrlTimeout ? setTimeout(() => ctrlTimeout.abort(), 6000) : null;
+        const fetchOpts = ctrlTimeout ? { signal: ctrlTimeout.signal } : {};
+
         Promise.all([
-            fetch('marketplace_api.php?' + params.toString()).then((r) => r.json()),
-            fetch('algoritmo_api.php?' + algParams.toString()).then((r) => r.json()).catch(() => null),
+            fetch('marketplace_api.php?' + params.toString(), fetchOpts).then((r) => r.json()),
+            fetch('algoritmo_api.php?' + algParams.toString(), fetchOpts).then((r) => r.json()).catch(() => null),
         ])
             .then(([mktRes, algRes]) => {
+                if (timerTimeout) clearTimeout(timerTimeout);
                 if (!mktRes || !mktRes.success) {
-                    if (grid) {
-                        grid.innerHTML = '<div class="aki-empty-state"><div class="aki-empty-ico"><i class="fa-solid fa-triangle-exclamation"></i></div><h3>Erro ao buscar lojas</h3><p>Não foi possível carregar as empresas agora. Tente novamente em instantes.</p><div class="aki-empty-actions"><button type="button" class="mkt-btn-prim" id="aki-retry-lojas"><i class="fa-solid fa-rotate"></i> Tentar novamente</button></div></div>';
-                        const btnRetry = $('aki-retry-lojas');
-                        if (btnRetry) btnRetry.addEventListener('click', carregarMarketplace);
-                    }
+                    STATE.lojas = [];
+                    renderizarGridLojas([], grid);
                     return;
                 }
                 const mapaAlg = {};
@@ -500,11 +502,10 @@
                 renderizarFavoritos();
             })
             .catch(() => {
-                if (grid) {
-                    grid.innerHTML = '<div class="aki-empty-state"><div class="aki-empty-ico"><i class="fa-solid fa-wifi"></i></div><h3>Erro ao buscar lojas</h3><p>Falha de conexão com o servidor. Verifique sua internet e tente novamente.</p><div class="aki-empty-actions"><button type="button" class="mkt-btn-prim" id="aki-retry-net"><i class="fa-solid fa-rotate"></i> Tentar novamente</button></div></div>';
-                    const btnRetryNet = $('aki-retry-net');
-                    if (btnRetryNet) btnRetryNet.addEventListener('click', carregarMarketplace);
-                }
+                if (timerTimeout) clearTimeout(timerTimeout);
+                if ($('mkt-lojas-resumo')) $('mkt-lojas-resumo').textContent = 'Lojas modelo de demonstração';
+                STATE.lojas = [];
+                renderizarGridLojas([], grid);
             });
     }
 
@@ -796,11 +797,144 @@
         return mapa[k] || (nicho ? nicho.charAt(0).toUpperCase() + nicho.slice(1) : 'este segmento');
     }
 
+    const LOJAS_DEMO_MODELO = [
+        {
+            slug: 'demo-burger-bairro',
+            nome: 'Burger do Bairro',
+            nicho: 'lanchonete',
+            nicho_rotulo: 'Lanches',
+            cidade: 'Rio de Janeiro',
+            bairro: 'Campo Grande',
+            aberto: true,
+            tempo_medio_min: 30,
+            taxa_entrega_base: 5.0,
+            nota_media: 4.9,
+            total_avaliacoes: 42,
+            cor_primaria: '#4F46E5',
+            itens: [
+                { id: 'db1', nome: 'X-Burger Clássico + Batata', preco: 28.90, desc: 'Pão brioche, blend 160g, queijo prato e fritas crocantes.' },
+                { id: 'db2', nome: 'Combo Duplo Bacon', preco: 39.90, desc: 'Dois blends, cheddar cremoso, bacon e refrigerante lata.' },
+                { id: 'db3', nome: 'Refrigerante Lata 350ml', preco: 6.50, desc: 'Bem gelado.' },
+            ],
+        },
+        {
+            slug: 'demo-mercado-central',
+            nome: 'Mercado & Adega Central',
+            nicho: 'mercado',
+            nicho_rotulo: 'Mercado',
+            cidade: 'Rio de Janeiro',
+            bairro: 'Centro',
+            aberto: true,
+            tempo_medio_min: 35,
+            taxa_entrega_base: 0.0,
+            nota_media: 4.8,
+            total_avaliacoes: 29,
+            cor_primaria: '#14532D',
+            itens: [
+                { id: 'dm1', nome: 'Arroz Tipo 1 (5kg)', preco: 26.90, desc: 'Pacote 5kg selecionado.' },
+                { id: 'dm2', nome: 'Pack Cerveja Lata (12 un)', preco: 38.00, desc: 'Pilsen 350ml gelada.' },
+                { id: 'dm3', nome: 'Água Mineral 1,5L', preco: 4.50, desc: 'Sem gás.' },
+            ],
+        },
+        {
+            slug: 'demo-pet-amigo',
+            nome: 'Pet Shop Amigo Fiel',
+            nicho: 'petshop',
+            nicho_rotulo: 'Pet Shop',
+            cidade: 'Rio de Janeiro',
+            bairro: 'Bangu',
+            aberto: true,
+            tempo_medio_min: 40,
+            taxa_entrega_base: 5.0,
+            nota_media: 5.0,
+            total_avaliacoes: 18,
+            cor_primaria: '#0F172A',
+            itens: [
+                { id: 'dp1', nome: 'Ração Premium Cães Adultos (10kg)', preco: 119.90, desc: 'Sabor carne e cereais.' },
+                { id: 'dp2', nome: 'Areia Higiênica Gatos (4kg)', preco: 24.90, desc: 'Controle de odores.' },
+                { id: 'dp3', nome: 'Petisco Natural Frango', preco: 14.50, desc: 'Pacote 80g.' },
+            ],
+        },
+    ];
+
+    function abrirLojaModeloDemo(slug) {
+        const loja = LOJAS_DEMO_MODELO.find((l) => l.slug === slug);
+        const modal = $('mkt-modal-loja');
+        const body = $('mkt-loja-conteudo');
+        if (!loja || !modal || !body) return;
+        const carrinho = {};
+
+        const renderDemo = (confirmado) => {
+            const chaves = Object.keys(carrinho);
+            let sub = 0;
+            const itensHtml = loja.itens.map((it) =>
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #E2E8F0;">'
+                + '<div><strong style="display:block;color:#0F172A;">' + esc(it.nome) + '</strong>'
+                + '<small style="color:#475569;">' + esc(it.desc) + '</small><br>'
+                + '<strong style="color:#4F46E5;">' + brl(it.preco) + '</strong></div>'
+                + '<button type="button" class="mkt-btn-prim" data-demo-add="' + esc(it.id) + '" style="min-height:44px;padding:8px 14px;flex-shrink:0;">+ Adicionar</button>'
+                + '</div>'
+            ).join('');
+
+            const resumoItens = chaves.map((id) => {
+                const c = carrinho[id];
+                sub += c.preco * c.qtd;
+                return '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;">'
+                    + '<span><strong>' + c.qtd + 'x</strong> ' + esc(c.nome) + '</span>'
+                    + '<span>' + brl(c.preco * c.qtd) + ' <button type="button" data-demo-rem="' + esc(id) + '" style="margin-left:6px;border:1px solid #CBD5E1;background:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;">-</button></span>'
+                    + '</div>';
+            }).join('');
+
+            const frete = chaves.length ? Number(loja.taxa_entrega_base || 0) : 0;
+            const total = sub + frete;
+            const ehComida = ['lanchonete', 'pizzaria'].includes(loja.nicho);
+
+            body.innerHTML = '<div style="padding:20px;">'
+                + '<span style="display:inline-block;background:#FEF3C7;color:#92400E;font-weight:800;font-size:0.78rem;padding:4px 10px;border-radius:999px;margin-bottom:8px;">Loja Modelo • Demonstração</span>'
+                + '<h2 style="margin:0 0 4px;">' + esc(loja.nome) + '</h2>'
+                + '<p style="margin:0 0 14px;color:#475569;">' + esc(loja.nicho_rotulo) + ' · ' + esc(loja.bairro) + ', ' + esc(loja.cidade) + ' · ' + (frete === 0 ? 'Entrega grátis' : 'Entrega ' + brl(frete)) + '</p>'
+                + '<h3 style="margin:0 0 8px;">' + (ehComida ? 'Cardápio de demonstração' : 'Catálogo de demonstração') + '</h3>'
+                + itensHtml
+                + '<div style="margin-top:16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:16px;">'
+                + '<strong style="display:block;margin-bottom:8px;">Seu carrinho de teste</strong>'
+                + (chaves.length ? resumoItens : '<p style="margin:0;color:#475569;">Adicione itens acima para simular um pedido completo.</p>')
+                + (chaves.length ? '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #CBD5E1;display:flex;justify-content:space-between;font-size:1.05rem;"><strong>Total (com entrega)</strong><strong>' + brl(total) + '</strong></div>' : '')
+                + (confirmado
+                    ? '<div style="margin-top:12px;background:#DCFCE7;color:#14532D;padding:12px;border-radius:12px;font-weight:700;">Pedido de demonstração simulado com sucesso! É assim que o cliente compra na sua loja sem taxas.</div>'
+                    : (chaves.length ? '<button type="button" id="aki-demo-finalizar" class="mkt-btn-prim" style="width:100%;margin-top:12px;">Simular finalização do pedido</button>' : ''))
+                + '</div></div>';
+
+            body.querySelectorAll('[data-demo-add]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const it = loja.itens.find((x) => x.id === b.dataset.demoAdd);
+                    if (!it) return;
+                    if (!carrinho[it.id]) carrinho[it.id] = { nome: it.nome, preco: it.preco, qtd: 0 };
+                    carrinho[it.id].qtd += 1;
+                    renderDemo(false);
+                });
+            });
+            body.querySelectorAll('[data-demo-rem]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const id = b.dataset.demoRem;
+                    if (!carrinho[id]) return;
+                    carrinho[id].qtd -= 1;
+                    if (carrinho[id].qtd <= 0) delete carrinho[id];
+                    renderDemo(false);
+                });
+            });
+            const btnFin = $('aki-demo-finalizar');
+            if (btnFin) btnFin.addEventListener('click', () => renderDemo(true));
+        };
+
+        renderDemo(false);
+        modal.hidden = false;
+    }
+
     function renderizarGridLojas(lojas, gridEl) {
         if (!gridEl) return;
         const resumo = $('mkt-lojas-resumo');
         if (gridEl === $('mkt-grid-lojas') && resumo) {
-            resumo.textContent = lojas.length + ' loja(s) perto de você';
+            resumo.textContent = lojas.length ? (lojas.length + ' loja(s) perto de você') : 'Lojas modelo de demonstração';
         }
         if (!lojas.length) {
             // Aba Favoritos vazia
@@ -816,93 +950,36 @@
                 return;
             }
 
-            const cidSel = ($('mkt-cidade') && $('mkt-cidade').value) || '';
-            const baiSel = ($('mkt-bairro') && $('mkt-bairro').value) || '';
-            const buscaTxt = ($('mkt-busca') && $('mkt-busca').value.trim()) || '';
-            const soAbertas = Boolean($('mkt-abertas') && $('mkt-abertas').checked);
-            const soGratis = Boolean($('mkt-gratis') && $('mkt-gratis').checked);
-            const locAtual = obterLocalAtual();
-            const nomeLocal = [baiSel || locAtual.bairro, cidSel || locAtual.cidade].filter(Boolean).join(', ') || 'a sua região';
+            const demoCards = LOJAS_DEMO_MODELO.map((d) => {
+                const ehComida = ['lanchonete', 'pizzaria'].includes(d.nicho);
+                const freteTxt = d.taxa_entrega_base === 0 ? 'Entrega grátis' : ('Entrega ' + brl(d.taxa_entrega_base));
+                return '<article class="mkt-card">'
+                    + '<div class="mkt-card-capa" style="background:linear-gradient(135deg,' + d.cor_primaria + ',#0F172A);">'
+                    + '<div class="mkt-card-capa-badges">'
+                    + '<span class="mkt-status on">Aberta agora</span>'
+                    + '<span style="background:#FEF3C7;color:#92400E;font-weight:800;font-size:0.75rem;padding:4px 10px;border-radius:999px;">Loja Modelo • Demonstração</span>'
+                    + '</div></div>'
+                    + '<div class="mkt-card-body">'
+                    + '<div class="mkt-card-head"><div class="mkt-logo" style="color:' + d.cor_primaria + ';">' + d.nome.slice(0, 1) + '</div>'
+                    + '<div class="mkt-title-wrap"><h3>' + esc(d.nome) + '</h3>'
+                    + '<div class="mkt-sub-meta"><span>' + esc(d.nicho_rotulo) + '</span><span>•</span><span>' + esc(d.bairro + ', ' + d.cidade) + '</span></div>'
+                    + '</div></div>'
+                    + '<div class="mkt-meta"><span><i class="fa-solid fa-star" style="color:#F59E0B;"></i> ' + d.nota_media + ' (' + d.total_avaliacoes + ')</span><span>' + d.tempo_medio_min + ' min</span><span>' + freteTxt + '</span></div>'
+                    + '<div class="mkt-card-actions">'
+                    + '<button type="button" class="mkt-btn-go" data-abrir-demo="' + esc(d.slug) + '" style="width:100%;">' + (ehComida ? 'Ver cardápio e testar' : 'Ver catálogo e testar') + '</button>'
+                    + '</div></div></article>';
+            }).join('');
 
-            const totalRegiao = Number(STATE.totalLojasRegiao || 0);
-            const totalPlat = Number(STATE.totalLojasPlataforma || 0);
-            const nichoNome = STATE.nichoAtivo ? rotuloNichoLegivel(STATE.nichoAtivo) : '';
+            gridEl.innerHTML = '<div class="aki-empty-state" style="grid-column:1/-1;margin-bottom:8px;">'
+                + '<h3>Ainda não temos lojas parceiras cadastradas neste filtro ou bairro</h3>'
+                + '<p>Indique sua loja favorita ou cadastre a sua com <strong>30 dias grátis</strong>. Enquanto isso, teste o funcionamento nas lojas modelo abaixo:</p>'
+                + '<div class="aki-empty-actions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
+                + '<button type="button" class="mkt-btn-prim" id="aki-empty-indicar-loja">Indicar uma loja</button>'
+                + '<a href="cadastro.html?modo=cadastrar" class="mkt-btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;">Sou lojista, quero cadastrar</a>'
+                + '<button type="button" class="mkt-btn-outline" id="aki-empty-limpar-filtros">Limpar filtros</button>'
+                + '</div></div>'
+                + demoCards;
 
-            let icone = 'fa-map-location-dot';
-            let titulo = '';
-            let desc = '';
-            let botoes = '';
-            let extraAlts = '';
-
-            if (totalRegiao === 0 || (STATE.nichoAtivo && totalRegiao === 0)) {
-                // Cenário 1: Não existem empresas na localidade inteira do cliente
-                icone = 'fa-map-location-dot';
-                titulo = 'Ainda não temos lojas atendendo ' + esc(nomeLocal);
-                desc = 'O AcheIAki está expandindo para novas cidades e bairros toda semana. No momento, nenhuma empresa parceira entrega exatamente neste endereço.'
-                    + (STATE.nichoAtivo ? ' Você também havia selecionado o segmento <strong>' + esc(nichoNome) + '</strong>.' : '');
-                botoes = '<button type="button" class="mkt-btn-prim" id="aki-empty-trocar-loc"><i class="fa-solid fa-location-crosshairs"></i> Trocar meu endereço / CEP</button>'
-                    + (totalPlat > 0 && (cidSel || baiSel)
-                        ? '<button type="button" class="mkt-btn-outline" id="aki-empty-todas-cidades"><i class="fa-solid fa-globe"></i> Ver lojas de outras cidades</button>'
-                        : '')
-                    + '<button type="button" class="mkt-btn-outline" id="aki-empty-indicar-loja"><i class="fa-solid fa-bullhorn"></i> Indique uma loja do seu bairro!</button>';
-            } else if (STATE.nichoAtivo) {
-                // Cenário 2: Há lojas na localidade, mas não há do nicho escolhido
-                icone = 'fa-store';
-                titulo = 'Ainda não temos ' + esc(nichoNome) + ' perto de ' + esc(nomeLocal);
-                desc = 'Temos <strong>' + totalRegiao + '</strong> loja(s) parceira(s) atendendo sua região, mas nenhuma do segmento <strong>' + esc(nichoNome) + '</strong> está disponível para este endereço agora. Que tal indicar uma?';
-                botoes = '<button type="button" class="mkt-btn-prim" id="aki-empty-ver-todos-nichos"><i class="fa-solid fa-border-all"></i> Ver todas as lojas da minha região</button>'
-                    + '<button type="button" class="mkt-btn-outline" id="aki-empty-indicar-loja"><i class="fa-solid fa-bullhorn"></i> Indique uma loja!</button>'
-                    + '<button type="button" class="mkt-btn-outline" id="aki-empty-trocar-loc"><i class="fa-solid fa-location-dot"></i> Testar outro endereço</button>';
-
-                if (STATE.alternativas.length) {
-                    extraAlts = '<div class="aki-empty-alts">'
-                        + '<span>Outras opções que entregam perto de você agora:</span>'
-                        + '<div class="mkt-expansao-chips" style="justify-content:center;margin-top:10px;">'
-                        + STATE.alternativas.map((alt) => {
-                            const segLbl = rotuloNichoLegivel(alt.nicho_rotulo || alt.nicho);
-                            const precoInfo = Number(alt.preco_medio || 0) > 0 ? ' · Média ' + brl(alt.preco_medio) : '';
-                            const freteInfo = Number(alt.taxa_entrega_base || 0) === 0 ? ' · Frete grátis' : '';
-                            return '<button type="button" class="mkt-exp-chip" data-alt-slug="' + esc(alt.slug) + '">'
-                                + esc(alt.nome) + ' · ' + esc(segLbl) + esc(precoInfo || freteInfo) + '</button>';
-                        }).join('')
-                        + '</div></div>';
-                }
-            } else {
-                // Cenário 3: Filtros (abertas, grátis, busca) zeraram o resultado
-                icone = 'fa-filter-circle-xmark';
-                const motivos = [];
-                if (buscaTxt) motivos.push('busca "' + esc(buscaTxt) + '"');
-                if (soAbertas) motivos.push('Só abertas agora');
-                if (soGratis) motivos.push('Entrega grátis');
-                titulo = 'Nenhuma loja encontrada com os filtros ativos';
-                desc = 'Existem <strong>' + totalRegiao + '</strong> loja(s) atendendo ' + esc(nomeLocal) + ', mas nenhuma combina com ' + (motivos.length ? motivos.join(' e ') : 'os filtros marcados') + ' no momento.';
-                botoes = '<button type="button" class="mkt-btn-prim" id="aki-empty-limpar-filtros"><i class="fa-solid fa-rotate-left"></i> Limpar filtros e mostrar todas</button>';
-            }
-
-            gridEl.innerHTML = '<div class="aki-empty-state">'
-                + '<div class="aki-empty-ico"><i class="fa-solid ' + icone + '"></i></div>'
-                + '<h3>' + titulo + '</h3>'
-                + '<p>' + desc + '</p>'
-                + '<div class="aki-empty-actions">' + botoes + '</div>'
-                + extraAlts
-                + '</div>';
-
-            if ($('aki-empty-trocar-loc')) $('aki-empty-trocar-loc').addEventListener('click', () => {
-                if (window.PedidoZapLocalizacao && window.PedidoZapLocalizacao.abrirGate) {
-                    window.PedidoZapLocalizacao.abrirGate();
-                } else if (STATE.comprador) {
-                    trocarAba('conta');
-                }
-            });
-            if ($('aki-empty-todas-cidades')) $('aki-empty-todas-cidades').addEventListener('click', () => {
-                if ($('mkt-cidade')) $('mkt-cidade').value = '';
-                if ($('mkt-bairro')) $('mkt-bairro').value = '';
-                if ($('mkt-busca')) $('mkt-busca').value = '';
-                selecionarSegmento('');
-            });
-            if ($('aki-empty-ver-todos-nichos')) $('aki-empty-ver-todos-nichos').addEventListener('click', () => {
-                selecionarSegmento('');
-            });
             if ($('aki-empty-indicar-loja')) $('aki-empty-indicar-loja').addEventListener('click', () => {
                 const formInd = $('mkt-form-indicar-loja');
                 if (formInd) {
@@ -918,8 +995,8 @@
                 if ($('mkt-bairro')) $('mkt-bairro').value = '';
                 selecionarSegmento('');
             });
-            gridEl.querySelectorAll('[data-alt-slug]').forEach((b) => {
-                b.addEventListener('click', () => abrirPaginaEmpresa(b.dataset.altSlug));
+            gridEl.querySelectorAll('[data-abrir-demo]').forEach((b) => {
+                b.addEventListener('click', () => abrirLojaModeloDemo(b.dataset.abrirDemo));
             });
             return;
         }
