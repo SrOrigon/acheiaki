@@ -777,7 +777,9 @@
             + quoteHtml
             + '<div class="mkt-card-actions">'
             + '<button type="button" class="mkt-btn-outline" data-ver-loja="' + esc(loja.slug) + '">Detalhes</button>'
-            + '<a class="mkt-btn-go" href="' + esc(loja.url_loja + (String(loja.url_loja).includes('?') ? '&' : '?') + 'origem=marketplace') + '" data-open-loja="' + esc(loja.slug) + '">Ver cardápio e pedir</a>'
+            + '<a class="mkt-btn-go" href="' + esc(loja.url_loja + (String(loja.url_loja).includes('?') ? '&' : '?') + 'origem=marketplace') + '" data-open-loja="' + esc(loja.slug) + '">'
+            + (['lanchonete', 'pizzaria', 'marmitaria', 'pensao', 'acai', 'confeitaria', 'bebidas'].includes(String(loja.nicho || '').toLowerCase()) ? 'Ver cardápio e pedir' : 'Ver catálogo e pedir')
+            + '</a>'
             + '</div></div></article>';
     }
 
