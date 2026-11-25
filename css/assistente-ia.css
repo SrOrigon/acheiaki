@@ -2,13 +2,13 @@
 #pz-assistente-fab {
     position: fixed;
     right: 18px;
-    bottom: 18px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
     z-index: 15000;
     min-height: 52px;
     padding: 12px 18px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 999px;
-    background: #ea580c;
+    background: #4F46E5;
     color: #fff;
     font-size: 0.96rem;
     font-weight: 700;
@@ -27,7 +27,7 @@
 #pz-assistente-painel {
     position: fixed;
     right: 16px;
-    bottom: 16px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
     z-index: 15001;
     width: min(410px, calc(100vw - 24px));
     max-height: min(620px, calc(100vh - 32px));
@@ -157,7 +157,7 @@
     min-height: 52px;
     border: none;
     border-radius: 12px;
-    background: #f97136;
+    background: #4F46E5;
     color: #fff;
     font-weight: 800;
     cursor: pointer;
@@ -169,7 +169,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: calc(88px + env(safe-area-inset-bottom));
     padding: 14px 16px;
     background: #fff;
     border: 1px solid rgba(20, 23, 31, 0.09);
@@ -230,7 +230,7 @@
 }
 
 .pz-nivel-btn.ativo[data-set-nivel="avancado"] {
-    background: #ea580c;
+    background: #4F46E5;
     color: #fff;
     box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
 }
@@ -271,7 +271,7 @@ body[data-modo-admin="completo"] [data-painel-basico="1"] {
     border: 2px solid #fb923c;
     border-radius: 16px;
     padding: 20px;
-    margin-bottom: 16px;
+    margin-bottom: calc(88px + env(safe-area-inset-bottom));
 }
 
 .pz-basico-ia-acoes {
@@ -319,7 +319,7 @@ body[data-modo-admin="completo"] [data-painel-basico="1"] {
 }
 
 .pz-nivel-card.ativo[data-nivel-card="avancado"] {
-    border-color: #ea580c;
+    border-color: #4F46E5;
     background: #fff7ed;
     box-shadow: 0 6px 16px rgba(234, 88, 12, 0.12);
 }
@@ -394,7 +394,7 @@ body[data-modo-admin="completo"] [data-painel-basico="1"] {
 .cadastro-toggle-modos {
     display: flex;
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: calc(88px + env(safe-area-inset-bottom));
     flex-wrap: wrap;
 }
 
@@ -512,7 +512,7 @@ body[data-modo-admin="completo"] [data-painel-basico="1"] {
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 999px;
     padding: 11px 16px;
-    background: #ea580c;
+    background: #4F46E5;
     color: #fff;
     font-weight: 700;
     font-size: 0.9rem;

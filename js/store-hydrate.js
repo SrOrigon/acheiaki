@@ -60,7 +60,7 @@
 
     function aplicarCores(config) {
         const cores = (config.IDENTIDADE && config.IDENTIDADE.CORES) || {};
-        const primaria = cores.primaria || '#f97136';
+        const primaria = cores.primaria || '#4F46E5';
         const secundaria = cores.secundaria || '#1f2937';
         const fundo = cores.fundo || '#f9fafb';
         const root = document.documentElement;
@@ -724,7 +724,7 @@
         el.setAttribute('role', 'status');
         el.style.cssText = 'background:linear-gradient(90deg,#14532d,#0f766e);color:#fff;padding:12px 16px;font-size:0.93rem;line-height:1.45;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;';
         el.innerHTML = '<span><strong>🎯 Loja Demonstração AcheIAki</strong> · Veja como cadastrar produtos com fotos e testar o painel:</span>'
-            + '<button type="button" id="aki-btn-demo-painel" style="background:#ea580c;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:0.86rem;">🔑 Testar Painel do Dono (1 clique)</button>'
+            + '<button type="button" id="aki-btn-demo-painel" style="background:#F59E0B;color:#0F172A;border:none;border-radius:8px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:0.86rem;">Testar Painel do Dono (1 clique)</button>'
             + '<a href="' + rootBase + 'cadastro.html?modo=cadastrar" style="background:#fff;color:#14532d;border-radius:8px;padding:7px 14px;font-weight:800;text-decoration:none;font-size:0.86rem;">🚀 Criar Minha Loja Grátis</a>'
             + '<span style="font-size:0.8rem;opacity:0.92;">(Login demo: <code>demo</code> · Senha: <code>Demo@2026</code>)</span>';
         const body = document.body;
@@ -804,7 +804,7 @@
                     ? (mapaIconesCat[String(cat.slug || '').toLowerCase()] || 'fa-store')
                     : cat.icone;
                 return '<a class="card-categoria" href="' + escapeAttr(urlLoja('categoria.html?cat=' + encodeURIComponent(cat.slug))) + '">'
-                    + '<div class="card-cat-img" style="background:' + escapeAttr(cat.cor || '#f97136') + '"><i class="fa-solid ' + escapeAttr(ic) + '"></i></div>'
+                    + '<div class="card-cat-img" style="background:' + escapeAttr(cat.cor || '#4F46E5') + '"><i class="fa-solid ' + escapeAttr(ic) + '"></i></div>'
                     + '<h3>' + escapeHtml((cat.emoji ? cat.emoji + ' ' : '') + (cat.nome || cat.slug)) + '</h3><p>' + escapeHtml(cat.subtitulo || '') + '</p></a>';
             }).join('');
         });
