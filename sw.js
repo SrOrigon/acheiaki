@@ -4,7 +4,7 @@
  * - API pública get_public_store.php em Network-First com fallback em cache por tenant
  * - Imagens de pratos/logos em Cache-First com atualização em segundo plano
  */
-const CACHE_NAME = 'acheiaki-app-v26';
+const CACHE_NAME = 'acheiaki-app-v27';
 const SHELL_ASSETS = [
   'index.html',
   'categoria.html',
@@ -12,6 +12,7 @@ const SHELL_ASSETS = [
   'rastreio.html',
   'css/styles.css',
   'css/acheiaki-design.css',
+  'css/marketplace.css',
   'css/ajuda-visivel.css',
   'css/localizacao-gate.css',
   'css/lgpd-consent.css',
@@ -33,6 +34,7 @@ const SHELL_ASSETS = [
   'js/vitrine-agente.js',
   'js/localizacao-gate.js',
   'js/lgpd-consent.js',
+  'js/marketplace.js',
   'js/modo-apresentacao.js',
   'assets/images/placeholder-logo.svg',
   'assets/images/acheiaki-icon.jpg',
