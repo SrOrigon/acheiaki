@@ -894,11 +894,21 @@ function pz_alg_recomendar(array $ctx)
         $necessidades[] = 'Gosta de ' . $topNicho;
     }
 
+    $categoriasParaVoce = pz_alg_recomendar_categorias(
+        $perfil,
+        $lojasRankeadas,
+        $comprasLoja,
+        $pratosComprados,
+        $buscasFrequentes,
+        $turno
+    );
+
     return [
         'success' => true,
         'turno' => $turno,
         'turno_rotulo' => $turnoRotulo,
         'loja_habitual' => $lojaHabitual,
+        'categorias_para_voce' => $categoriasParaVoce,
         'para_voce_pratos' => array_slice(array_values(array_filter($pratosCandidatos, function ($p) {
             return !empty($p['atende_regiao']);
         })) ?: $pratosCandidatos, 0, 12),
@@ -919,6 +929,184 @@ function pz_alg_recomendar(array $ctx)
             'ticket_medio_alvo' => round($ticketAlvo, 2),
         ],
     ];
+}
+
+function pz_alg_catalogo_categorias()
+{
+    return [
+        'lanchonete' => ['titulo' => 'Lanches', 'subtitulo' => 'Hambúrguer, X-tudo e pastéis', 'base' => 10.0],
+        'pizzaria' => ['titulo' => 'Pizzas', 'subtitulo' => 'Pizzas, esfihas e massas', 'base' => 9.8],
+        'acai' => ['titulo' => 'Açaí & Sorvetes', 'subtitulo' => 'Tigelas, cremes e gelados', 'base' => 9.2],
+        'marmitaria' => ['titulo' => 'Marmitas', 'subtitulo' => 'Marmitex, quentinhas e carnes', 'base' => 8.8],
+        'pensao' => ['titulo' => 'Almoço & Pratos', 'subtitulo' => 'Comida caseira, pratos e sushi', 'base' => 8.4],
+        'confeitaria' => ['titulo' => 'Doces & Café', 'subtitulo' => 'Bolos, tortas e sobremesas', 'base' => 8.2],
+        'bebidas' => ['titulo' => 'Bebidas', 'subtitulo' => 'Água, sucos, chopp e adega', 'base' => 8.0],
+        'mercado' => ['titulo' => 'Mercado', 'subtitulo' => 'Compras, açougue e bebidas', 'base' => 9.0],
+        'farmacia' => ['titulo' => 'Farmácia', 'subtitulo' => 'Remédios, higiene e cuidados', 'base' => 8.7],
+        'petshop' => ['titulo' => 'Pet shop', 'subtitulo' => 'Ração, petiscos e acessórios', 'base' => 8.3],
+        'moda' => ['titulo' => 'Moda & Roupas', 'subtitulo' => 'Roupas, calçados e acessórios', 'base' => 7.2],
+        'eletronicos' => ['titulo' => 'Eletrônicos', 'subtitulo' => 'Celulares, cabos e gadgets', 'base' => 7.1],
+        'beleza' => ['titulo' => 'Beleza', 'subtitulo' => 'Perfumes, cosméticos e skincare', 'base' => 7.0],
+        'papelaria' => ['titulo' => 'Presentes', 'subtitulo' => 'Cestas, flores e papelaria', 'base' => 6.8],
+        'ferragens' => ['titulo' => 'Casa & Ferragens', 'subtitulo' => 'Ferramentas, reparos e casa', 'base' => 6.6],
+        'servicos' => ['titulo' => 'Serviços', 'subtitulo' => 'Agendamentos e atendimento local', 'base' => 6.4],
+        'comercio' => ['titulo' => 'Comércio local', 'subtitulo' => 'Variedades e novidades da cidade', 'base' => 6.2],
+    ];
+}
+
+function pz_alg_recomendar_categorias(array $perfil, array $lojasRankeadas, array $comprasLoja, array $pratosComprados, array $buscasFrequentes, $turno)
+{
+    $catalogo = pz_alg_catalogo_categorias();
+    $nichoPorLoja = [];
+    $ofertaNicho = [];
+
+    foreach ($lojasRankeadas as $loja) {
+        $nNorm = pz_territorio_norm($loja['nicho'] ?? '');
+        if ($nNorm === '') {
+            continue;
+        }
+        $nichoPorLoja[(string) ($loja['slug'] ?? '')] = $nNorm;
+        if (!isset($catalogo[$nNorm])) {
+            $catalogo[$nNorm] = [
+                'titulo' => ucfirst((string) ($loja['nicho'] ?? $nNorm)),
+                'subtitulo' => 'Lojas e opções na sua região',
+                'base' => 7.5,
+            ];
+        }
+        if (!isset($ofertaNicho[$nNorm])) {
+            $ofertaNicho[$nNorm] = [
+                'regiao' => 0,
+                'abertas' => 0,
+                'favoritas' => 0,
+                'melhor_match' => 0,
+            ];
+        }
+        if (!empty($loja['atende_regiao'])) {
+            $ofertaNicho[$nNorm]['regiao']++;
+            if (!empty($loja['aberto'])) {
+                $ofertaNicho[$nNorm]['abertas']++;
+            }
+        }
+        if (!empty($loja['eh_favorita'])) {
+            $ofertaNicho[$nNorm]['favoritas']++;
+        }
+        $ofertaNicho[$nNorm]['melhor_match'] = max(
+            $ofertaNicho[$nNorm]['melhor_match'],
+            (int) ($loja['match_pct'] ?? 0)
+        );
+    }
+
+    $afinidadeDireta = [];
+    $motivoOrigem = [];
+
+    if (is_array($perfil['nichos'] ?? null)) {
+        foreach ($perfil['nichos'] as $nKey => $val) {
+            $nk = pz_territorio_norm($nKey);
+            if ($nk !== '' && (float) $val > 0) {
+                $afinidadeDireta[$nk] = ($afinidadeDireta[$nk] ?? 0.0) + ((float) $val * 3.2);
+                $motivoOrigem[$nk] = 'Combina com você';
+            }
+        }
+    }
+
+    if (is_array($perfil['turnos_nichos'][$turno] ?? null)) {
+        foreach ($perfil['turnos_nichos'][$turno] as $nKey => $val) {
+            $nk = pz_territorio_norm($nKey);
+            if ($nk !== '' && (float) $val > 0) {
+                $afinidadeDireta[$nk] = ($afinidadeDireta[$nk] ?? 0.0) + ((float) $val * 2.0);
+            }
+        }
+    }
+
+    foreach ($comprasLoja as $slugC => $qtdC) {
+        $qtdC = (int) $qtdC;
+        if ($qtdC > 0 && isset($nichoPorLoja[$slugC])) {
+            $nk = $nichoPorLoja[$slugC];
+            $afinidadeDireta[$nk] = ($afinidadeDireta[$nk] ?? 0.0) + (18.0 * min(4, $qtdC));
+            $motivoOrigem[$nk] = 'Pelos seus pedidos';
+        }
+    }
+
+    foreach ($pratosComprados as $prato => $qtdPr) {
+        $exp = pz_alg_expandir_intencao((string) $prato);
+        foreach ($exp['nichos'] as $nk) {
+            $afinidadeDireta[$nk] = ($afinidadeDireta[$nk] ?? 0.0) + (10.0 * min(4, (int) $qtdPr));
+            $motivoOrigem[$nk] = 'Pelos seus pedidos';
+        }
+    }
+
+    foreach ($buscasFrequentes as $idxB => $termoB) {
+        $expB = pz_alg_expandir_intencao((string) $termoB);
+        $pesoBusca = max(4.0, 12.0 - ($idxB * 2.0));
+        foreach ($expB['nichos'] as $nk) {
+            $afinidadeDireta[$nk] = ($afinidadeDireta[$nk] ?? 0.0) + $pesoBusca;
+            if (!isset($motivoOrigem[$nk])) {
+                $motivoOrigem[$nk] = 'Pelo que você buscou';
+            }
+        }
+    }
+
+    if (is_array($perfil['tags'] ?? null)) {
+        foreach (array_slice($perfil['tags'], 0, 12, true) as $tagKey => $tagPeso) {
+            $expT = pz_alg_expandir_intencao((string) $tagKey);
+            foreach ($expT['nichos'] as $nk) {
+                $afinidadeDireta[$nk] = ($afinidadeDireta[$nk] ?? 0.0) + min(8.0, ((float) $tagPeso) * 0.8);
+                if (!isset($motivoOrigem[$nk])) {
+                    $motivoOrigem[$nk] = 'Combina com seus gostos';
+                }
+            }
+        }
+    }
+
+    foreach ($ofertaNicho as $nk => $of) {
+        if ($of['favoritas'] > 0) {
+            $afinidadeDireta[$nk] = ($afinidadeDireta[$nk] ?? 0.0) + (12.0 * $of['favoritas']);
+            if (!isset($motivoOrigem[$nk])) {
+                $motivoOrigem[$nk] = 'Suas lojas favoritas';
+            }
+        }
+    }
+
+    $lista = [];
+    foreach ($catalogo as $slug => $meta) {
+        $of = $ofertaNicho[$slug] ?? ['regiao' => 0, 'abertas' => 0, 'favoritas' => 0, 'melhor_match' => 0];
+        $afUsuario = (float) ($afinidadeDireta[$slug] ?? 0.0);
+        $scoreTurno = pz_alg_afinidade_turno($slug, $turno) * 14.0;
+        $scoreDisp = ($of['abertas'] > 0 ? 11.0 : ($of['regiao'] > 0 ? 4.5 : 0.0)) + min(4.0, $of['abertas'] * 0.8);
+        $scoreBase = (float) ($meta['base'] ?? 6.5);
+        $scoreTotal = $afUsuario + $scoreTurno + $scoreDisp + $scoreBase;
+
+        $ehParaVoce = $afUsuario >= 2.0;
+        $motivo = $ehParaVoce
+            ? ($motivoOrigem[$slug] ?? 'Combina com você')
+            : ($scoreTurno >= 12.5 ? ('Em alta: ' . pz_alg_turno_rotulo($turno)) : ($of['abertas'] > 0 ? 'Abertas na região' : ''));
+
+        $lista[] = [
+            'nicho' => $slug,
+            'titulo' => $meta['titulo'],
+            'subtitulo' => $meta['subtitulo'],
+            'score' => round($scoreTotal, 2),
+            'afinidade_usuario' => round($afUsuario, 2),
+            'para_voce' => $ehParaVoce,
+            'motivo_ia' => $motivo,
+            'lojas_regiao' => (int) $of['regiao'],
+            'lojas_abertas' => (int) $of['abertas'],
+            'base' => $scoreBase,
+        ];
+    }
+
+    usort($lista, function ($a, $b) {
+        return ($b['score'] <=> $a['score'])
+            ?: ($b['afinidade_usuario'] <=> $a['afinidade_usuario'])
+            ?: ($b['lojas_abertas'] <=> $a['lojas_abertas'])
+            ?: ($b['lojas_regiao'] <=> $a['lojas_regiao'])
+            ?: ($b['base'] <=> $a['base']);
+    });
+
+    return array_map(function ($item) {
+        unset($item['base']);
+        return $item;
+    }, $lista);
 }
 
 function pz_alg_metricas_loja($slug)

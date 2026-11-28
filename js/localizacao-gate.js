@@ -3,6 +3,103 @@
 
     const STORAGE_GEO = 'pz_user_geo_v1';
     const STORAGE_VID = 'pz_visitor_id_v1';
+    const STORAGE_PREFS = 'pz_alg_prefs_v1';
+
+    const NICHO_SINONIMOS_LOCAIS = {
+        lanchonete: ['lanche', 'burger', 'hamburguer', 'xbacon', 'xsalada', 'xtudo', 'hotdog', 'pastel', 'coxinha', 'salgado', 'smash'],
+        pizzaria: ['pizza', 'calabresa', 'mussarela', 'portuguesa', 'catupiry', 'borda', 'esfiha', 'broto'],
+        acai: ['acai', 'tigela', 'barca', 'sorvete', 'gelado', 'milkshake', 'creme'],
+        marmitaria: ['marmita', 'marmitex', 'quentinha', 'executivo', 'churrasco', 'espetinho'],
+        pensao: ['almoco', 'caseira', 'feijoada', 'bife', 'parmegiana', 'sushi', 'temaki', 'japonesa'],
+        confeitaria: ['doce', 'sobremesa', 'bolo', 'torta', 'chocolate', 'brigadeiro', 'pudim', 'cafe', 'brownie'],
+        bebidas: ['cerveja', 'chopp', 'vinho', 'agua', 'adega', 'refri', 'suco', 'energetico', 'refrigerante'],
+        mercado: ['mercado', 'mercearia', 'hortifruti', 'acougue', 'supermercado'],
+        farmacia: ['farmacia', 'remedio', 'medicamento', 'dipirona', 'fralda', 'vitamina'],
+        petshop: ['pet', 'racao', 'cachorro', 'gato', 'petisco', 'coleira'],
+        moda: ['roupa', 'camisa', 'camiseta', 'vestido', 'tenis', 'sapato', 'moda'],
+        eletronicos: ['celular', 'capinha', 'carregador', 'fone', 'bluetooth', 'smartwatch'],
+        beleza: ['maquiagem', 'perfume', 'cosmetico', 'skincare', 'hidratante'],
+        papelaria: ['presente', 'cesta', 'flor', 'papelaria', 'livro'],
+        ferragens: ['ferramenta', 'furadeira', 'lampada', 'parafuso', 'ferragens'],
+        servicos: ['servico', 'barba', 'manicure', 'conserto', 'reparo', 'agendar'],
+        comercio: ['comercio', 'loja', 'utilidade', 'variedade']
+    };
+
+    const PESOS_EVENTO_LOCAIS = {
+        view_loja: 1.0,
+        dwell_loja: 2.2,
+        abrir_loja: 1.5,
+        click_produto: 2.5,
+        add_carrinho: 4.5,
+        busca: 2.0,
+        favorito: 5.0,
+        avaliacao_positiva: 4.0,
+        avaliacao_negativa: -3.5,
+        pedido_concluido: 8.5
+    };
+
+    function normTxtLocal(txt) {
+        return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    }
+
+    function getLocalPrefs() {
+        if (global.AcheIAkiLGPD && typeof global.AcheIAkiLGPD.podeUsarIA === 'function' && !global.AcheIAkiLGPD.podeUsarIA()) {
+            return { nichos: {}, atualizado_em: 0 };
+        }
+        try {
+            const raw = localStorage.getItem(STORAGE_PREFS);
+            if (!raw) return { nichos: {}, atualizado_em: 0 };
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return { nichos: {}, atualizado_em: 0 };
+            return {
+                nichos: (parsed.nichos && typeof parsed.nichos === 'object') ? parsed.nichos : {},
+                atualizado_em: Number(parsed.atualizado_em || 0)
+            };
+        } catch (e) {
+            return { nichos: {}, atualizado_em: 0 };
+        }
+    }
+
+    function clearLocalPrefs() {
+        try {
+            localStorage.removeItem(STORAGE_PREFS);
+        } catch (e) { /* ignore */ }
+    }
+
+    function registrarPrefLocal(evento, payload) {
+        const peso = Number(PESOS_EVENTO_LOCAIS[evento] != null ? PESOS_EVENTO_LOCAIS[evento] : 1.0);
+        const prefs = getLocalPrefs();
+        const agora = Date.now();
+        if (prefs.atualizado_em && agora > prefs.atualizado_em) {
+            const dias = (agora - prefs.atualizado_em) / 86400000;
+            if (dias >= 0.25) {
+                const fator = Math.pow(0.94, Math.min(30, dias));
+                Object.keys(prefs.nichos).forEach((k) => {
+                    const nv = Number((Number(prefs.nichos[k] || 0) * fator).toFixed(2));
+                    if (Math.abs(nv) < 0.1) delete prefs.nichos[k];
+                    else prefs.nichos[k] = nv;
+                });
+            }
+        }
+        const nDir = normTxtLocal(payload && payload.nicho);
+        if (nDir) {
+            prefs.nichos[nDir] = Number((Number(prefs.nichos[nDir] || 0) + peso).toFixed(2));
+        }
+        const texto = normTxtLocal([payload && payload.termo, payload && payload.produto_nome, payload && payload.categoria].filter(Boolean).join(' '));
+        if (texto) {
+            Object.keys(NICHO_SINONIMOS_LOCAIS).forEach((nk) => {
+                const lista = NICHO_SINONIMOS_LOCAIS[nk];
+                if (lista.some((kw) => texto.indexOf(kw) !== -1)) {
+                    const mult = nk === nDir ? 0.35 : 0.75;
+                    prefs.nichos[nk] = Number((Number(prefs.nichos[nk] || 0) + (peso * mult)).toFixed(2));
+                }
+            });
+        }
+        prefs.atualizado_em = agora;
+        try {
+            localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
+        } catch (e) { /* ignore */ }
+    }
 
     function getBaseUrl(path) {
         if (typeof global.TENANT !== 'undefined' && typeof global.TENANT.apiUrl === 'function') {
@@ -294,6 +391,8 @@
             bairro: geo.bairro || ''
         }, dados || {});
 
+        registrarPrefLocal(payload.evento, payload);
+
         try {
             const url = getBaseUrl('algoritmo_api.php?action=registrar_evento');
             if (navigator.sendBeacon && evento === 'dwell_loja') {
@@ -378,6 +477,8 @@
         saveGeo,
         exigirLocalizacao,
         registrar,
+        getLocalPrefs,
+        clearLocalPrefs,
         resolverEnderecoViaServidor
     };
 

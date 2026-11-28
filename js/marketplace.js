@@ -440,7 +440,7 @@
         });
 
         const ctrlTimeout = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timerTimeout = ctrlTimeout ? setTimeout(() => ctrlTimeout.abort(), 1500) : null;
+        const timerTimeout = ctrlTimeout ? setTimeout(() => ctrlTimeout.abort(), 4500) : null;
         const fetchOpts = ctrlTimeout ? { signal: ctrlTimeout.signal } : {};
 
         Promise.all([
@@ -451,6 +451,7 @@
                 if (timerTimeout) clearTimeout(timerTimeout);
                 if (!mktRes || !mktRes.success) {
                     STATE.lojas = [];
+                    renderizarCategoriasIa(algRes, []);
                     renderizarGridLojas([], grid);
                     return;
                 }
@@ -488,10 +489,14 @@
                 STATE.totalLojasPlataforma = Number(mktRes.total_lojas_plataforma || 0);
                 STATE.pratosIa = (algRes && algRes.success && Array.isArray(algRes.para_voce_pratos)) ? algRes.para_voce_pratos : [];
 
+                const nichosDisp = (mktRes.filtros_disponiveis && (mktRes.filtros_disponiveis.nichos_cidade || mktRes.filtros_disponiveis.nichos)) || [];
                 if (mktRes.filtros_disponiveis) {
                     preencherSelect($('mkt-cidade'), mktRes.filtros_disponiveis.cidades || [], 'Todas as cidades');
                     preencherSelect($('mkt-bairro'), mktRes.filtros_disponiveis.bairros || [], 'Todos os bairros');
-                    atualizarVisibilidadeSegmentos(mktRes.filtros_disponiveis.nichos_cidade || mktRes.filtros_disponiveis.nichos || []);
+                }
+                renderizarCategoriasIa(algRes, nichosDisp);
+                if (mktRes.filtros_disponiveis) {
+                    atualizarVisibilidadeSegmentos(nichosDisp);
                 }
 
                 renderizarComparativoSegmentos();
@@ -505,8 +510,190 @@
                 if (timerTimeout) clearTimeout(timerTimeout);
                 if ($('mkt-lojas-resumo')) $('mkt-lojas-resumo').textContent = 'Lojas modelo de demonstração';
                 STATE.lojas = [];
+                renderizarCategoriasIa(null, []);
                 renderizarGridLojas([], grid);
             });
+    }
+
+    const CATALOGO_CATEGORIAS_IA = {
+        lanchonete: { titulo: 'Lanches', subtitulo: 'Hambúrguer, X-tudo e pastéis', base: 10.0 },
+        pizzaria: { titulo: 'Pizzas', subtitulo: 'Pizzas, esfihas e massas', base: 9.8 },
+        acai: { titulo: 'Açaí & Sorvetes', subtitulo: 'Tigelas, cremes e gelados', base: 9.2 },
+        marmitaria: { titulo: 'Marmitas', subtitulo: 'Marmitex, quentinhas e carnes', base: 8.8 },
+        pensao: { titulo: 'Almoço & Pratos', subtitulo: 'Comida caseira, pratos e sushi', base: 8.4 },
+        confeitaria: { titulo: 'Doces & Café', subtitulo: 'Bolos, tortas e sobremesas', base: 8.2 },
+        bebidas: { titulo: 'Bebidas', subtitulo: 'Água, sucos, chopp e adega', base: 8.0 },
+        mercado: { titulo: 'Mercado', subtitulo: 'Compras, açougue e bebidas', base: 9.0 },
+        farmacia: { titulo: 'Farmácia', subtitulo: 'Remédios, higiene e cuidados', base: 8.7 },
+        petshop: { titulo: 'Pet shop', subtitulo: 'Ração, petiscos e acessórios', base: 8.3 },
+        moda: { titulo: 'Moda & Roupas', subtitulo: 'Roupas, calçados e acessórios', base: 7.2 },
+        eletronicos: { titulo: 'Eletrônicos', subtitulo: 'Celulares, cabos e gadgets', base: 7.1 },
+        beleza: { titulo: 'Beleza', subtitulo: 'Perfumes, cosméticos e skincare', base: 7.0 },
+        papelaria: { titulo: 'Presentes', subtitulo: 'Cestas, flores e papelaria', base: 6.8 },
+        ferragens: { titulo: 'Casa & Ferragens', subtitulo: 'Ferramentas, reparos e casa', base: 6.6 },
+        servicos: { titulo: 'Serviços', subtitulo: 'Agendamentos e atendimento local', base: 6.4 },
+        comercio: { titulo: 'Comércio local', subtitulo: 'Variedades e novidades da cidade', base: 6.2 }
+    };
+
+    function turnoAtualLocal() {
+        const h = new Date().getHours();
+        if (h >= 6 && h < 11) return 'cafe';
+        if (h >= 11 && h < 15) return 'almoco';
+        if (h >= 15 && h < 18) return 'tarde';
+        if (h >= 18 && h <= 23) return 'jantar';
+        return 'madrugada';
+    }
+
+    function scoreTurnoLocal(nicho, turno) {
+        const tabela = {
+            cafe: { confeitaria: 1.0, mercado: 0.9, farmacia: 0.85, petshop: 0.8, lanchonete: 0.5, acai: 0.4 },
+            almoco: { marmitaria: 1.0, pensao: 1.0, mercado: 0.85, farmacia: 0.85, lanchonete: 0.55, acai: 0.45 },
+            tarde: { acai: 1.0, confeitaria: 1.0, lanchonete: 0.75, mercado: 0.9, petshop: 0.9, farmacia: 0.85 },
+            jantar: { lanchonete: 1.0, pizzaria: 1.0, bebidas: 0.95, farmacia: 0.85, mercado: 0.75, acai: 0.65 },
+            madrugada: { lanchonete: 1.0, pizzaria: 0.95, bebidas: 0.95, farmacia: 0.9, acai: 0.5 }
+        };
+        return (tabela[turno] && tabela[turno][nicho] != null) ? tabela[turno][nicho] : 0.6;
+    }
+
+    function calcularCategoriasParaUsuario(algRes, nichosDisponiveis) {
+        const podeIA = !(window.AcheIAkiLGPD && typeof window.AcheIAkiLGPD.podeUsarIA === 'function')
+            || window.AcheIAkiLGPD.podeUsarIA();
+        const setDisp = new Set((Array.isArray(nichosDisponiveis) ? nichosDisponiveis : [])
+            .map((n) => String(n || '').toLowerCase().trim())
+            .filter(Boolean));
+        const localPrefs = (podeIA && window.PZAlgoritmo && typeof window.PZAlgoritmo.getLocalPrefs === 'function')
+            ? (window.PZAlgoritmo.getLocalPrefs().nichos || {})
+            : {};
+        const turno = (algRes && algRes.turno) || turnoAtualLocal();
+
+        const mapa = {};
+        Object.keys(CATALOGO_CATEGORIAS_IA).forEach((slug) => {
+            const meta = CATALOGO_CATEGORIAS_IA[slug];
+            const dispBonus = setDisp.has(slug) ? 8.0 : 0.0;
+            mapa[slug] = {
+                nicho: slug,
+                titulo: meta.titulo,
+                subtitulo: meta.subtitulo,
+                afinidade_usuario: 0,
+                para_voce: false,
+                motivo_ia: '',
+                score: (scoreTurnoLocal(slug, turno) * 14.0) + meta.base + dispBonus
+            };
+        });
+
+        setDisp.forEach((slug) => {
+            if (!mapa[slug]) {
+                mapa[slug] = {
+                    nicho: slug,
+                    titulo: slug.charAt(0).toUpperCase() + slug.slice(1),
+                    subtitulo: 'Lojas e opções na sua região',
+                    afinidade_usuario: 0,
+                    para_voce: false,
+                    motivo_ia: '',
+                    score: 16.0
+                };
+            }
+        });
+
+        if (podeIA && algRes && algRes.success && Array.isArray(algRes.categorias_para_voce)) {
+            algRes.categorias_para_voce.forEach((cat) => {
+                const slug = String(cat && cat.nicho || '').toLowerCase().trim();
+                if (!slug) return;
+                const atual = mapa[slug] || { nicho: slug, titulo: cat.titulo || slug, subtitulo: cat.subtitulo || '' };
+                mapa[slug] = Object.assign(atual, {
+                    titulo: cat.titulo || atual.titulo,
+                    subtitulo: cat.subtitulo || atual.subtitulo,
+                    afinidade_usuario: Number(cat.afinidade_usuario || 0),
+                    para_voce: !!cat.para_voce,
+                    motivo_ia: cat.motivo_ia || '',
+                    score: Number(cat.score || atual.score || 0)
+                });
+            });
+        }
+
+        if (podeIA) {
+            Object.keys(localPrefs).forEach((slug) => {
+                const peso = Number(localPrefs[slug] || 0);
+                if (!slug || peso <= 0 || !mapa[slug]) return;
+                const afLocal = peso * 3.5;
+                if (afLocal > mapa[slug].afinidade_usuario) {
+                    const delta = afLocal - mapa[slug].afinidade_usuario;
+                    mapa[slug].afinidade_usuario = Number(afLocal.toFixed(2));
+                    mapa[slug].score = Number((mapa[slug].score + delta).toFixed(2));
+                    mapa[slug].para_voce = mapa[slug].afinidade_usuario >= 2.0;
+                    if (!mapa[slug].motivo_ia) {
+                        mapa[slug].motivo_ia = 'Para você';
+                    }
+                }
+            });
+        }
+
+        const ordenadas = Object.values(mapa).sort((a, b) => {
+            return (b.score - a.score) || (b.afinidade_usuario - a.afinidade_usuario);
+        });
+        return ordenadas;
+    }
+
+    function renderizarCategoriasIa(algRes, nichosDisponiveis) {
+        const cont = $('mkt-segmentos');
+        const hintEl = $('mkt-cat-ia-hint');
+        if (!cont) return;
+
+        const nichoAtivo = (STATE.nichoAtivo || '').toLowerCase();
+        const cardAtivoExistente = nichoAtivo
+            ? Array.from(cont.querySelectorAll('.aki-cat-card[data-nicho]')).some((b) => (b.dataset.nicho || '').toLowerCase() === nichoAtivo)
+            : false;
+
+        if (nichoAtivo && cardAtivoExistente) {
+            cont.querySelectorAll('.aki-cat-card').forEach((b) => {
+                const match = (b.dataset.nicho || '').toLowerCase() === nichoAtivo;
+                b.classList.toggle('ativo', match);
+                b.setAttribute('aria-selected', match ? 'true' : 'false');
+            });
+            return;
+        }
+
+        const ordenadas = calcularCategoriasParaUsuario(algRes, nichosDisponiveis);
+        let top5 = ordenadas.slice(0, 5);
+        if (nichoAtivo && !top5.some((c) => c.nicho === nichoAtivo)) {
+            const ativoObj = ordenadas.find((c) => c.nicho === nichoAtivo);
+            if (ativoObj) {
+                top5 = [ativoObj].concat(top5.slice(0, 4));
+            }
+        }
+
+        const qtdPersonalizadas = top5.filter((c) => c.para_voce).length;
+        if (hintEl) {
+            if (qtdPersonalizadas > 0) {
+                hintEl.hidden = false;
+                hintEl.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Recomendado para você';
+            } else {
+                hintEl.hidden = true;
+                hintEl.textContent = '';
+            }
+        }
+
+        const cardsHtml = top5.map((cat) => {
+            const ativo = nichoAtivo === cat.nicho;
+            const pill = cat.para_voce
+                ? '<span class="aki-cat-ia-pill"><i class="fa-solid fa-sparkles"></i> Para você</span>'
+                : '';
+            const subTexto = (cat.para_voce && cat.motivo_ia && cat.motivo_ia !== 'Para você')
+                ? (cat.motivo_ia + ' · ' + cat.subtitulo)
+                : cat.subtitulo;
+            return '<button type="button" class="aki-cat-card' + (ativo ? ' ativo' : '') + '" data-nicho="' + esc(cat.nicho) + '" role="tab" aria-selected="' + (ativo ? 'true' : 'false') + '">'
+                + '<span class="aki-cat-card-top"><strong>' + esc(cat.titulo) + '</strong>' + pill + '</span>'
+                + '<small>' + esc(subTexto) + '</small>'
+                + '</button>';
+        }).join('');
+
+        const todasAtivo = nichoAtivo === '';
+        const cardTodas = '<button type="button" class="aki-cat-card' + (todasAtivo ? ' ativo' : '') + '" data-nicho="" role="tab" aria-selected="' + (todasAtivo ? 'true' : 'false') + '">'
+            + '<span class="aki-cat-card-top"><strong>Outras lojas</strong></span>'
+            + '<small>Todas as categorias e lojas</small>'
+            + '</button>';
+
+        cont.innerHTML = cardsHtml + cardTodas;
     }
 
     function atualizarVisibilidadeSegmentos(nichosDisponiveis) {
@@ -516,19 +703,19 @@
         const expandido = btnMais ? btnMais.getAttribute('aria-expanded') === 'true' : false;
         let extrasVisiveis = 0;
 
-        document.querySelectorAll('#mkt-segmentos .mkt-seg[data-nicho]').forEach((btn) => {
+        document.querySelectorAll('#mkt-segmentos .aki-cat-card[data-nicho]').forEach((btn) => {
             const nicho = (btn.dataset.nicho || '').toLowerCase();
             if (nicho === '') {
                 btn.hidden = false;
                 return;
             }
-            const disponivel = !temLista || setDisp.has(nicho) || nicho === STATE.nichoAtivo;
             const ehExtra = btn.hasAttribute('data-seg-extra');
-            if (!disponivel) {
-                btn.hidden = true;
-                return;
-            }
             if (ehExtra) {
+                const disponivel = !temLista || setDisp.has(nicho) || nicho === STATE.nichoAtivo;
+                if (!disponivel) {
+                    btn.hidden = true;
+                    return;
+                }
                 extrasVisiveis++;
                 btn.hidden = !expandido && (nicho !== STATE.nichoAtivo);
             } else {
@@ -1622,9 +1809,12 @@
     // NAVEGAÇÃO DE ABAS E SEGMENTOS
     // =========================================================
     function selecionarSegmento(nicho) {
-        STATE.nichoAtivo = nicho || '';
-        document.querySelectorAll('#mkt-segmentos .mkt-seg').forEach((b) => {
-            b.classList.toggle('ativo', (b.dataset.nicho || '') === STATE.nichoAtivo);
+        const novoNicho = String(nicho || '').toLowerCase();
+        STATE.nichoAtivo = (novoNicho !== '' && STATE.nichoAtivo === novoNicho) ? '' : novoNicho;
+        document.querySelectorAll('#mkt-segmentos .aki-cat-card, #mkt-segmentos .mkt-seg').forEach((b) => {
+            const ativo = (b.dataset.nicho || '').toLowerCase() === STATE.nichoAtivo;
+            b.classList.toggle('ativo', ativo);
+            b.setAttribute('aria-selected', ativo ? 'true' : 'false');
         });
         if (STATE.nichoAtivo && window.PZAlgoritmo && window.PZAlgoritmo.registrar) {
             window.PZAlgoritmo.registrar('busca', { nicho: STATE.nichoAtivo, termo: STATE.nichoAtivo });
@@ -1660,9 +1850,13 @@
         document.querySelectorAll('#mkt-tabs .mkt-tab').forEach((btn) => {
             btn.addEventListener('click', () => trocarAba(btn.dataset.tab));
         });
-        document.querySelectorAll('#mkt-segmentos .mkt-seg[data-nicho]').forEach((btn) => {
-            btn.addEventListener('click', () => selecionarSegmento(btn.dataset.nicho || ''));
-        });
+        if ($('mkt-segmentos')) {
+            $('mkt-segmentos').addEventListener('click', (ev) => {
+                const btn = ev.target && ev.target.closest('.aki-cat-card[data-nicho], .mkt-seg[data-nicho]');
+                if (!btn) return;
+                selecionarSegmento(btn.dataset.nicho || '');
+            });
+        }
         if ($('mkt-btn-mais-segs')) {
             $('mkt-btn-mais-segs').addEventListener('click', () => {
                 const btnMais = $('mkt-btn-mais-segs');
@@ -1670,7 +1864,7 @@
                 btnMais.setAttribute('aria-expanded', expandido ? 'false' : 'true');
                 const txtEl = btnMais.querySelector('strong');
                 if (txtEl) txtEl.textContent = expandido ? 'Ver mais' : 'Ver menos';
-                document.querySelectorAll('#mkt-segmentos .mkt-seg[data-seg-extra="1"]').forEach((b) => {
+                document.querySelectorAll('#mkt-segmentos .aki-cat-card[data-seg-extra="1"], #mkt-segmentos .mkt-seg[data-seg-extra="1"]').forEach((b) => {
                     b.hidden = expandido && (b.dataset.nicho !== STATE.nichoAtivo);
                 });
             });
@@ -2405,6 +2599,12 @@
             if ($('mkt-conta-ia-chk') && window.AcheIAkiLGPD) {
                 $('mkt-conta-ia-chk').checked = window.AcheIAkiLGPD.podeUsarIA();
             }
+            if (window.AcheIAkiLGPD && typeof window.AcheIAkiLGPD.podeUsarIA === 'function' && !window.AcheIAkiLGPD.podeUsarIA()) {
+                if (window.PZAlgoritmo && typeof window.PZAlgoritmo.clearLocalPrefs === 'function') {
+                    window.PZAlgoritmo.clearLocalPrefs();
+                }
+            }
+            renderizarCategoriasIa(null, []);
             carregarMarketplace();
         });
 
@@ -2432,6 +2632,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         initEventos();
+        renderizarCategoriasIa(null, []);
         inicializarGoogleLogin();
         atualizarBannerPedidoAtivo([]);
         const qs = new URLSearchParams(window.location.search);

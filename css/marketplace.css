@@ -1400,6 +1400,53 @@ body.mkt-body { margin: 0; background: var(--aki-canvas, var(--mkt-bg)); font-fa
     line-height: 1.35;
 }
 
+.aki-cat-card[hidden] {
+    display: none !important;
+}
+
+.aki-cat-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+}
+
+.aki-cat-ia-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #4338CA;
+    background: #EEF2FF;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.aki-cat-card.ativo .aki-cat-ia-pill {
+    background: #4338CA;
+    color: #FFFFFF;
+}
+
+.aki-cat-ia-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #4338CA;
+    background: #EEF2FF;
+    border: 1px solid #C7D2FE;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.aki-cat-ia-tag[hidden] {
+    display: none !important;
+}
+
 /* Cartões e Inputs padrão */
 .mkt-card,
 .mkt-card-box,

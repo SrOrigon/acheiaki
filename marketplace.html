@@ -108,35 +108,36 @@
                 </div>
             </section>
 
-            <!-- O que você quer hoje? (6 cartões) -->
+            <!-- O que você quer hoje? (6 cartões personalizados por IA) -->
             <section class="mkt-secao" aria-label="O que você quer hoje?">
                 <div class="mkt-sec-head">
                     <h2>O que você quer hoje?</h2>
+                    <span class="aki-cat-ia-tag" id="mkt-cat-ia-hint" hidden></span>
                 </div>
                 <div class="aki-cat-grid" id="mkt-segmentos" role="tablist" aria-label="Categorias">
-                    <button type="button" class="aki-cat-card" data-nicho="lanchonete">
+                    <button type="button" class="aki-cat-card" data-nicho="lanchonete" role="tab" aria-selected="false">
                         <strong>Lanches</strong>
                         <small>Hambúrguer, X-tudo e pastéis</small>
                     </button>
-                    <button type="button" class="aki-cat-card" data-nicho="pizzaria">
+                    <button type="button" class="aki-cat-card" data-nicho="pizzaria" role="tab" aria-selected="false">
                         <strong>Pizzas</strong>
                         <small>Pizzas, esfihas e massas</small>
                     </button>
-                    <button type="button" class="aki-cat-card" data-nicho="mercado">
+                    <button type="button" class="aki-cat-card" data-nicho="acai" role="tab" aria-selected="false">
+                        <strong>Açaí &amp; Sorvetes</strong>
+                        <small>Tigelas, cremes e gelados</small>
+                    </button>
+                    <button type="button" class="aki-cat-card" data-nicho="mercado" role="tab" aria-selected="false">
                         <strong>Mercado</strong>
                         <small>Compras, açougue e bebidas</small>
                     </button>
-                    <button type="button" class="aki-cat-card" data-nicho="farmacia">
+                    <button type="button" class="aki-cat-card" data-nicho="farmacia" role="tab" aria-selected="false">
                         <strong>Farmácia</strong>
                         <small>Remédios, higiene e cuidados</small>
                     </button>
-                    <button type="button" class="aki-cat-card" data-nicho="petshop">
-                        <strong>Pet shop</strong>
-                        <small>Ração, petiscos e acessórios</small>
-                    </button>
-                    <button type="button" class="aki-cat-card" data-nicho="">
+                    <button type="button" class="aki-cat-card" data-nicho="" role="tab" aria-selected="true">
                         <strong>Outras lojas</strong>
-                        <small>Roupas, presentes, ferragens e mais</small>
+                        <small>Todas as categorias e lojas</small>
                     </button>
                 </div>
             </section>

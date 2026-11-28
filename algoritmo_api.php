@@ -35,6 +35,7 @@ if ($acao === 'registrar_evento') {
     $vidLimpo = trim((string) ($body['visitor_id'] ?? ''));
     if ($vidLimpo !== '') {
         pz_cache_del('alg_vid_' . $vidLimpo);
+        pz_cache_set('alg_ver_' . $vidLimpo, (string) microtime(true), 86400);
     }
     pz_queue_push('alg.recompute', ['visitor_id' => $vidLimpo], (string) ($body['tenant'] ?? 'default'));
     echo json_encode($res, JSON_UNESCAPED_UNICODE);
@@ -44,13 +45,20 @@ if ($acao === 'registrar_evento') {
 if ($acao === 'excluir_perfil_visitante') {
     $vid = (string) ($body['visitor_id'] ?? $_GET['visitor_id'] ?? '');
     $res = pz_alg_excluir_perfil($vid);
+    $vidLimpo = trim($vid);
+    if ($vidLimpo !== '') {
+        pz_cache_del('alg_vid_' . $vidLimpo);
+        pz_cache_set('alg_ver_' . $vidLimpo, (string) microtime(true), 86400);
+    }
     echo json_encode($res, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
 if ($acao === 'recomendar') {
+    $vidCtx = trim((string) ($_GET['visitor_id'] ?? $body['visitor_id'] ?? ''));
+    $algVer = $vidCtx !== '' ? (string) pz_cache_get('alg_ver_' . $vidCtx, '0') : '0';
     $ctx = [
-        'visitor_id' => $_GET['visitor_id'] ?? $body['visitor_id'] ?? '',
+        'visitor_id' => $vidCtx,
         'telefone' => $_GET['telefone'] ?? $body['telefone'] ?? '',
         'lat' => $_GET['lat'] ?? $body['lat'] ?? 0,
         'lng' => $_GET['lng'] ?? $body['lng'] ?? 0,
@@ -58,7 +66,7 @@ if ($acao === 'recomendar') {
         'bairro' => $_GET['bairro'] ?? $body['bairro'] ?? '',
         'nicho' => $_GET['nicho'] ?? $body['nicho'] ?? '',
     ];
-    $recKey = 'alg_rec_' . sha1(json_encode($ctx) . '|' . date('G'));
+    $recKey = 'alg_rec_' . sha1(json_encode($ctx) . '|' . $algVer . '|' . date('G'));
     $cached = pz_cache_get($recKey, null);
     $res = is_array($cached) ? $cached : pz_alg_recomendar($ctx);
     if (!is_array($cached) && !empty($res['success'])) {
