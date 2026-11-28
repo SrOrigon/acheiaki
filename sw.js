@@ -4,11 +4,12 @@
  * - API pública get_public_store.php em Network-First com fallback em cache por tenant
  * - Imagens de pratos/logos em Cache-First com atualização em segundo plano
  */
-const CACHE_NAME = 'acheiaki-app-v25';
+const CACHE_NAME = 'acheiaki-app-v26';
 const SHELL_ASSETS = [
   'index.html',
   'categoria.html',
   'marketplace.html',
+  'rastreio.html',
   'css/styles.css',
   'css/acheiaki-design.css',
   'css/ajuda-visivel.css',
@@ -16,6 +17,9 @@ const SHELL_ASSETS = [
   'css/lgpd-consent.css',
   'js/tenant.js',
   'js/offline-cache.js',
+  'js/rastreio-cache.js',
+  'js/wpp-chat-cliente.js',
+  'js/rastreio.js',
   'js/realtime-client.js',
   'js/native-bridge.js',
   'js/store-loader.js',
@@ -119,10 +123,45 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Status do pedido (rastreio): Network-First com fallback em cache para não perder rastreio offline
+  if (url.pathname.endsWith('/get_order_status.php') || url.pathname === '/get_order_status.php') {
+    const cleanTrack = new URL(url.href);
+    cleanTrack.searchParams.delete('since');
+    const trackKey = cleanTrack.href;
+    event.respondWith(
+      fetch(req)
+        .then((resp) => {
+          if (resp && resp.ok && resp.status === 200) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((c) => {
+              return copy.json().then((d) => {
+                if (d && d.changed !== false && d.order) {
+                  c.put(trackKey, new Response(JSON.stringify(d), {
+                    status: 200,
+                    headers: { 'Content-Type': 'application/json; charset=utf-8' }
+                  }));
+                }
+              }).catch(() => {});
+            }).catch(() => {});
+          }
+          return resp;
+        })
+        .catch(() =>
+          caches.open(CACHE_NAME).then((c) =>
+            c.match(trackKey).then((hit) => hit || new Response(JSON.stringify({ success: false, offline: true }), {
+              status: 503,
+              headers: { 'Content-Type': 'application/json' }
+            }))
+          )
+        )
+    );
+    return;
+  }
+
   // Nunca intercepta demais endpoints PHP (pedidos, escrita, login, admin)
   if (url.pathname.endsWith('.php')) return;
 
-  // Navegação HTML (vitrine, /loja/<slug>/, categorias, marketplace)
+  // Navegação HTML (vitrine, /loja/<slug>/, categorias, marketplace, rastreio)
   if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(req)
@@ -137,6 +176,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((c) =>
             c.match(req, { ignoreSearch: true }).then((hit) => {
               if (hit) return hit;
+              if (url.pathname.includes('rastreio')) return c.match('rastreio.html', { ignoreSearch: true });
               if (url.pathname.includes('categoria')) return c.match('categoria.html', { ignoreSearch: true });
               return c.match('index.html', { ignoreSearch: true });
             })

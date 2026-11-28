@@ -4,6 +4,7 @@
  * Processa webhooks de PDV, emissão NFC-e, campanhas push, Mercado Pago e cálculos
  * sem travar o checkout nem o carregamento da vitrine.
  */
+require_once __DIR__ . '/db_pdo.php';
 require_once __DIR__ . '/cache_lib.php';
 
 if (!isset($GLOBALS['PZ_QUEUE_SHUTDOWN_REGISTERED'])) {
@@ -273,6 +274,13 @@ function pz_queue_executar_job(array $job)
                 (string) ($payload['status'] ?? 'novo')
             );
 
+        case 'whatsapp.store_new_order':
+            require_once __DIR__ . '/whatsapp_lib.php';
+            return pz_wpp_notificar_empresa_novo_pedido(
+                $tenant,
+                is_array($payload['pedido'] ?? null) ? $payload['pedido'] : []
+            );
+
         case 'whatsapp.post_delivery_viral':
             require_once __DIR__ . '/whatsapp_lib.php';
             return pz_wpp_notificar_pos_entrega(
@@ -335,7 +343,8 @@ function pz_queue_run_batch($maxJobs = 10, $maxSeconds = 8)
         }
         try {
             $res = pz_queue_executar_job($job);
-            $ok = !is_array($res) || !array_key_exists('success', $res) || !empty($res['success']);
+            $ignorado = is_array($res) && (!empty($res['ignorado']) || !empty($res['duplicado_ignorado']));
+            $ok = !is_array($res) || $ignorado || !array_key_exists('success', $res) || !empty($res['success']);
             pz_queue_finish($job, $ok, is_array($res) ? (string) ($res['message'] ?? '') : '');
             if ($ok) {
                 $processados++;

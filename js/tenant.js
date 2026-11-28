@@ -22,6 +22,17 @@
 
             if (global.__PZ_TENANT_SLUG__) return sanitizeTenantSlug(global.__PZ_TENANT_SLUG__);
 
+            if (/rastreio/i.test(global.location.pathname || '')) {
+                const ultTen = global.localStorage && global.localStorage.getItem('ultimoPedidoTenant');
+                if (ultTen) return sanitizeTenantSlug(ultTen);
+                try {
+                    const listaRast = JSON.parse((global.localStorage && global.localStorage.getItem('pz_rastreio_ativos_v1')) || '[]');
+                    if (Array.isArray(listaRast) && listaRast[0] && listaRast[0].tenant) {
+                        return sanitizeTenantSlug(listaRast[0].tenant);
+                    }
+                } catch (eR) {}
+            }
+
             const host = (global.location.hostname || '').toLowerCase();
             const plataforma = host.endsWith('.up.railway.app') || host.endsWith('.railway.app');
             if (plataforma) {

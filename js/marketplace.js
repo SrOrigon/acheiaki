@@ -1294,9 +1294,24 @@
             + '<div class="mkt-loja-footer-cta">'
             + '<div><strong>' + esc(loja.nome) + '</strong><br><small style="color:#64748b;">' + (loja.fora_raio ? 'Atenção: fora do raio padrão de entrega (' + loja.raio_entrega_km + ' km), confira retirada ou frete na loja.' : 'Atendimento dentro do raio definido pela empresa.') + '</small></div>'
             + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
-            + (loja.whatsapp ? '<a class="mkt-btn-outline" target="_blank" rel="noopener" href="https://wa.me/55' + esc(loja.whatsapp.replace(/\D/g, '')) + '"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>' : '')
+            + '<button type="button" class="mkt-btn-outline" id="mkt-btn-chat-loja"><i class="fa-brands fa-whatsapp"></i> Falar com a loja</button>'
             + '<a class="mkt-btn-prim" style="background:' + esc(corPrim) + ';text-decoration:none;" href="' + esc(loja.url_loja + (String(loja.url_loja).includes('?') ? '&' : '?') + 'origem=marketplace') + '"><i class="fa-solid fa-cart-shopping"></i> Fazer Pedido na Loja →</a>'
             + '</div></div>';
+
+        const btnChatMkt = $('mkt-btn-chat-loja');
+        if (btnChatMkt) {
+            btnChatMkt.addEventListener('click', () => {
+                if (window.AcheIAkiWppCliente && typeof window.AcheIAkiWppCliente.abrir === 'function') {
+                    window.AcheIAkiWppCliente.abrir({
+                        tenant: loja.slug,
+                        nomeLoja: loja.nome,
+                        whatsappNumero: loja.whatsapp || ''
+                    });
+                } else if (loja.whatsapp) {
+                    window.open('https://wa.me/55' + loja.whatsapp.replace(/\D/g, ''), '_blank', 'noopener');
+                }
+            });
+        }
 
         box.querySelectorAll('[data-copy-cupom]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -1335,16 +1350,20 @@
         return 'Recebido pela loja';
     }
 
-    function atualizarBannerPedidoAtivo(peds) {
+    async function atualizarBannerPedidoAtivo(peds) {
         const banner = $('mkt-banner-pedido-ativo');
         if (!banner) return;
         const lista = Array.isArray(peds) ? peds.slice() : [];
         if (!lista.length && window.PedidoZapCelulas) {
             window.PedidoZapCelulas.obterUltimosPedidos().forEach((loc) => lista.push(loc));
         }
+        if (!lista.length && window.PedidoZapOfflineCache && typeof window.PedidoZapOfflineCache.lerRastreiosAtivos === 'function') {
+            const ativosIdb = await window.PedidoZapOfflineCache.lerRastreiosAtivos();
+            ativosIdb.forEach((loc) => lista.push(loc));
+        }
         const ativos = lista.filter((p) => {
             const st = String((p && p.status) || 'novo').toLowerCase();
-            return !['concluido', 'entregue', 'finalizado', 'cancelado'].includes(st);
+            return !['concluido', 'entregue', 'finalizado', 'cancelado', 'arquivado'].includes(st);
         });
         if (!ativos.length) {
             banner.hidden = true;
@@ -1411,6 +1430,20 @@
                 }
                 const peds = (d && d.success && Array.isArray(d.pedidos)) ? d.pedidos : [];
                 if ($('mkt-badge-ped')) $('mkt-badge-ped').textContent = peds.length;
+                if (window.PedidoZapOfflineCache && typeof window.PedidoZapOfflineCache.salvarRastreio === 'function') {
+                    peds.slice(0, 8).forEach((p) => {
+                        if (!p || !p.id) return;
+                        window.PedidoZapOfflineCache.salvarRastreio({
+                            id: p.id,
+                            codigo: p.codigo || '',
+                            tenant: p.tenant || 'default',
+                            loja_nome: p.loja_nome || p.tenant || 'Loja',
+                            status: p.status || 'novo',
+                            total: Number(p.total || 0),
+                            rastreio_url: p.url_rastreio || ''
+                        }).catch(() => {});
+                    });
+                }
                 atualizarBannerPedidoAtivo(peds);
                 if (!box) return;
                 if (!peds.length) {
@@ -1450,7 +1483,9 @@
                     b.addEventListener('click', () => abrirModalAvaliar(b.dataset.avSlug, b.dataset.avNome, b.dataset.avCod));
                 });
             })
-            .catch(() => {});
+            .catch(() => {
+                atualizarBannerPedidoAtivo([]);
+            });
     }
 
     function setEstrelasModal(n) {
@@ -2398,6 +2433,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         initEventos();
         inicializarGoogleLogin();
+        atualizarBannerPedidoAtivo([]);
         const qs = new URLSearchParams(window.location.search);
         const abaUrl = qs.get('tab');
         if (['descobrir', 'favoritos', 'pedidos', 'conta'].includes(abaUrl)) {

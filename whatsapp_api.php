@@ -79,10 +79,32 @@ if ($acao === 'salvar_config') {
 }
 
 if ($acao === 'gerar_qr') {
-    $res = pz_wpp_qr_ou_conectar($slug);
+    $numPairing = trim((string) ($req['numero'] ?? ''));
+    $res = pz_wpp_qr_ou_conectar($slug, $numPairing);
     echo json_encode(array_merge($res, [
         'config' => pz_wpp_config_publica($slug),
     ]), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($acao === 'marcar_lida') {
+    $tel = trim((string) ($req['telefone'] ?? ''));
+    pz_wpp_marcar_lida($slug, $tel);
+    echo json_encode([
+        'success' => true,
+        'conversas' => pz_wpp_listar_conversas($slug),
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($acao === 'conversa_telefone') {
+    $tel = trim((string) ($req['telefone'] ?? ''));
+    $conv = pz_wpp_buscar_conversa($slug, $tel);
+    echo json_encode([
+        'success' => true,
+        'conversa' => $conv,
+        'config' => pz_wpp_config_publica($slug),
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 

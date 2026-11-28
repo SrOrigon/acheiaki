@@ -206,10 +206,12 @@ if ($eventName !== '' || isset($body['data']['key'])) {
         $key = is_array($data['key'] ?? null) ? $data['key'] : [];
         $fromMe = !empty($key['fromMe']);
         $remoteJid = (string) ($key['remoteJid'] ?? '');
+        $jidAlt = (string) ($key['remoteJidAlt'] ?? $key['senderPn'] ?? $key['participant'] ?? '');
+        $jidReal = (strpos($remoteJid, '@lid') !== false && $jidAlt !== '') ? $jidAlt : $remoteJid;
 
-        // Ignora mensagens próprias e grupos (@g.us) / status@broadcast
-        if (!$fromMe && $remoteJid !== '' && strpos($remoteJid, '@g.us') === false && strpos($remoteJid, 'status@') === false) {
-            $telefone = preg_replace('/@.*/', '', $remoteJid);
+        // Ignora grupos (@g.us) e status@broadcast
+        if ($jidReal !== '' && strpos($jidReal, '@g.us') === false && strpos($jidReal, 'status@') === false) {
+            $telefone = preg_replace('/@.*/', '', $jidReal);
             $msgObj = is_array($data['message'] ?? null) ? $data['message'] : [];
             $texto = (string) (
                 $msgObj['conversation']
@@ -224,13 +226,25 @@ if ($eventName !== '' || isset($body['data']['key'])) {
             $msgId = (string) ($key['id'] ?? '');
 
             if ($telefone !== '' && trim($texto) !== '') {
-                $r = pz_wpp_processar_entrada_cliente($slug, $telefone, $texto, [
-                    'nome' => $nome,
-                    'msg_id' => $msgId,
-                ]);
-                $eventosProcessados++;
-                if (!empty($r['auto_respondido'])) {
-                    $respostasEnviadas++;
+                if ($fromMe) {
+                    // Sincroniza respostas enviadas direto pelo celular da empresa (sem duplicar mensagens da API)
+                    $regOut = pz_wpp_registrar_mensagem($slug, $telefone, 'saida', $texto, [
+                        'autor' => 'humano',
+                        'msg_id' => $msgId,
+                        'status_envio' => 'enviado_celular',
+                    ]);
+                    if ($regOut) {
+                        $eventosProcessados++;
+                    }
+                } else {
+                    $r = pz_wpp_processar_entrada_cliente($slug, $telefone, $texto, [
+                        'nome' => $nome,
+                        'msg_id' => $msgId,
+                    ]);
+                    $eventosProcessados++;
+                    if (!empty($r['auto_respondido'])) {
+                        $respostasEnviadas++;
+                    }
                 }
             }
         }

@@ -12,6 +12,9 @@ require_once __DIR__ . '/store_schema.php';
 require_once __DIR__ . '/gestao_lib.php';
 require_once __DIR__ . '/algoritmo_lib.php';
 require_once __DIR__ . '/saas_lib.php';
+require_once __DIR__ . '/planos_lib.php';
+require_once __DIR__ . '/queue_lib.php';
+require_once __DIR__ . '/realtime_lib.php';
 
 function pz_wpp_normalizar_slug($slug)
 {
@@ -120,12 +123,14 @@ function pz_wpp_resolver_gateway($slug = null)
         'slug' => $slug,
         'origem' => $origem,
         'provider' => $prov,
-        'api_url' => $url !== '' ? $url : ($prov === 'zapi' ? 'https://api.z-api.io' : 'https://graph.facebook.com/v21.0'),
+        'api_url' => $url !== '' ? $url : ($prov === 'zapi' ? 'https://api.z-api.io' : ($prov === 'meta' ? 'https://graph.facebook.com/v21.0' : '')),
         'api_key' => $key,
         'instance' => $instance,
         'phone_id' => $phoneId,
         'gateway_pronto' => $gatewayPronto,
-        'plataforma_pronta' => pz_wpp_validar_url($plat['wpp_api_url'] ?? '') !== '' && trim((string) ($plat['wpp_api_key'] ?? '')) !== '',
+        'plataforma_pronta' => (strtolower(trim((string) ($plat['wpp_provider'] ?? 'evolution'))) === 'meta')
+            ? (trim((string) ($plat['wpp_api_key'] ?? '')) !== '' && trim((string) ($plat['wpp_phone_id'] ?? '')) !== '')
+            : (pz_wpp_validar_url($plat['wpp_api_url'] ?? '') !== '' && trim((string) ($plat['wpp_api_key'] ?? '')) !== ''),
         'loja_cfg' => $lojaCfg,
     ];
 }
@@ -330,12 +335,34 @@ function pz_wpp_status_conexao($slug = null)
         );
         $state = strtolower((string) ($res['json']['instance']['state'] ?? $res['json']['state'] ?? ''));
         $conectado = ($state === 'open' || $state === 'connected');
-        pz_wpp_salvar_config($gw['slug'], ['conectado' => $conectado, 'ultimo_check' => date('c')]);
+        $numConectado = (string) ($cfg['numero_conectado'] ?? '');
+        if ($conectado && $numConectado === '') {
+            $infoRes = pz_wpp_http_request(
+                'GET',
+                $gw['api_url'] . '/instance/fetchInstances?instanceName=' . rawurlencode($gw['instance']),
+                ['apikey: ' . $gw['api_key']],
+                null,
+                5
+            );
+            $instObj = is_array($infoRes['json'] ?? null) ? ($infoRes['json'][0] ?? $infoRes['json']) : [];
+            $ownerJid = (string) ($instObj['ownerJid'] ?? $instObj['instance']['owner'] ?? $instObj['owner'] ?? '');
+            if ($ownerJid !== '') {
+                $numConectado = pz_wpp_normalizar_telefone(preg_replace('/@.*/', '', $ownerJid));
+            }
+        }
+        $patchSave = ['conectado' => $conectado, 'ultimo_check' => date('c')];
+        if ($numConectado !== '') {
+            $patchSave['numero_conectado'] = $numConectado;
+        }
+        pz_wpp_salvar_config($gw['slug'], $patchSave);
         return [
-            'ok' => true,
-            'estado' => $conectado ? 'conectado' : ($res['status'] === 404 ? 'nao_criada' : 'aguardando_qr'),
+            'ok' => $res['ok'] || $res['status'] === 404,
+            'estado' => $conectado ? 'conectado' : ($res['status'] === 404 ? 'nao_criada' : (($res['status'] === 401 || $res['status'] === 403) ? 'erro_credencial' : ($res['status'] === 0 ? 'offline' : 'aguardando_qr'))),
             'conectado' => $conectado,
-            'rotulo' => $conectado ? 'WhatsApp conectado ao vivo (Evolution)' : 'Aguardando leitura do QR Code',
+            'numero_conectado' => $numConectado,
+            'rotulo' => $conectado
+                ? ('WhatsApp conectado ao vivo' . ($numConectado ? ' (' . $numConectado . ')' : ''))
+                : ($res['status'] === 0 ? 'Servidor Evolution API inacessível' : (($res['status'] === 401 || $res['status'] === 403) ? 'API Key da Evolution inválida' : 'Aguardando leitura do QR Code')),
             'detalhe' => $res['error'] ?: ($state !== '' ? 'Estado da instância: ' . $state : 'Instância pronta para parear.'),
         ];
     }
@@ -386,7 +413,7 @@ function pz_wpp_status_conexao($slug = null)
     return ['ok' => false, 'estado' => 'desconhecido', 'conectado' => false, 'rotulo' => 'Provedor desconhecido'];
 }
 
-function pz_wpp_qr_ou_conectar($slug = null)
+function pz_wpp_qr_ou_conectar($slug = null, $numeroPairing = '')
 {
     $gw = pz_wpp_resolver_gateway($slug);
     if (!$gw['gateway_pronto']) {
@@ -401,36 +428,56 @@ function pz_wpp_qr_ou_conectar($slug = null)
 
     if ($gw['provider'] === 'evolution') {
         $hdr = ['apikey: ' . $gw['api_key']];
-        $conn = pz_wpp_http_request('GET', $gw['api_url'] . '/instance/connect/' . rawurlencode($gw['instance']), $hdr, null, 10);
+        $numNorm = pz_wpp_normalizar_telefone($numeroPairing);
+        $connectQs = $numNorm !== '' ? ('?number=' . rawurlencode($numNorm)) : '';
+        $conn = pz_wpp_http_request('GET', $gw['api_url'] . '/instance/connect/' . rawurlencode($gw['instance']) . $connectQs, $hdr, null, 10);
+        $webhookAbsoluto = preg_match('#^https?://#i', $webhookUrl) === 1;
         if (!$conn['ok'] || $conn['status'] === 404) {
-            pz_wpp_http_request('POST', $gw['api_url'] . '/instance/create', $hdr, [
+            $createBody = [
                 'instanceName' => $gw['instance'],
                 'qrcode' => true,
                 'integration' => 'WHATSAPP-BAILEYS',
-                'webhook' => [
+            ];
+            if ($webhookAbsoluto) {
+                $createBody['webhook'] = [
                     'url' => $webhookUrl,
                     'byEvents' => false,
                     'base64' => false,
-                    'events' => ['MESSAGES_UPSERT', 'CONNECTION_UPDATE'],
-                ],
-            ], 12);
-            $conn = pz_wpp_http_request('GET', $gw['api_url'] . '/instance/connect/' . rawurlencode($gw['instance']), $hdr, null, 10);
-        } else {
-            pz_wpp_http_request('POST', $gw['api_url'] . '/webhook/set/' . rawurlencode($gw['instance']), $hdr, [
+                    'events' => ['MESSAGES_UPSERT', 'CONNECTION_UPDATE', 'SEND_MESSAGE'],
+                ];
+            }
+            if ($numNorm !== '') {
+                $createBody['number'] = $numNorm;
+            }
+            pz_wpp_http_request('POST', $gw['api_url'] . '/instance/create', $hdr, $createBody, 12);
+            $conn = pz_wpp_http_request('GET', $gw['api_url'] . '/instance/connect/' . rawurlencode($gw['instance']) . $connectQs, $hdr, null, 10);
+        } elseif ($webhookAbsoluto) {
+            $whRes = pz_wpp_http_request('POST', $gw['api_url'] . '/webhook/set/' . rawurlencode($gw['instance']), $hdr, [
                 'webhook' => [
                     'enabled' => true,
                     'url' => $webhookUrl,
                     'webhookByEvents' => false,
-                    'events' => ['MESSAGES_UPSERT', 'CONNECTION_UPDATE'],
+                    'webhookBase64' => false,
+                    'events' => ['MESSAGES_UPSERT', 'CONNECTION_UPDATE', 'SEND_MESSAGE'],
                 ],
             ], 6);
+            if (!$whRes['ok']) {
+                // Compatibilidade com Evolution API v1
+                pz_wpp_http_request('POST', $gw['api_url'] . '/webhook/set/' . rawurlencode($gw['instance']), $hdr, [
+                    'enabled' => true,
+                    'url' => $webhookUrl,
+                    'webhook_by_events' => false,
+                    'events' => ['MESSAGES_UPSERT', 'CONNECTION_UPDATE', 'SEND_MESSAGE'],
+                ], 6);
+            }
         }
 
         $qrBase64 = (string) ($conn['json']['base64'] ?? $conn['json']['qrcode']['base64'] ?? '');
         $pairingCode = (string) ($conn['json']['pairingCode'] ?? $conn['json']['code'] ?? '');
-        $jaConectado = (($conn['json']['instance']['state'] ?? '') === 'open');
+        $stateStr = strtolower((string) ($conn['json']['instance']['state'] ?? $conn['json']['state'] ?? ''));
+        $jaConectado = ($stateStr === 'open' || $stateStr === 'connected');
         if ($jaConectado) {
-            pz_wpp_salvar_config($gw['slug'], ['conectado' => true]);
+            pz_wpp_salvar_config($gw['slug'], ['conectado' => true, 'ultimo_check' => date('c')]);
         }
         return [
             'success' => $qrBase64 !== '' || $pairingCode !== '' || $jaConectado,
@@ -602,6 +649,50 @@ function pz_wpp_alternar_ia_conversa($slug, $telefone, $iaAtiva)
     return $achou;
 }
 
+function pz_wpp_marcar_lida($slug, $telefone)
+{
+    $slug = pz_wpp_normalizar_slug($slug);
+    $chave = pz_wpp_chave_chat($telefone);
+    if ($chave === '') {
+        return false;
+    }
+    $anterior = Database::getTenant();
+    Database::setTenant($slug);
+    $achou = false;
+    Database::mutate('wpp_conversas.json', function (&$dados) use ($chave, &$achou) {
+        if (!is_array($dados)) {
+            return false;
+        }
+        foreach ($dados as $i => $c) {
+            if (is_array($c) && ($c['chave'] ?? '') === $chave) {
+                if ((int) ($dados[$i]['nao_lidas'] ?? 0) === 0) {
+                    return false;
+                }
+                $dados[$i]['nao_lidas'] = 0;
+                $achou = true;
+                return true;
+            }
+        }
+        return false;
+    });
+    Database::setTenant($anterior);
+    return $achou;
+}
+
+function pz_wpp_buscar_conversa($slug, $telefone)
+{
+    $chave = pz_wpp_chave_chat($telefone);
+    if ($chave === '') {
+        return null;
+    }
+    foreach (pz_wpp_listar_conversas($slug) as $c) {
+        if (is_array($c) && ($c['chave'] ?? '') === $chave) {
+            return $c;
+        }
+    }
+    return null;
+}
+
 function pz_wpp_enviar_texto($slug, $telefone, $mensagem, array $opcoes = [])
 {
     $slug = pz_wpp_normalizar_slug($slug);
@@ -615,24 +706,32 @@ function pz_wpp_enviar_texto($slug, $telefone, $mensagem, array $opcoes = [])
     $autor = $opcoes['autor'] ?? 'ia';
     $nome = $opcoes['nome'] ?? '';
     $registrar = !array_key_exists('registrar', $opcoes) || !empty($opcoes['registrar']);
+    $somenteInterno = !empty($opcoes['somente_interno']);
 
     $enviadoExterno = false;
-    $statusEnvio = 'simulado';
+    $statusEnvio = 'interno';
     $erroExterno = '';
+    $msgIdExterno = '';
 
-    if ($gw['gateway_pronto']) {
+    if ($gw['gateway_pronto'] && !$somenteInterno) {
         $prov = $gw['provider'];
         if ($prov === 'evolution') {
             $res = pz_wpp_http_request(
                 'POST',
                 $gw['api_url'] . '/message/sendText/' . rawurlencode($gw['instance']),
                 ['apikey: ' . $gw['api_key']],
-                ['number' => $tel, 'text' => $texto, 'delay' => 600],
+                ['number' => $tel, 'text' => $texto, 'delay' => 450],
                 10
             );
             $enviadoExterno = !empty($res['ok']);
             $statusEnvio = $enviadoExterno ? 'enviado_api' : 'falha_api';
-            $erroExterno = $enviadoExterno ? '' : ($res['error'] ?: ('HTTP ' . $res['status']));
+            $rawMsgEvo = $res['json']['message'] ?? ($res['json']['response']['message'] ?? '');
+            if (is_array($rawMsgEvo)) {
+                $rawMsgEvo = implode(', ', array_map('strval', $rawMsgEvo));
+            }
+            $erroStrEvo = trim((string) $rawMsgEvo) !== '' ? (string) $rawMsgEvo : (string) $res['error'];
+            $erroExterno = $enviadoExterno ? '' : ($erroStrEvo !== '' ? $erroStrEvo : ('HTTP ' . $res['status']));
+            $msgIdExterno = (string) ($res['json']['key']['id'] ?? $res['json']['id'] ?? '');
         } elseif ($prov === 'meta') {
             $res = pz_wpp_http_request(
                 'POST',
@@ -648,7 +747,8 @@ function pz_wpp_enviar_texto($slug, $telefone, $mensagem, array $opcoes = [])
             );
             $enviadoExterno = !empty($res['ok']);
             $statusEnvio = $enviadoExterno ? 'enviado_meta' : 'falha_api';
-            $erroExterno = $enviadoExterno ? '' : ($res['json']['error']['message'] ?? $res['error']);
+            $erroExterno = $enviadoExterno ? '' : (string) ($res['json']['error']['message'] ?? ($res['error'] !== '' ? $res['error'] : ('HTTP ' . $res['status'])));
+            $msgIdExterno = (string) ($res['json']['messages'][0]['id'] ?? '');
         } elseif ($prov === 'zapi') {
             $res = pz_wpp_http_request(
                 'POST',
@@ -659,7 +759,8 @@ function pz_wpp_enviar_texto($slug, $telefone, $mensagem, array $opcoes = [])
             );
             $enviadoExterno = !empty($res['ok']);
             $statusEnvio = $enviadoExterno ? 'enviado_zapi' : 'falha_api';
-            $erroExterno = $enviadoExterno ? '' : ($res['error'] ?: ('HTTP ' . $res['status']));
+            $erroExterno = $enviadoExterno ? '' : (string) ($res['error'] !== '' ? $res['error'] : ('HTTP ' . $res['status']));
+            $msgIdExterno = (string) ($res['json']['messageId'] ?? $res['json']['zaapId'] ?? '');
         }
     }
 
@@ -667,20 +768,75 @@ function pz_wpp_enviar_texto($slug, $telefone, $mensagem, array $opcoes = [])
         pz_wpp_registrar_mensagem($slug, $tel, 'saida', $texto, [
             'autor' => $autor,
             'nome' => $nome,
+            'msg_id' => $msgIdExterno,
             'status_envio' => $statusEnvio,
         ]);
     }
 
     return [
-        'success' => $enviadoExterno || !$gw['gateway_pronto'],
+        'success' => $enviadoExterno || !$gw['gateway_pronto'] || $somenteInterno,
         'enviado_externo' => $enviadoExterno,
+        'salvo_interno' => (bool) $registrar,
+        'gateway_pronto' => (bool) $gw['gateway_pronto'],
         'status_envio' => $statusEnvio,
         'message' => $enviadoExterno
             ? 'Mensagem enviada no WhatsApp com sucesso!'
-            : ($gw['gateway_pronto']
+            : ($gw['gateway_pronto'] && !$somenteInterno
                 ? 'Falha ao entregar na API do WhatsApp: ' . $erroExterno
-                : 'Mensagem salva no atendimento ao vivo (configure a API do WhatsApp para envio automático externo).'),
+                : 'Mensagem entregue no atendimento direto do sistema!'),
     ];
+}
+
+function pz_enviar_whatsapp_texto($telefone, $mensagem, $slug = 'default')
+{
+    $gw = pz_wpp_resolver_gateway($slug);
+    if (empty($gw['gateway_pronto'])) {
+        return false;
+    }
+    $res = pz_wpp_enviar_texto($slug, $telefone, $mensagem, [
+        'autor' => 'sistema',
+        'registrar' => false,
+    ]);
+    return !empty($res['enviado_externo']);
+}
+
+function pz_wpp_testar_gateway_plataforma()
+{
+    $plat = pedidozap_integracoes_config();
+    $prov = strtolower(trim((string) ($plat['wpp_provider'] ?? 'evolution')));
+    $url = pz_wpp_validar_url($plat['wpp_api_url'] ?? '');
+    $key = trim((string) ($plat['wpp_api_key'] ?? ''));
+
+    if ($prov === 'meta') {
+        $pid = trim((string) ($plat['wpp_phone_id'] ?? ''));
+        if ($key === '' || $pid === '') {
+            return ['success' => false, 'message' => 'Informe Token Bearer e Phone ID da Meta Cloud API.'];
+        }
+        $res = pz_wpp_http_request('GET', 'https://graph.facebook.com/v21.0/' . rawurlencode($pid) . '?fields=display_phone_number,verified_name', ['Authorization: Bearer ' . $key], null, 8);
+        return [
+            'success' => !empty($res['ok']),
+            'message' => !empty($res['ok'])
+                ? ('Meta Cloud API conectada: ' . ($res['json']['verified_name'] ?? $res['json']['display_phone_number'] ?? 'OK'))
+                : ('Falha Meta API: ' . ($res['json']['error']['message'] ?? $res['error'] ?? ('HTTP ' . $res['status']))),
+        ];
+    }
+
+    if ($url === '' || $key === '') {
+        return ['success' => false, 'message' => 'Preencha a URL do servidor e a API Key Global antes de testar.'];
+    }
+
+    if ($prov === 'evolution') {
+        $res = pz_wpp_http_request('GET', $url . '/instance/fetchInstances', ['apikey: ' . $key], null, 8);
+        $qtd = is_array($res['json'] ?? null) ? count($res['json']) : 0;
+        return [
+            'success' => !empty($res['ok']),
+            'message' => !empty($res['ok'])
+                ? ("Evolution API respondeu com sucesso! Instâncias ativas encontradas: {$qtd}.")
+                : ('Falha ao conectar na Evolution API (' . ($res['error'] ?: ('HTTP ' . $res['status'])) . ').'),
+        ];
+    }
+
+    return ['success' => true, 'message' => 'Credenciais Z-API configuradas. Cada loja conectará pelo próprio Instance ID e Token.'];
 }
 
 function pz_wpp_norm($txt)
@@ -829,7 +985,8 @@ function pz_wpp_gerar_resposta_ia($slug, $telefone, $textoRecebido, $nomeCliente
             $stKey = (string) ($ultPedido['status'] ?? 'novo');
             $stTxt = $mapaStatus[$stKey] ?? $stKey;
             $base = function_exists('pedidozap_base_url') ? pedidozap_base_url() : '';
-            $rastreioUrl = ($base !== '' ? $base : '') . '/rastreio.html?tenant=' . rawurlencode($slug) . '&id=' . rawurlencode((string) ($ultPedido['id'] ?? ''));
+            $codPed = (string) ($ultPedido['codigo'] ?? '');
+            $rastreioUrl = ($base !== '' ? $base : '') . '/rastreio.html?tenant=' . rawurlencode($slug) . '&id=' . rawurlencode((string) ($ultPedido['id'] ?? '')) . ($codPed !== '' ? '&c=' . rawurlencode($codPed) : '');
             return [
                 'intencao' => 'rastreio_pedido',
                 'resposta' => $oiPrefix . "Achei seu pedido *#" . ($ultPedido['id'] ?? '') . "* na *{$nomeLoja}*:\n"
@@ -1042,6 +1199,33 @@ function pz_wpp_processar_entrada_cliente($slug, $telefone, $texto, array $extra
     ];
 }
 
+function pz_wpp_texto_status_pedido($slug, array $pedido, $statusNovo)
+{
+    $slug = pz_wpp_normalizar_slug($slug);
+    $anterior = Database::getTenant();
+    Database::setTenant($slug);
+    $storeCfg = pedidozap_normalizar_config(Database::readStrict('config.json'), $slug);
+    Database::setTenant($anterior);
+    $nomeLoja = trim((string) ($storeCfg['NOME_LOJA'] ?? $storeCfg['EMPRESA']['nome'] ?? 'Loja')) ?: 'Loja';
+
+    $nomeCli = trim((string) ($pedido['cliente'] ?? ''));
+    $primeiro = $nomeCli !== '' ? explode(' ', $nomeCli)[0] : '';
+    $idPed = (string) ($pedido['id'] ?? '');
+    $codPed = (string) ($pedido['codigo'] ?? '');
+    $base = function_exists('pedidozap_base_url') ? pedidozap_base_url() : '';
+    $rastreio = ($base !== '' ? $base : '') . '/rastreio.html?tenant=' . rawurlencode($slug) . '&id=' . rawurlencode($idPed) . ($codPed !== '' ? '&c=' . rawurlencode($codPed) : '');
+
+    $mensagens = [
+        'novo' => "Oi" . ($primeiro ? ", *{$primeiro}*" : '') . "! Recebemos seu pedido *#{$idPed}* na *{$nomeLoja}* (Total: *" . pz_wpp_brl($pedido['total'] ?? 0) . "*).\nAcompanhe em tempo real: {$rastreio}",
+        'preparo' => "Boas notícias" . ($primeiro ? ", *{$primeiro}*" : '') . "! Seu pedido *#{$idPed}* na *{$nomeLoja}* já está *em preparo*.\nAcompanhe: {$rastreio}",
+        'em-rota' => "Saiu agora" . ($primeiro ? ", *{$primeiro}*" : '') . "! Seu pedido *#{$idPed}* da *{$nomeLoja}* já *saiu para entrega*.\nVeja ao vivo: {$rastreio}",
+        'concluido' => "Pedido *#{$idPed}* da *{$nomeLoja}* *entregue/concluído*! Obrigado por pedir direto com a gente (sem taxa de aplicativo).",
+        'cancelado' => "Aviso da *{$nomeLoja}*: seu pedido *#{$idPed}* foi cancelado. Se precisar de ajuda, responda esta mensagem.",
+        'arquivado' => "Aviso da *{$nomeLoja}*: seu pedido *#{$idPed}* foi encerrado/cancelado. Se precisar de ajuda, responda esta mensagem.",
+    ];
+    return $mensagens[$statusNovo] ?? '';
+}
+
 function pz_wpp_notificar_status_pedido($slug, array $pedido, $statusNovo)
 {
     $slug = pz_wpp_normalizar_slug($slug);
@@ -1054,39 +1238,18 @@ function pz_wpp_notificar_status_pedido($slug, array $pedido, $statusNovo)
         return ['success' => false, 'ignorado' => 'notificacao_desativada'];
     }
 
-    $gw = pz_wpp_resolver_gateway($slug);
-    if (!$gw['gateway_pronto']) {
-        // Sem API externa conectada ainda: não polui fila nem trava operação
-        return ['success' => false, 'ignorado' => 'sem_gateway'];
-    }
-
-    $anterior = Database::getTenant();
-    Database::setTenant($slug);
-    $storeCfg = pedidozap_normalizar_config(Database::readStrict('config.json'), $slug);
-    Database::setTenant($anterior);
-    $nomeLoja = trim((string) ($storeCfg['NOME_LOJA'] ?? $storeCfg['EMPRESA']['nome'] ?? 'Loja')) ?: 'Loja';
-
-    $nomeCli = trim((string) ($pedido['cliente'] ?? ''));
-    $primeiro = $nomeCli !== '' ? explode(' ', $nomeCli)[0] : '';
-    $idPed = (string) ($pedido['id'] ?? '');
-    $base = function_exists('pedidozap_base_url') ? pedidozap_base_url() : '';
-    $rastreio = ($base !== '' ? $base : '') . '/rastreio.html?tenant=' . rawurlencode($slug) . '&id=' . rawurlencode($idPed);
-
-    $mensagens = [
-        'novo' => "Oi" . ($primeiro ? ", *{$primeiro}*" : '') . "! Recebemos seu pedido *#{$idPed}* na *{$nomeLoja}* (Total: *" . pz_wpp_brl($pedido['total'] ?? 0) . "*).\nAcompanhe em tempo real: {$rastreio}",
-        'preparo' => "Boas notícias" . ($primeiro ? ", *{$primeiro}*" : '') . "! Seu pedido *#{$idPed}* na *{$nomeLoja}* já está *em preparo*.\nAcompanhe: {$rastreio}",
-        'em-rota' => "Saiu agora" . ($primeiro ? ", *{$primeiro}*" : '') . "! Seu pedido *#{$idPed}* da *{$nomeLoja}* já *saiu para entrega*.\nVeja ao vivo: {$rastreio}",
-        'concluido' => "Pedido *#{$idPed}* da *{$nomeLoja}* *entregue/concluído*! Obrigado por pedir direto com a gente (sem taxa de aplicativo).",
-        'cancelado' => "Aviso da *{$nomeLoja}*: seu pedido *#{$idPed}* foi cancelado. Se precisar de ajuda, responda esta mensagem.",
-    ];
-    $texto = $mensagens[$statusNovo] ?? '';
+    $texto = pz_wpp_texto_status_pedido($slug, $pedido, $statusNovo);
     if ($texto === '') {
         return ['success' => false, 'ignorado' => 'status_sem_template'];
     }
 
+    $gw = pz_wpp_resolver_gateway($slug);
+    $nomeCli = trim((string) ($pedido['cliente'] ?? ''));
+
     return pz_wpp_enviar_texto($slug, $tel, $texto, [
         'autor' => 'sistema',
         'nome' => $nomeCli,
+        'somente_interno' => empty($gw['gateway_pronto']),
     ]);
 }
 
@@ -1102,13 +1265,16 @@ function pz_wpp_enfileirar_status_pedido($slug, array $pedido, $statusNovo)
         return false;
     }
     $gw = pz_wpp_resolver_gateway($slug);
-    if (!$gw['gateway_pronto']) {
+    if (empty($gw['gateway_pronto'])) {
+        // Sem gateway externo: registra instantaneamente no chat interno do sistema sem poluir fila
+        pz_wpp_notificar_status_pedido($slug, $pedido, $statusNovo);
         return false;
     }
     if (function_exists('pz_queue_push')) {
         pz_queue_push('whatsapp.order_status', [
             'pedido' => [
                 'id' => $pedido['id'] ?? '',
+                'codigo' => $pedido['codigo'] ?? '',
                 'cliente' => $pedido['cliente'] ?? '',
                 'celular' => $tel,
                 'total' => $pedido['total'] ?? 0,
@@ -1117,8 +1283,53 @@ function pz_wpp_enfileirar_status_pedido($slug, array $pedido, $statusNovo)
         ], $slug, 0, true);
         return true;
     }
-    pz_wpp_notificar_status_pedido($slug, $pedido, $statusNovo);
-    return true;
+    $res = pz_wpp_notificar_status_pedido($slug, $pedido, $statusNovo);
+    return !empty($res['enviado_externo']);
+}
+
+function pz_wpp_notificar_empresa_novo_pedido($slug, array $pedido)
+{
+    $slug = pz_wpp_normalizar_slug($slug);
+    $gw = pz_wpp_resolver_gateway($slug);
+    if (empty($gw['gateway_pronto'])) {
+        return ['success' => false, 'ignorado' => 'sem_gateway'];
+    }
+    $anterior = Database::getTenant();
+    Database::setTenant($slug);
+    $storeCfg = pedidozap_normalizar_config(Database::readStrict('config.json') ?: [], $slug);
+    Database::setTenant($anterior);
+
+    $telLoja = pz_wpp_normalizar_telefone($storeCfg['WHATSAPP_NUMBER'] ?? ($gw['loja_cfg']['numero_conectado'] ?? ''));
+    $telCli = pz_wpp_normalizar_telefone($pedido['celular'] ?? '');
+    if (strlen($telLoja) < 12 || $telLoja === $telCli) {
+        return ['success' => false, 'ignorado' => 'sem_numero_loja'];
+    }
+
+    $nomeLoja = trim((string) ($storeCfg['NOME_LOJA'] ?? 'Loja')) ?: 'Loja';
+    $idPed = (string) ($pedido['id'] ?? '');
+    $cliNome = trim((string) ($pedido['cliente'] ?? 'Cliente'));
+    $total = pz_wpp_brl($pedido['total'] ?? 0);
+    $pag = trim((string) ($pedido['pagamento'] ?? ''));
+    $itens = array_slice((array) ($pedido['itens'] ?? []), 0, 8);
+    $linhas = array_values(array_filter(array_map(function ($it) {
+        if (!is_array($it)) {
+            return '';
+        }
+        return '• ' . max(1, (int) ($it['quantidade'] ?? 1)) . 'x ' . ($it['nome'] ?? 'Item');
+    }, $itens)));
+
+    $base = function_exists('pedidozap_base_url') ? pedidozap_base_url() : '';
+    $painelUrl = ($base !== '' ? $base : '') . '/painel.html?tenant=' . rawurlencode($slug);
+    $msg = "🔔 *Novo pedido #{$idPed} — {$nomeLoja}*\n"
+        . "Cliente: *{$cliNome}* ({$telCli})\n"
+        . ($linhas ? implode("\n", $linhas) . "\n" : '')
+        . "Total: *{$total}*" . ($pag !== '' ? " ({$pag})" : '') . "\n\n"
+        . "Gerenciar no painel: {$painelUrl}";
+
+    return pz_wpp_enviar_texto($slug, $telLoja, $msg, [
+        'autor' => 'sistema',
+        'registrar' => false,
+    ]);
 }
 
 function pz_wpp_notificar_pos_entrega($slug, array $pedido)
@@ -1292,7 +1503,7 @@ function pz_wpp_executar_automacoes_worker(): array
                         . "• Economia estimada em taxas (~20%): *R$ {$econMes}*\n\n"
                         . "Para não perder sua vitrine, IA 24h e base de clientes após os 30 dias, ative seu plano agora:\n{$linkAssinar}";
                     $r23 = pz_wpp_enviar_texto($slug, $telDono, $msgD23, ['autor' => 'ia', 'nome' => $nomeLoja]);
-                    if (!empty($r23['success'])) {
+                    if (!empty($r23['enviado_externo'])) {
                         $autoLog['trial_dia23_enviado'] = date('c');
                         $alterouLog = true;
                         $enviadas++;
@@ -1314,7 +1525,7 @@ function pz_wpp_executar_automacoes_worker(): array
                     $msgRad = "👋 *Radar IA {$nomeLoja}:* Encontramos *" . count($elegiveis) . " cliente(s)* que compraram há 15–25 dias e ainda não voltaram.\n"
                         . "Toque no link abaixo para disparar o cupom *VOLTA10* automaticamente no WhatsApp deles:\n{$linkAprov}";
                     $rRad = pz_wpp_enviar_texto($slug, $telDono, $msgRad, ['autor' => 'ia', 'nome' => $nomeLoja]);
-                    if (!empty($rRad['success'])) {
+                    if (!empty($rRad['enviado_externo'])) {
                         $autoLog['radar_sumidos_data'] = $hojeIso;
                         $alterouLog = true;
                         $enviadas++;
@@ -1330,7 +1541,7 @@ function pz_wpp_executar_automacoes_worker(): array
                 $recTerm = (string) ($resumo['termometro_preco']['mensagem'] ?? 'Mantenha seus preços 10% a 15% abaixo dos apps comissionados.');
                 $msgSem = ($resumo['resumo_semanal_wpp'] ?? "*Resumo Semanal {$nomeLoja}*") . "\n\n💡 *Recomendação da IA:* {$recTerm}";
                 $rSem = pz_wpp_enviar_texto($slug, $telDono, $msgSem, ['autor' => 'ia', 'nome' => $nomeLoja]);
-                if (!empty($rSem['success'])) {
+                if (!empty($rSem['enviado_externo'])) {
                     $autoLog['gerente_semanal_iso'] = $semanaIso;
                     $alterouLog = true;
                     $enviadas++;

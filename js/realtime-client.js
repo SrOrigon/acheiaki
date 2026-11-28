@@ -134,6 +134,10 @@
             partes.push('order_id=' + encodeURIComponent(pedId));
             partes.push('c=' + encodeURIComponent(pedCod));
         }
+        try {
+            const chatTok = localStorage.getItem('pz_wpp_chat_token_' + (tenant || 'default')) || '';
+            if (chatTok) partes.push('chat_token=' + encodeURIComponent(chatTok));
+        } catch (e) {}
         return partes.length ? ('&' + partes.join('&')) : '';
     }
 
@@ -152,7 +156,7 @@
             state.conectado = true;
         };
 
-        ['pedido_criado', 'pedido_status', 'pedido_gps', 'cardapio_atualizado', 'avaliacao_publicada', 'push_notice'].forEach((nome) => {
+        ['pedido_criado', 'pedido_status', 'pedido_gps', 'cardapio_atualizado', 'avaliacao_publicada', 'push_notice', 'wpp_mensagem'].forEach((nome) => {
             es.addEventListener(nome, (msg) => {
                 try {
                     const parsed = JSON.parse(msg.data);

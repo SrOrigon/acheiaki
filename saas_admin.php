@@ -344,6 +344,12 @@ if ($acao === 'salvar_integracoes') {
     exit;
 }
 
+if ($acao === 'testar_whatsapp_plataforma') {
+    require_once __DIR__ . '/whatsapp_lib.php';
+    echo json_encode(pz_wpp_testar_gateway_plataforma(), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($acao === 'salvar_db') {
     $cfg = is_array($body['db'] ?? null) ? $body['db'] : [];
     $ok = pz_db_salvar_config($cfg);

@@ -161,7 +161,168 @@ function montarLinkZapStatus(pedido, novoStatus) {
     return 'https://wa.me/' + telWa + '?text=' + encodeURIComponent(txt);
 }
 
-function mostrarAtalhoZapStatus(pedido, novoStatus) {
+function painelWppCredenciais() {
+    return {
+        user: sessionStorage.getItem('admin_user') || '',
+        pass: sessionStorage.getItem('admin_pass') || ''
+    };
+}
+
+async function painelApiWpp(corpo) {
+    const auth = painelWppCredenciais();
+    if (!auth.user || !auth.pass) return { success: false, message: 'Sessão expirada.' };
+    const r = await fetch(apiUrl('whatsapp_api.php'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({
+            auth,
+            tenant: (typeof TENANT !== 'undefined') ? TENANT.slug : 'default'
+        }, corpo || {}))
+    });
+    return r.json();
+}
+
+function abrirChatWppPedido(pedido) {
+    if (!pedido) return;
+    const tel = String(pedido.celular || '').replace(/\D/g, '');
+    if (tel.length < 10) {
+        alert('Este pedido não possui telefone/WhatsApp cadastrado.');
+        return;
+    }
+    let modal = document.getElementById('painel-wpp-chat-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'painel-wpp-chat-modal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,0.55);display:none;align-items:center;justify-content:center;padding:14px;';
+        modal.innerHTML = ''
+            + '<div style="background:#fff;border-radius:18px;max-width:460px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 48px rgba(0,0,0,0.28);">'
+            + '  <div style="background:#14532d;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;">'
+            + '    <div><strong id="pwc-titulo" style="display:block;font-size:1rem;">WhatsApp do Pedido</strong><small id="pwc-sub" style="opacity:0.86;font-size:0.78rem;"></small></div>'
+            + '    <button type="button" id="pwc-fechar" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:34px;height:34px;border-radius:999px;font-size:1.2rem;cursor:pointer;">&times;</button>'
+            + '  </div>'
+            + '  <div id="pwc-msgs" style="flex:1;min-height:200px;max-height:320px;overflow-y:auto;background:#efeae2;padding:10px;display:flex;flex-direction:column;gap:7px;font-size:0.86rem;"></div>'
+            + '  <div id="pwc-atalhos" style="padding:8px 10px 0;display:flex;gap:6px;flex-wrap:wrap;background:#f8fafc;border-top:1px solid #e2e8f0;"></div>'
+            + '  <form id="pwc-form" style="padding:10px;display:flex;gap:8px;background:#f8fafc;">'
+            + '    <input type="text" id="pwc-input" placeholder="Digite sua mensagem para o cliente..." style="flex:1;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;font-size:0.9rem;" required>'
+            + '    <button type="submit" id="pwc-enviar" style="background:#15803d;color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:700;cursor:pointer;">Enviar</button>'
+            + '  </form>'
+            + '  <div style="padding:6px 12px 10px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;color:#475569;gap:8px;flex-wrap:wrap;">'
+            + '    <span id="pwc-status-gw">Conectando ao chat...</span>'
+            + '    <a id="pwc-wa-fallback" href="#" target="_blank" rel="noopener" style="color:#15803d;font-weight:700;text-decoration:none;"><i class="fa-brands fa-whatsapp"></i> Abrir no WhatsApp Web</a>'
+            + '  </div>'
+            + '</div>';
+        document.body.appendChild(modal);
+        modal.addEventListener('click', (ev) => { if (ev.target === modal) modal.style.display = 'none'; });
+        document.getElementById('pwc-fechar').addEventListener('click', () => { modal.style.display = 'none'; });
+    }
+
+    const titulo = document.getElementById('pwc-titulo');
+    const sub = document.getElementById('pwc-sub');
+    const msgsBox = document.getElementById('pwc-msgs');
+    const atalhos = document.getElementById('pwc-atalhos');
+    const form = document.getElementById('pwc-form');
+    const input = document.getElementById('pwc-input');
+    const statusGw = document.getElementById('pwc-status-gw');
+    const waFallback = document.getElementById('pwc-wa-fallback');
+
+    const nomeLoja = (window.APP_CONFIG && window.APP_CONFIG.NOME_LOJA) || 'Nossa Loja';
+    titulo.textContent = (pedido.cliente || 'Cliente') + ' · Pedido #' + pedido.id;
+    sub.textContent = 'Tel: ' + (pedido.celular || '') + ' · Status: ' + (pedido.status || 'novo');
+    waFallback.href = montarLinkZapStatus(pedido, pedido.status || 'novo') || ('https://wa.me/' + (tel.startsWith('55') ? tel : '55' + tel));
+    msgsBox.innerHTML = '<small style="color:#64748b;">Carregando conversa...</small>';
+    modal.style.display = 'flex';
+
+    const cod = pedido.codigo ? ('&c=' + encodeURIComponent(pedido.codigo)) : '';
+    const rel = (typeof TENANT !== 'undefined' && TENANT.apiUrl) ? TENANT.apiUrl('rastreio.html?id=' + encodeURIComponent(pedido.id) + cod) : ('rastreio.html?id=' + encodeURIComponent(pedido.id) + cod);
+    let abs = rel;
+    try { abs = new URL(rel, window.location.href).href; } catch (e) { }
+
+    const templates = [
+        { label: '✅ Confirmado', txt: `Olá ${pedido.cliente || ''}! Seu pedido #${pedido.id} na ${nomeLoja} foi confirmado! Acompanhe: ${abs}` },
+        { label: '🔥 Preparando', txt: `Seu pedido #${pedido.id} na ${nomeLoja} já está sendo preparado! 🔥` },
+        { label: '🛵 Saiu p/ entrega', txt: `🛵 Pedido #${pedido.id} saiu para entrega! Acompanhe ao vivo: ${abs}` },
+        { label: '📍 Confirmar endereço', txt: `Oi ${pedido.cliente || ''}, tudo bem? Pode confirmar um ponto de referência do seu endereço para o entregador?` }
+    ];
+    atalhos.innerHTML = '';
+    templates.forEach((t) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = t.label;
+        b.style.cssText = 'border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:999px;padding:4px 9px;font-size:0.74rem;font-weight:700;cursor:pointer;';
+        b.addEventListener('click', () => { input.value = t.txt; input.focus(); });
+        atalhos.appendChild(b);
+    });
+
+    function pintarMsgs(conv, cfg) {
+        const msgs = (conv && Array.isArray(conv.mensagens)) ? conv.mensagens : [];
+        if (cfg) {
+            statusGw.textContent = cfg.gateway_pronto
+                ? (cfg.conectado ? '✅ WhatsApp API ao vivo conectada' : '⚡ Gateway pronto (pareie o QR para envio externo)')
+                : '💬 Chat direto dentro do sistema';
+        }
+        if (!msgs.length) {
+            msgsBox.innerHTML = '<small style="color:#64748b;">Nenhuma mensagem ainda. Envie uma mensagem abaixo direto pelo sistema.</small>';
+            return;
+        }
+        msgsBox.innerHTML = msgs.map((m) => {
+            const entrada = m.direcao === 'entrada';
+            const autor = entrada ? 'Cliente' : (m.autor === 'ia' ? '🤖 IA' : (m.autor === 'sistema' ? '📦 Sistema' : '👤 Loja'));
+            const align = entrada ? 'flex-start' : 'flex-end';
+            const bg = entrada ? '#ffffff' : (m.autor === 'ia' ? '#dcf8c6' : '#ffedd5');
+            const hora = (m.criado_em || '').slice(11, 16);
+            return '<div style="align-self:' + align + ';max-width:86%;background:' + bg + ';padding:6px 10px;border-radius:10px;box-shadow:0 1px 1px rgba(0,0,0,0.08);">'
+                + '<div style="font-size:0.7rem;font-weight:700;color:#475569;margin-bottom:2px;">' + esc(autor) + (hora ? ' · ' + esc(hora) : '') + '</div>'
+                + '<div style="white-space:pre-wrap;line-height:1.35;color:#111827;">' + esc(m.texto) + '</div>'
+                + '</div>';
+        }).join('');
+        msgsBox.scrollTop = msgsBox.scrollHeight;
+    }
+
+    painelApiWpp({ acao: 'conversa_telefone', telefone: tel }).then((d) => {
+        if (d && d.success) {
+            pintarMsgs(d.conversa, d.config);
+            if (d.conversa && Number(d.conversa.nao_lidas || 0) > 0) {
+                painelApiWpp({ acao: 'marcar_lida', telefone: tel }).catch(() => {});
+            }
+        }
+    }).catch(() => {
+        statusGw.textContent = 'Erro ao carregar histórico.';
+    });
+
+    form.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const txt = input.value.trim();
+        if (!txt) return;
+        const btn = document.getElementById('pwc-enviar');
+        btn.disabled = true;
+        try {
+            const r = await painelApiWpp({
+                acao: 'enviar_mensagem',
+                telefone: tel,
+                nome: pedido.cliente || '',
+                mensagem: txt,
+                pausar_ia: true
+            });
+            if (r && r.success) {
+                input.value = '';
+                const convAtual = Array.isArray(r.conversas)
+                    ? r.conversas.find((c) => String(c.telefone || '').slice(-8) === tel.slice(-8))
+                    : null;
+                pintarMsgs(convAtual, null);
+                statusGw.textContent = r.enviado_externo
+                    ? '✅ Enviado no WhatsApp e salvo no sistema!'
+                    : '✅ Enviado no chat do sistema!';
+            } else {
+                statusGw.textContent = (r && r.message) || 'Erro ao enviar.';
+            }
+        } finally {
+            btn.disabled = false;
+            input.focus();
+        }
+    };
+}
+
+function mostrarAtalhoZapStatus(pedido, novoStatus, wppApiEnviado) {
     const chk = document.getElementById('chk-zap-auto-status');
     if (chk && !chk.checked) return;
     const url = montarLinkZapStatus(pedido, novoStatus);
@@ -170,16 +331,25 @@ function mostrarAtalhoZapStatus(pedido, novoStatus) {
     if (!bar) {
         bar = document.createElement('div');
         bar.id = 'painel-zap-toast';
-        bar.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99999;background:#231915;color:#fff;padding:12px 16px;border-radius:14px;display:flex;align-items:center;gap:12px;box-shadow:0 16px 32px rgba(0,0,0,0.3);border:2px solid #25D366;flex-wrap:wrap;max-width:92vw;';
+        bar.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99999;background:#231915;color:#fff;padding:12px 16px;border-radius:14px;display:flex;align-items:center;gap:10px;box-shadow:0 16px 32px rgba(0,0,0,0.3);border:2px solid #25D366;flex-wrap:wrap;max-width:94vw;';
         document.body.appendChild(bar);
     }
     const rotulo = novoStatus === 'em-rota' ? 'Saiu p/ entrega' : (novoStatus === 'preparo' ? 'Aceito/Preparo' : 'Entregue');
-    bar.innerHTML = '<span><strong>Pedido #' + esc(pedido.id) + '</strong> (' + esc(rotulo) + ')</span>'
-        + '<a href="' + esc(url) + '" target="_blank" rel="noopener" style="background:#25D366;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:800;"><i class="fa-brands fa-whatsapp"></i> Enviar status agora</a>'
-        + '<button type="button" onclick="this.parentElement.style.display=\'none\'" style="background:transparent;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;">&times;</button>';
+    if (wppApiEnviado) {
+        bar.innerHTML = '<span>✅ <strong>Pedido #' + esc(pedido.id) + '</strong> (' + esc(rotulo) + ') — cliente avisado no WhatsApp automaticamente!</span>'
+            + '<button type="button" id="pzt-abrir-chat" style="background:#15803d;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;">💬 Ver chat</button>'
+            + '<button type="button" onclick="this.parentElement.style.display=\'none\'" style="background:transparent;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;">&times;</button>';
+    } else {
+        bar.innerHTML = '<span><strong>Pedido #' + esc(pedido.id) + '</strong> (' + esc(rotulo) + ') — salvo no chat do cliente!</span>'
+            + '<button type="button" id="pzt-abrir-chat" style="background:#15803d;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;">💬 Conversar no sistema</button>'
+            + '<a href="' + esc(url) + '" target="_blank" rel="noopener" style="background:#25D366;color:#fff;padding:7px 12px;border-radius:8px;text-decoration:none;font-weight:800;"><i class="fa-brands fa-whatsapp"></i> Zap Web</a>'
+            + '<button type="button" onclick="this.parentElement.style.display=\'none\'" style="background:transparent;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;">&times;</button>';
+    }
+    const btnChat = document.getElementById('pzt-abrir-chat');
+    if (btnChat) btnChat.addEventListener('click', () => { bar.style.display = 'none'; abrirChatWppPedido(pedido); });
     bar.style.display = 'flex';
     clearTimeout(bar._t);
-    bar._t = setTimeout(() => { bar.style.display = 'none'; }, 12000);
+    bar._t = setTimeout(() => { bar.style.display = 'none'; }, wppApiEnviado ? 6000 : 12000);
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -882,7 +1052,7 @@ function renderizarPainel() {
                         <a href="${rastreioLink}" target="_blank" class="btn-track" title="Ver no Mapa" style="background: #8b5cf6; color: white; padding: 5px 10px; border-radius: 4px; font-size: 0.85em; text-decoration: none;"><i class="fa-solid fa-location-dot"></i></a>
                     ` : ''}
                     <a href="${motoboyLink}" target="_blank" title="Área do Entregador" style="background: #1f2937; color: white; padding: 5px 10px; border-radius: 4px; font-size: 0.85em; text-decoration: none;"><i class="fa-solid fa-motorcycle"></i></a>
-                    <a href="${esc(montarLinkZapStatus(pedido, status) || ('https://wa.me/55' + (pedido.celular || '').replace(/\D/g, '')))}" target="_blank" class="btn-wpp" title="Notificar status no WhatsApp">WhatsApp</a>
+                    <button type="button" class="btn-wpp btn-wpp-chat" data-id="${idSeguro}" title="Conversar / notificar cliente dentro do sistema" style="border:none;cursor:pointer;"><i class="fa-brands fa-whatsapp" style="margin-right:4px;"></i>WhatsApp</button>
                 </div>
             </div>
         `;
@@ -903,6 +1073,14 @@ function renderizarPainel() {
 
     renderizarResumoDia();
     atualizarAlarmeContinuo();
+
+    document.querySelectorAll('.btn-wpp-chat').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const ped = pedidos.find((p) => String(p.id) === String(btn.dataset.id));
+            if (ped) abrirChatWppPedido(ped);
+        });
+    });
 
     document.querySelectorAll('.btn-imprimir').forEach((btn) => {
         btn.addEventListener('click', (e) => {
@@ -1198,7 +1376,7 @@ function atualizarStatusBackend(id, status, statusAnteriorParaRollback, rastreio
                     renderizarPainel();
                     if (status === 'preparo') tentarImprimirComandaPreparo(ped, data.comanda_id);
                     if (['preparo', 'em-rota', 'concluido'].includes(ped.status)) {
-                        mostrarAtalhoZapStatus(ped, ped.status);
+                        mostrarAtalhoZapStatus(ped, ped.status, !!data.wpp_api_enviado);
                     }
                     if (window.PedidoZapCelulas && window.PedidoZapCelulas.emitir) {
                         window.PedidoZapCelulas.emitir('pedido_status', {

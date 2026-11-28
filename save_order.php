@@ -7,6 +7,8 @@ require_once 'algoritmo_lib.php';
 require_once 'realtime_lib.php';
 require_once 'push_lib.php';
 require_once 'pdv_lib.php';
+require_once 'queue_lib.php';
+require_once 'whatsapp_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 pz_cors_same_origin('POST, OPTIONS', 'Content-Type');
@@ -453,9 +455,20 @@ if (!empty($saveTx['success'])) {
     ]);
     pz_pdv_enfileirar_evento($slugSalvo, 'order.created', $registro);
     pz_push_notificar_status_pedido($slugSalvo, $registro, 'novo');
-    if (is_file(__DIR__ . '/whatsapp_lib.php')) {
-        require_once __DIR__ . '/whatsapp_lib.php';
-        pz_wpp_enfileirar_status_pedido($slugSalvo, $registro, 'novo');
+    $wppApiEnviado = (bool) pz_wpp_enfileirar_status_pedido($slugSalvo, $registro, 'novo');
+    $gwSave = pz_wpp_resolver_gateway($slugSalvo);
+    if (!empty($gwSave['gateway_pronto'])) {
+        pz_queue_push('whatsapp.store_new_order', [
+            'pedido' => [
+                'id' => $id,
+                'codigo' => $codigo,
+                'cliente' => $registro['cliente'],
+                'celular' => $registro['celular'],
+                'total' => $totalAutoritativo,
+                'pagamento' => $registro['pagamento'],
+                'itens' => array_slice($itens, 0, 8),
+            ],
+        ], $slugSalvo, 0, true);
     }
 
     echo json_encode([
@@ -464,6 +477,7 @@ if (!empty($saveTx['success'])) {
         'codigo' => $codigo,
         'desconto' => $descontoAplicado,
         'total_servidor' => $totalServidor,
+        'wpp_api_enviado' => $wppApiEnviado,
         'message' => 'Pedido salvo com sucesso.',
     ], JSON_UNESCAPED_UNICODE);
 } else {

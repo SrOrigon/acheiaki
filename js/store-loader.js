@@ -47,6 +47,8 @@
 
     async function ensureExtras() {
         const v = Date.now();
+        const arquivo = (global.location.pathname.split('/').pop() || 'index.html');
+        const ehInterno = /admin|painel|motoboy|cozinha|superadmin|atendimento/.test(arquivo);
         const tarefas = [];
         if (!global.PedidoZapOfflineCache) {
             tarefas.push(loadScript('js/offline-cache.js?v=' + v).catch((e) => console.warn(e)));
@@ -56,6 +58,12 @@
         }
         if (!global.PedidoZapFrete) {
             tarefas.push(loadScript('js/frete.js?v=' + v).catch((e) => console.warn(e)));
+        }
+        if (!ehInterno && !/rastreio/.test(arquivo) && !global.AcheIAkiRastreioCache) {
+            tarefas.push(loadScript('js/rastreio-cache.js?v=' + v).catch((e) => console.warn(e)));
+        }
+        if (!ehInterno && !global.AcheIAkiWppCliente) {
+            tarefas.push(loadScript('js/wpp-chat-cliente.js?v=' + v).catch((e) => console.warn(e)));
         }
         if (tarefas.length) await Promise.all(tarefas);
     }
@@ -246,6 +254,7 @@
 
         setGlobals(data.config || {}, data.cardapio || DEFAULT_CARDAPIO);
         global.PedidoZapStore.assinatura = data.assinatura || null;
+        global.PedidoZapStore.wppApi = data.wpp_api || null;
         global.PedidoZapStore.lojaBloqueada = !!data.loja_bloqueada;
         global.PedidoZapStore.offline = !!data.offline;
         const arquivoAtualPub = (global.location.pathname.split('/').pop() || 'index.html');

@@ -10,6 +10,10 @@
     const LS_STORE_PREFIX = 'pz_offline_store_';
     const LS_CART_PREFIX = 'pz_offline_cart_';
     const LS_PEND_PREFIX = 'pz_offline_pending_order_';
+    const LS_TRACK_LIST = 'pz_rastreio_ativos_v1';
+    const TRACK_COOKIE = 'pz_track_active';
+    const TRACK_CACHE_NAME = 'acheiaki-track-v1';
+    const FINAL_STATUSES = ['concluido', 'entregue', 'finalizado', 'arquivado', 'cancelado'];
 
     let dbPromise = null;
 
@@ -203,6 +207,186 @@
         await idbDelete('pending_order:' + s);
     }
 
+    function ehStatusFinal(status) {
+        return FINAL_STATUSES.indexOf(String(status || '').toLowerCase().trim()) !== -1;
+    }
+
+    function setTrackCookie(entry) {
+        if (typeof document === 'undefined') return;
+        try {
+            if (!entry || !entry.id) {
+                document.cookie = TRACK_COOKIE + '=; Path=/; Max-Age=0; SameSite=Lax';
+                return;
+            }
+            const compact = JSON.stringify({
+                id: String(entry.id),
+                c: String(entry.codigo || ''),
+                t: String(entry.tenant || 'default')
+            });
+            document.cookie = TRACK_COOKIE + '=' + encodeURIComponent(compact) + '; Path=/; Max-Age=604800; SameSite=Lax';
+        } catch (e) { /* noop */ }
+    }
+
+    function getTrackCookie() {
+        if (typeof document === 'undefined') return null;
+        try {
+            const m = document.cookie.match(new RegExp('(?:^|;\\s*)' + TRACK_COOKIE + '=([^;]*)'));
+            if (!m || !m[1]) return null;
+            const obj = JSON.parse(decodeURIComponent(m[1]));
+            return (obj && obj.id) ? { id: String(obj.id), codigo: String(obj.c || ''), tenant: String(obj.t || 'default'), status: 'novo' } : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function cacheApiSetTrack(lista) {
+        if (typeof caches === 'undefined') return;
+        try {
+            const c = await caches.open(TRACK_CACHE_NAME);
+            await c.put('/_pz_track_cache/active.json', new Response(JSON.stringify(lista || []), {
+                headers: { 'Content-Type': 'application/json' }
+            }));
+        } catch (e) { /* noop */ }
+    }
+
+    async function cacheApiGetTrack() {
+        if (typeof caches === 'undefined') return [];
+        try {
+            const c = await caches.open(TRACK_CACHE_NAME);
+            const hit = await c.match('/_pz_track_cache/active.json');
+            if (!hit) return [];
+            const arr = await hit.json();
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function lerListaTrackSync() {
+        const arr = lsGetJson(LS_TRACK_LIST);
+        return Array.isArray(arr) ? arr : [];
+    }
+
+    function construirUrlRastreio(id, codigo, tenant) {
+        const t = tenant || 'default';
+        return '/rastreio.html?id=' + encodeURIComponent(String(id))
+            + (codigo ? '&c=' + encodeURIComponent(String(codigo)) : '')
+            + (t !== 'default' ? '&tenant=' + encodeURIComponent(String(t)) : '');
+    }
+
+    async function salvarRastreio(entrada) {
+        if (!entrada || !entrada.id) return null;
+        const id = String(entrada.id);
+        const tenant = String(entrada.tenant || 'default');
+        const lista = lerListaTrackSync();
+        const idx = lista.findIndex((x) => x && String(x.id) === id && String(x.tenant || 'default') === tenant);
+        const anterior = idx !== -1 ? lista[idx] : {};
+
+        const statusFinal = String(entrada.status || anterior.status || 'novo').toLowerCase();
+        const finalizado = ehStatusFinal(statusFinal);
+        const codigo = String(entrada.codigo || anterior.codigo || '');
+        const registro = Object.assign({}, anterior, entrada, {
+            id: id,
+            codigo: codigo,
+            tenant: tenant,
+            status: statusFinal,
+            loja_nome: entrada.loja_nome || anterior.loja_nome || tenant,
+            rastreio_url: entrada.rastreio_url || anterior.rastreio_url || construirUrlRastreio(id, codigo, tenant),
+            createdAt: Number(anterior.createdAt || entrada.createdAt || Date.now()),
+            updatedAt: Date.now(),
+            concluidoEm: finalizado ? Number(anterior.concluidoEm || Date.now()) : 0
+        });
+
+        const filtrada = lista.filter((x) => x && !(String(x.id) === id && String(x.tenant || 'default') === tenant));
+        filtrada.unshift(registro);
+        const cortada = filtrada.slice(0, 12);
+
+        lsSetJson(LS_TRACK_LIST, cortada);
+        try {
+            if (!finalizado) {
+                localStorage.setItem('ultimoPedidoId', id);
+                if (codigo) localStorage.setItem('ultimoPedidoCodigo', codigo);
+                localStorage.setItem('ultimoPedidoTenant', tenant);
+            }
+        } catch (e) { /* noop */ }
+
+        const primeiroAtivo = cortada.find((x) => x && !ehStatusFinal(x.status)) || null;
+        setTrackCookie(primeiroAtivo);
+
+        await idbSet('rastreio:' + tenant + ':' + id, registro);
+        await idbSet('rastreio:lista', cortada);
+        await cacheApiSetTrack(cortada);
+        return registro;
+    }
+
+    async function lerRastreio(id, tenant) {
+        const sId = String(id || '');
+        const t = String(tenant || 'default');
+        if (!sId) return null;
+        const lista = lerListaTrackSync();
+        const hitLs = lista.find((x) => x && String(x.id) === sId && (!tenant || String(x.tenant || 'default') === t));
+        const hitIdb = await idbGet('rastreio:' + t + ':' + sId);
+        if (hitLs && hitIdb) {
+            return Number(hitIdb.updatedAt || 0) >= Number(hitLs.updatedAt || 0) ? hitIdb : hitLs;
+        }
+        if (hitIdb || hitLs) return hitIdb || hitLs;
+        const cArr = await cacheApiGetTrack();
+        return cArr.find((x) => x && String(x.id) === sId && (!tenant || String(x.tenant || 'default') === t)) || null;
+    }
+
+    async function lerTodosRastreios() {
+        const ls = lerListaTrackSync();
+        const idb = await idbGet('rastreio:lista');
+        const cArr = (!ls.length && !Array.isArray(idb)) ? await cacheApiGetTrack() : [];
+        const mapa = new Map();
+        [ls, Array.isArray(idb) ? idb : [], cArr].forEach((arr) => {
+            arr.forEach((item) => {
+                if (!item || !item.id) return;
+                const k = String(item.tenant || 'default') + ':' + String(item.id);
+                const prev = mapa.get(k);
+                if (!prev || Number(item.updatedAt || 0) > Number(prev.updatedAt || 0)) {
+                    mapa.set(k, item);
+                }
+            });
+        });
+        if (!mapa.size) {
+            try {
+                const lid = localStorage.getItem('ultimoPedidoId');
+                const lcod = localStorage.getItem('ultimoPedidoCodigo') || '';
+                const lten = localStorage.getItem('ultimoPedidoTenant') || 'default';
+                if (lid) {
+                    mapa.set(lten + ':' + lid, { id: lid, codigo: lcod, tenant: lten, status: 'novo', updatedAt: 0 });
+                } else {
+                    const ck = getTrackCookie();
+                    if (ck) mapa.set(ck.tenant + ':' + ck.id, ck);
+                }
+            } catch (e) { /* noop */ }
+        }
+        return Array.from(mapa.values()).sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
+    }
+
+    async function lerRastreiosAtivos() {
+        const todos = await lerTodosRastreios();
+        const limite7d = Date.now() - (7 * 86400 * 1000);
+        return todos.filter((x) => x && !ehStatusFinal(x.status) && Number(x.createdAt || x.updatedAt || Date.now()) > limite7d);
+    }
+
+    async function lerUltimoRastreio() {
+        const ativos = await lerRastreiosAtivos();
+        if (ativos.length) return ativos[0];
+        const todos = await lerTodosRastreios();
+        return todos.length ? todos[0] : null;
+    }
+
+    async function atualizarStatusRastreio(id, tenant, status, extra) {
+        if (!id) return null;
+        return salvarRastreio(Object.assign({
+            id: String(id),
+            tenant: String(tenant || 'default'),
+            status: String(status || 'novo')
+        }, extra || {}));
+    }
+
     function mostrarFaixaOffline(ativo, textoCustom) {
         if (typeof document === 'undefined' || !document.body) return;
         let el = document.getElementById('pz-offline-status-bar');
@@ -242,6 +426,13 @@
         salvarPedidoPendente,
         lerPedidoPendente,
         limparPedidoPendente,
+        salvarRastreio,
+        lerRastreio,
+        lerTodosRastreios,
+        lerRastreiosAtivos,
+        lerUltimoRastreio,
+        atualizarStatusRastreio,
+        ehStatusFinal,
         mostrarFaixaOffline,
         registrarServiceWorker
     };

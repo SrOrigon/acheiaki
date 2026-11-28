@@ -184,10 +184,18 @@
                     <label for="int-wpp-secret">Segredo do Webhook (opcional)</label>
                     <input id="int-wpp-secret" type="password" autocomplete="off" placeholder="Token de verificação (Meta / Evolution)">
                 </div>
+                <div>
+                    <label for="int-wpp-phone-id">Phone Number ID (só para Meta Oficial)</label>
+                    <input id="int-wpp-phone-id" type="text" autocomplete="off" placeholder="Opcional (Meta Cloud API)">
+                </div>
             </div>
             <p style="font-size:0.85rem;color:#4b5563;margin-top:8px;">Webhook único da plataforma: <code id="int-wpp-webhook">/whatsapp_webhook.php</code></p>
             <p id="int-status" style="font-size:0.9rem;color:#374151;"></p>
-            <p><button id="btn-integracoes" class="sec" type="button">Salvar integrações</button></p>
+            <p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <button id="btn-integracoes" class="sec" type="button">Salvar integrações</button>
+                <button id="btn-testar-wpp-plat" type="button" style="background:#15803d;">Testar WhatsApp API</button>
+                <span id="int-wpp-teste-res" style="font-size:0.88rem;font-weight:700;"></span>
+            </p>
         </section>
         <section class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">

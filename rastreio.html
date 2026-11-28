@@ -274,9 +274,10 @@
             </div>
         </div>
         <div id="rastreio-nav" style="display:flex; gap:10px; flex-wrap:wrap; max-width:450px; margin-left:auto; margin-right:auto; width:100%; pointer-events:auto;">
-            <a id="rastreio-link-loja" href="index.html" style="flex:1; min-width:120px; text-align:center; padding:11px 12px; border-radius:12px; background:#ffffff; border:1px solid rgba(20,23,31,0.12); color:#14171f; font-weight:600; font-size:0.86rem; text-decoration:none; box-shadow:0 4px 12px rgba(20,23,31,0.08);"><i class="fa-solid fa-store"></i> Voltar à loja</a>
-            <a id="rastreio-btn-indicar" href="#" onclick="var u=window.location.origin+'/marketplace.html';window.open('https://wa.me/?text='+encodeURIComponent('Pedi comida sem taxa de aplicativo pelo AcheIAki e saiu mais barato que nos apps! Olha as lojas perto da gente: '+u),'_blank','noopener');return false;" style="flex:1; min-width:120px; text-align:center; padding:11px 12px; border-radius:12px; background:#15803d; color:#ffffff; font-weight:700; font-size:0.86rem; text-decoration:none; box-shadow:0 4px 12px rgba(21,128,61,0.22);"><i class="fa-brands fa-whatsapp"></i> Indicar amigo</a>
-            <a href="marketplace.html?tab=pedidos" style="flex:1; min-width:120px; text-align:center; padding:11px 12px; border-radius:12px; background:#ea580c; border:1px solid rgba(255,255,255,0.12); color:#ffffff; font-weight:700; font-size:0.86rem; text-decoration:none; box-shadow:0 4px 12px rgba(234,88,12,0.22);"><i class="fa-solid fa-bag-shopping" style="color:#fde68a;"></i> Meus pedidos</a>
+            <a id="rastreio-link-loja" href="index.html" style="flex:1; min-width:110px; text-align:center; padding:11px 12px; border-radius:12px; background:#ffffff; border:1px solid rgba(20,23,31,0.12); color:#14171f; font-weight:600; font-size:0.86rem; text-decoration:none; box-shadow:0 4px 12px rgba(20,23,31,0.08);"><i class="fa-solid fa-store"></i> Voltar à loja</a>
+            <button type="button" id="rastreio-btn-chat-loja" style="flex:1; min-width:130px; text-align:center; padding:11px 12px; border-radius:12px; background:#15803d; border:none; color:#ffffff; font-weight:700; font-size:0.86rem; cursor:pointer; box-shadow:0 4px 12px rgba(21,128,61,0.22);"><i class="fa-brands fa-whatsapp"></i> Falar com a loja</button>
+            <a id="rastreio-btn-indicar" href="#" onclick="var u=window.location.origin+'/marketplace.html';window.open('https://wa.me/?text='+encodeURIComponent('Pedi comida sem taxa de aplicativo pelo AcheIAki e saiu mais barato que nos apps! Olha as lojas perto da gente: '+u),'_blank','noopener');return false;" style="flex:1; min-width:110px; text-align:center; padding:11px 12px; border-radius:12px; background:#0f766e; color:#ffffff; font-weight:700; font-size:0.86rem; text-decoration:none; box-shadow:0 4px 12px rgba(15,118,110,0.22);"><i class="fa-solid fa-share-nodes"></i> Indicar</a>
+            <a href="marketplace.html?tab=pedidos" style="flex:1; min-width:110px; text-align:center; padding:11px 12px; border-radius:12px; background:#ea580c; border:1px solid rgba(255,255,255,0.12); color:#ffffff; font-weight:700; font-size:0.86rem; text-decoration:none; box-shadow:0 4px 12px rgba(234,88,12,0.22);"><i class="fa-solid fa-bag-shopping" style="color:#fde68a;"></i> Meus pedidos</a>
         </div>
         <details id="rastreio-indicar-card" style="max-width:450px; margin:0 auto; width:100%; background:#ffffff; border-radius:16px; padding:11px 14px; box-shadow:0 8px 22px rgba(0,0,0,0.12); pointer-events:auto;">
             <summary style="cursor:pointer; font-weight:700; font-size:0.88rem; color:#231915; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px;">
@@ -328,10 +329,12 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="js/tenant.js"></script>
+    <script src="js/offline-cache.js"></script>
     <script src="js/store-loader.js"></script>
     <script src="js/celulas-sync.js"></script>
     <script src="js/native-bridge.js"></script>
     <script src="js/realtime-client.js"></script>
-    <script src="js/rastreio.js?v=1.0.2"></script>
+    <script src="js/wpp-chat-cliente.js"></script>
+    <script src="js/rastreio.js?v=1.1.0"></script>
 </body>
 </html>

@@ -20,14 +20,41 @@ $isStaff = pz_admin_ok() || pz_cozinha_ok($chaveOp) || pz_entregador_ok($chaveOp
 $orderIdFilter = trim((string) ($_GET['order_id'] ?? ''));
 $orderCode = trim((string) ($_GET['c'] ?? ''));
 $orderOk = false;
+$orderPhoneKey = '';
 if (!$isStaff && $orderIdFilter !== '' && $orderCode !== '') {
     $pedCheck = Database::findOrder($orderIdFilter);
     if (is_array($pedCheck) && !empty($pedCheck['codigo']) && hash_equals((string) $pedCheck['codigo'], $orderCode)) {
         $orderOk = true;
+        if (is_file(__DIR__ . '/whatsapp_lib.php')) {
+            require_once __DIR__ . '/whatsapp_lib.php';
+            $orderPhoneKey = pz_wpp_chave_chat($pedCheck['celular'] ?? '');
+        }
     }
 }
 
-$filtrarEventos = static function (array $events) use ($tenant, $isStaff, $orderOk, $orderIdFilter): array {
+$chatPhoneKey = '';
+$chatTokenQ = trim((string) ($_GET['chat_token'] ?? ''));
+if (!$isStaff && $chatTokenQ !== '') {
+    $rawTok = base64_decode($chatTokenQ, true);
+    if ($rawTok !== false) {
+        $pt = explode('|', $rawTok);
+        if (count($pt) === 4 && (int) $pt[2] >= time()) {
+            require_once __DIR__ . '/saas_lib.php';
+            $esp = hash_hmac('sha256', $pt[0] . '|' . $pt[1] . '|' . $pt[2], pedidozap_app_secret());
+            if (hash_equals($esp, $pt[3])) {
+                if (is_file(__DIR__ . '/whatsapp_lib.php')) {
+                    require_once __DIR__ . '/whatsapp_lib.php';
+                    if (pz_wpp_normalizar_slug($pt[0]) === pz_wpp_normalizar_slug($tenant)) {
+                        $chatPhoneKey = pz_wpp_chave_chat($pt[1]);
+                    }
+                }
+            }
+        }
+    }
+}
+$wppAllowedKey = $chatPhoneKey !== '' ? $chatPhoneKey : $orderPhoneKey;
+
+$filtrarEventos = static function (array $events) use ($tenant, $isStaff, $orderOk, $orderIdFilter, $wppAllowedKey): array {
     $out = [];
     foreach ($events as $ev) {
         if (!is_array($ev) || ($ev['tenant'] ?? 'default') !== $tenant) {
@@ -45,6 +72,10 @@ $filtrarEventos = static function (array $events) use ($tenant, $isStaff, $order
             continue;
         }
         if ($orderOk && in_array($nome, ['pedido_status', 'pedido_gps'], true) && (string) ($payload['id'] ?? '') === $orderIdFilter) {
+            $out[] = $ev;
+            continue;
+        }
+        if ($nome === 'wpp_mensagem' && $wppAllowedKey !== '' && (string) ($payload['chave'] ?? '') === $wppAllowedKey) {
             $out[] = $ev;
             continue;
         }

@@ -845,14 +845,8 @@ function iniciarVitrine() {
         }
 
         const numeroWhatsApp = config.WHATSAPP_NUMBER;
-        const abrirWhatsapp = !canalAtendente || !!atendimentoCfg.abrir_whatsapp;
-        let janelaWhats = null;
-        if (abrirWhatsapp && numeroWhatsApp) {
-            janelaWhats = window.open(`https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`, '_blank');
-        }
-
-        localStorage.setItem('ultimoPedidoId', pedidoData.id);
-        localStorage.setItem('ultimoPedidoCodigo', codigoRastreio);
+        const wppApiAtiva = Boolean(window.PedidoZapStore && window.PedidoZapStore.wppApi && window.PedidoZapStore.wppApi.gateway_pronto);
+        const abrirWhatsapp = canalAtendente ? !!atendimentoCfg.abrir_whatsapp : (!wppApiAtiva && !!atendimentoCfg.abrir_whatsapp);
 
         try {
             const slugUlt = (typeof TENANT !== 'undefined' && TENANT.slug) ? TENANT.slug : 'default';
@@ -885,11 +879,8 @@ function iniciarVitrine() {
             status: 'novo',
             url_rastreio: rastreioRelativo
         };
-        if (window.PedidoZapCelulas) {
-            window.PedidoZapCelulas.registrarPedidoLocal(resumoCelulaPedido);
-        }
 
-        const destinoAposPedido = canalAtendente
+        let destinoAposPedido = canalAtendente
             ? ((typeof TENANT !== 'undefined' && TENANT.apiUrl) ? TENANT.apiUrl('painel.html') : 'painel.html')
             : rastreioRelativo;
 
@@ -915,6 +906,7 @@ function iniciarVitrine() {
 
         let pedidoSalvoNoServidor = false;
         let erroServidorMsg = '';
+        let wppApiEnviadoResp = false;
 
         apiFetch('save_order.php', {
             method: 'POST',
@@ -925,22 +917,42 @@ function iniciarVitrine() {
             const payload = await res.json().catch(() => ({}));
             if (res && res.ok && payload && payload.success) {
                 pedidoSalvoNoServidor = true;
+                wppApiEnviadoResp = !!payload.wpp_api_enviado;
             } else if (res && (res.status === 409 || res.status === 400 || res.status === 422)) {
                 erroServidorMsg = (payload && payload.message) || 'Confira o carrinho antes de finalizar.';
             }
             return payload;
         }).then((resp) => {
             if (!pedidoSalvoNoServidor) return;
-            if (resp && resp.id) {
-                localStorage.setItem('ultimoPedidoId', String(resp.id));
-                resumoCelulaPedido.id = resp.id;
+            const idFinal = (resp && resp.id) ? String(resp.id) : String(pedidoData.id);
+            const codFinal = (resp && resp.codigo) ? String(resp.codigo) : codigoRastreio;
+            const rastreioFinal = (typeof TENANT !== 'undefined')
+                ? TENANT.apiUrl(`rastreio.html?id=${idFinal}&c=${codFinal}`)
+                : `rastreio.html?id=${idFinal}&c=${codFinal}`;
+            if (!canalAtendente) destinoAposPedido = rastreioFinal;
+
+            localStorage.setItem('ultimoPedidoId', idFinal);
+            localStorage.setItem('ultimoPedidoCodigo', codFinal);
+            localStorage.setItem('ultimoPedidoTenant', pedidoData.tenant || 'default');
+            resumoCelulaPedido.id = idFinal;
+            resumoCelulaPedido.codigo = codFinal;
+            resumoCelulaPedido.url_rastreio = rastreioFinal;
+
+            if (window.PedidoZapCelulas) {
+                window.PedidoZapCelulas.registrarPedidoLocal(resumoCelulaPedido);
             }
-            if (resp && resp.codigo && resp.codigo !== codigoRastreio) {
-                localStorage.setItem('ultimoPedidoCodigo', resp.codigo);
-                resumoCelulaPedido.codigo = resp.codigo;
-                if (window.PedidoZapCelulas) {
-                    window.PedidoZapCelulas.registrarPedidoLocal(resumoCelulaPedido);
-                }
+            if (window.PedidoZapOfflineCache && typeof window.PedidoZapOfflineCache.salvarRastreio === 'function') {
+                window.PedidoZapOfflineCache.salvarRastreio({
+                    id: idFinal,
+                    codigo: codFinal,
+                    tenant: pedidoData.tenant || 'default',
+                    loja_nome: (config && config.NOME_LOJA) || pedidoData.tenant,
+                    status: 'novo',
+                    total: pedidoData.total,
+                    rastreio_url: rastreioFinal,
+                    order_snapshot: Object.assign({}, pedidoData, { id: idFinal, codigo: codFinal }),
+                    shop_config: { NOME_LOJA: (config && config.NOME_LOJA) || 'Loja' }
+                }).catch(() => {});
             }
             if (window.PedidoZapOfflineCache) {
                 const s = (typeof TENANT !== 'undefined' && TENANT.slug) ? TENANT.slug : 'default';
@@ -981,12 +993,11 @@ function iniciarVitrine() {
                     window.location.href = destinoAposPedido;
                     return;
                 }
-                if (!janelaWhats && abrirWhatsapp && numeroWhatsApp) {
-                    window.location.href = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`;
-                    return;
+                if (abrirWhatsapp && !wppApiEnviadoResp && numeroWhatsApp) {
+                    window.open(`https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`, '_blank');
                 }
                 window.location.href = destinoAposPedido;
-            }, 800);
+            }, 600);
         });
     }
 
@@ -1515,8 +1526,17 @@ function iniciarVitrine() {
             const msg = (config.BANNER_WPP && config.BANNER_WPP.mensagem)
                 ? config.BANNER_WPP.mensagem
                 : 'Olá! Vi as ofertas no site e quero saber os descontos de hoje.';
+            if (window.AcheIAkiWppCliente && typeof window.AcheIAkiWppCliente.abrir === 'function') {
+                window.AcheIAkiWppCliente.abrir({
+                    tenant: (typeof TENANT !== 'undefined' && TENANT.slug) ? TENANT.slug : 'default',
+                    nomeLoja: (config && config.NOME_LOJA) || 'Loja',
+                    whatsappNumero: config.WHATSAPP_NUMBER || '',
+                    mensagemInicial: msg
+                });
+                return;
+            }
             const num = config.WHATSAPP_NUMBER || (typeof APP_CONFIG !== 'undefined' ? APP_CONFIG.WHATSAPP_NUMBER : '');
-            window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank');
+            if (num) window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank');
         });
     }
 
@@ -2080,8 +2100,27 @@ function iniciarVitrine() {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(pend.pedidoData)
-                }).then((r) => {
+                }).then(async (r) => {
                     if (r && r.ok) {
+                        const dPend = await r.json().catch(() => ({}));
+                        const idPend = (dPend && dPend.id) ? String(dPend.id) : String(pend.pedidoData.id || '');
+                        const codPend = (dPend && dPend.codigo) ? String(dPend.codigo) : String(pend.pedidoData.codigo || '');
+                        try {
+                            localStorage.setItem('ultimoPedidoId', idPend);
+                            if (codPend) localStorage.setItem('ultimoPedidoCodigo', codPend);
+                            localStorage.setItem('ultimoPedidoTenant', slugPend);
+                        } catch (eLs) {}
+                        if (window.PedidoZapOfflineCache.salvarRastreio && idPend) {
+                            window.PedidoZapOfflineCache.salvarRastreio({
+                                id: idPend,
+                                codigo: codPend,
+                                tenant: slugPend,
+                                loja_nome: (config && config.NOME_LOJA) || slugPend,
+                                status: 'novo',
+                                total: Number(pend.pedidoData.total || 0),
+                                order_snapshot: Object.assign({}, pend.pedidoData, { id: idPend, codigo: codPend })
+                            }).catch(() => {});
+                        }
                         window.PedidoZapOfflineCache.limparPedidoPendente(slugPend);
                         carrinho = [];
                         salvarCarrinho();

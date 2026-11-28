@@ -83,6 +83,19 @@ if (!is_string($json) || $json === '') {
         ];
     }
 
+    $wppPub = ['gateway_pronto' => false, 'conectado' => false, 'canal_direto' => true];
+    if (is_file(__DIR__ . '/whatsapp_lib.php')) {
+        require_once __DIR__ . '/whatsapp_lib.php';
+        if (function_exists('pz_wpp_resolver_gateway')) {
+            $gwPub = pz_wpp_resolver_gateway($tenant);
+            $wppPub = [
+                'gateway_pronto' => !empty($gwPub['gateway_pronto']),
+                'conectado' => !empty($gwPub['loja_cfg']['conectado']),
+                'canal_direto' => true,
+            ];
+        }
+    }
+
     $payload = [
         'success' => true,
         'tenant' => $tenant,
@@ -92,6 +105,7 @@ if (!is_string($json) || $json === '') {
         'assinatura' => $assinatura,
         'loja_bloqueada' => $bloqueada,
         'shadowban' => $bloqueada,
+        'wpp_api' => $wppPub,
     ];
 
     $json = json_encode($payload, JSON_UNESCAPED_UNICODE);

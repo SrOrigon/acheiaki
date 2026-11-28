@@ -151,10 +151,14 @@
         box.innerHTML = conversasCache.map(function (c) {
             const ativo = c.chave === chaveSelecionada;
             const badge = c.ia_pausada ? '🙋 Manual' : '🤖 IA';
+            const naoLidas = Number(c.nao_lidas || 0);
+            const pillUnread = naoLidas > 0
+                ? '<span style="background:#dc2626;color:#fff;border-radius:999px;padding:1px 6px;font-size:0.66rem;font-weight:800;">' + naoLidas + '</span>'
+                : '';
             return '<button type="button" data-wpp-chave="' + esc(c.chave) + '" style="text-align:left;padding:7px 9px;border-radius:8px;border:1px solid ' + (ativo ? '#15803d' : '#e2e8f0') + ';background:' + (ativo ? '#ecfdf5' : '#fff') + ';cursor:pointer;">'
                 + '<div style="display:flex;justify-content:space-between;gap:4px;font-size:0.8rem;font-weight:700;color:#1e293b;">'
                 + '<span>' + esc(c.nome || c.telefone) + '</span>'
-                + '<span style="font-size:0.68rem;color:#15803d;">' + badge + '</span>'
+                + '<span style="display:flex;align-items:center;gap:4px;font-size:0.68rem;color:#15803d;">' + pillUnread + badge + '</span>'
                 + '</div>'
                 + '<div style="font-size:0.74rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(c.ultima_mensagem || '') + '</div>'
                 + '</button>';
@@ -163,6 +167,11 @@
         box.querySelectorAll('[data-wpp-chave]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 chaveSelecionada = btn.getAttribute('data-wpp-chave') || '';
+                const sel = conversasCache.find(function (c) { return c.chave === chaveSelecionada; });
+                if (sel && Number(sel.nao_lidas || 0) > 0) {
+                    sel.nao_lidas = 0;
+                    apiWpp({ acao: 'marcar_lida', telefone: sel.telefone }).catch(function () {});
+                }
                 renderizarConversas(conversasCache);
             });
         });
@@ -279,10 +288,10 @@
                 try {
                     const r = await apiWpp({ acao: 'enviar_teste', telefone: tel });
                     if (r.conversas) renderizarConversas(r.conversas);
-                    if (r.success) {
-                        avisar('Mensagem de teste enviada pelo seu gateway WhatsApp!');
+                    if (r.enviado_externo) {
+                        avisar('Mensagem de teste enviada no WhatsApp real pelo seu gateway!');
                     } else if (r.wa_link) {
-                        avisar('Gateway externo ainda não conectado; abertura direta via wa.me disponível.', false);
+                        avisar('Salvo no chat do sistema! Gateway externo ainda não conectado; você pode testar abrindo no WhatsApp Web.', false);
                         window.open(r.wa_link, '_blank', 'noopener');
                     } else {
                         avisar(r.message || 'Não foi possível enviar o teste.', true);
@@ -291,6 +300,28 @@
                     btnEnviarTeste.disabled = false;
                 }
             });
+        }
+
+        let qrPollTimer = null;
+        function iniciarPollQr() {
+            clearInterval(qrPollTimer);
+            let ticks = 0;
+            qrPollTimer = setInterval(async function () {
+                ticks++;
+                if (ticks > 40) { clearInterval(qrPollTimer); return; }
+                const box = el('wpp-qr-box');
+                if (!box || box.hidden) { clearInterval(qrPollTimer); return; }
+                try {
+                    const st = await apiWpp({ acao: 'status', verificar_conexao: true });
+                    if (st && st.success && st.status_conexao && st.status_conexao.conectado) {
+                        clearInterval(qrPollTimer);
+                        preencherConfig(st.config, st.status_conexao);
+                        if (st.conversas) renderizarConversas(st.conversas);
+                        box.hidden = true;
+                        avisar('WhatsApp conectado ao vivo com sucesso!');
+                    }
+                } catch (e) { /* silencioso */ }
+            }, 3500);
         }
 
         const btnQr = el('wpp-btn-qr');
@@ -317,7 +348,12 @@
                     if (code) {
                         code.textContent = r.pairing_code ? ('Código: ' + r.pairing_code) : '';
                     }
-                    if (r.conectado) carregarTudo(true);
+                    if (r.conectado) {
+                        if (box) box.hidden = true;
+                        carregarTudo(true);
+                    } else if (r.success) {
+                        iniciarPollQr();
+                    }
                 } finally {
                     btnQr.disabled = false;
                 }
@@ -401,6 +437,31 @@
                 }
             });
         }
+
+        const btnNovaConv = el('wpp-btn-nova-conversa');
+        if (btnNovaConv) {
+            btnNovaConv.addEventListener('click', async function () {
+                const tel = prompt('Número do cliente com DDD (ex: 21999998888):');
+                if (!tel) return;
+                const msg = prompt('Mensagem para enviar agora pelo sistema:');
+                if (!msg) return;
+                const r = await apiWpp({ acao: 'enviar_mensagem', telefone: tel, mensagem: msg, pausar_ia: true });
+                if (r.conversas) {
+                    chaveSelecionada = (r.conversas[0] && r.conversas[0].chave) || '';
+                    renderizarConversas(r.conversas);
+                }
+                avisar(r.message || (r.success ? 'Mensagem enviada!' : 'Erro ao enviar.'), !r.success);
+            });
+        }
+
+        document.querySelectorAll('[data-wpp-tpl]').forEach(function (tplBtn) {
+            tplBtn.addEventListener('click', function () {
+                const inp = el('wpp-reply-input');
+                if (!inp) return;
+                inp.value = tplBtn.getAttribute('data-wpp-tpl') || '';
+                inp.focus();
+            });
+        });
 
         document.querySelectorAll('#admin-tabs [data-tab="contato"]').forEach(function (tabBtn) {
             tabBtn.addEventListener('click', function () {

@@ -137,7 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 pz_push_notificar_status_pedido($slugAtual, $pedidoAtual, $statusPersistir);
                 if (is_file(__DIR__ . '/whatsapp_lib.php')) {
                     require_once __DIR__ . '/whatsapp_lib.php';
-                    pz_wpp_enfileirar_status_pedido($slugAtual, $pedidoAtual, $statusPersistir);
+                    $meta['wpp_api_enviado'] = (bool) pz_wpp_enfileirar_status_pedido($slugAtual, $pedidoAtual, $statusPersistir);
                     if (!$cancelar && $statusPersistir === 'concluido' && function_exists('pz_queue_push')) {
                         pz_queue_push('whatsapp.post_delivery_viral', [
                             'pedido' => [

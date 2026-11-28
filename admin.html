@@ -989,24 +989,32 @@
 
                 <!-- Mini Caixa de Conversas Ao Vivo -->
                 <div style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-                        <strong style="font-size:0.92rem;color:#1e293b;"><i class="fa-regular fa-comments"></i> Conversas ao vivo no WhatsApp</strong>
-                        <button type="button" id="wpp-btn-atualizar-chat" class="btn-mini btn-edit" style="padding:4px 10px;font-size:0.78rem;"><i class="fa-solid fa-rotate"></i> Atualizar</button>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                        <strong style="font-size:0.92rem;color:#1e293b;"><i class="fa-regular fa-comments"></i> Conversas ao vivo com Clientes (WhatsApp + Site)</strong>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button type="button" id="wpp-btn-nova-conversa" class="btn-mini" style="padding:4px 10px;font-size:0.78rem;background:#15803d;color:#fff;"><i class="fa-solid fa-plus"></i> Nova conversa</button>
+                            <button type="button" id="wpp-btn-atualizar-chat" class="btn-mini btn-edit" style="padding:4px 10px;font-size:0.78rem;"><i class="fa-solid fa-rotate"></i> Atualizar</button>
+                        </div>
                     </div>
                     <div class="aki-wpp-chat-grid">
-                        <div id="wpp-lista-conversas" style="max-height:230px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px;">
+                        <div id="wpp-lista-conversas" style="max-height:250px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px;">
                             <small style="color:#64748b;padding:8px;">Nenhuma conversa ainda. Toque em "Testar IA agora" ou conecte seu WhatsApp.</small>
                         </div>
-                        <div style="display:flex;flex-direction:column;background:#efeae2;border:1px solid #e2e8f0;border-radius:10px;padding:8px;min-height:210px;max-height:260px;">
+                        <div style="display:flex;flex-direction:column;background:#efeae2;border:1px solid #e2e8f0;border-radius:10px;padding:8px;min-height:230px;max-height:290px;">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:6px;border-bottom:1px solid rgba(0,0,0,0.08);margin-bottom:6px;">
                                 <span id="wpp-chat-titulo" style="font-size:0.84rem;font-weight:700;color:#1e293b;">Selecione uma conversa</span>
                                 <button type="button" id="wpp-btn-pausar-ia" hidden class="btn-mini btn-edit" style="padding:3px 8px;font-size:0.74rem;">Assumir conversa</button>
                             </div>
                             <div id="wpp-chat-mensagens" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:0.82rem;padding:2px;">
-                                <small style="color:#64748b;">As mensagens dos clientes e as respostas automáticas da IA aparecem aqui em tempo real.</small>
+                                <small style="color:#64748b;">As mensagens dos clientes (do site e do WhatsApp) aparecem aqui em tempo real.</small>
                             </div>
-                            <div style="display:flex;gap:6px;margin-top:8px;">
-                                <input type="text" id="wpp-reply-input" placeholder="Responder manualmente pelo sistema..." style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.84rem;">
+                            <div id="wpp-quick-replies" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                                <button type="button" data-wpp-tpl="Oi! Já estamos preparando seu pedido com carinho! 🔥" style="border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:999px;padding:3px 9px;font-size:0.72rem;font-weight:600;cursor:pointer;">🔥 Preparando</button>
+                                <button type="button" data-wpp-tpl="Seu pedido acabou de sair para entrega! 🛵" style="border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:999px;padding:3px 9px;font-size:0.72rem;font-weight:600;cursor:pointer;">🛵 Saiu p/ entrega</button>
+                                <button type="button" data-wpp-tpl="Pode confirmar seu endereço completo ou ponto de referência, por favor?" style="border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:999px;padding:3px 9px;font-size:0.72rem;font-weight:600;cursor:pointer;">📍 Confirmar endereço</button>
+                            </div>
+                            <div style="display:flex;gap:6px;margin-top:6px;">
+                                <input type="text" id="wpp-reply-input" placeholder="Responder ao cliente pelo sistema..." style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.84rem;">
                                 <button type="button" id="wpp-reply-btn" class="btn-save-file" style="width:auto;min-height:36px;padding:6px 12px;background:#15803d;font-size:0.82rem;"><i class="fa-solid fa-paper-plane"></i></button>
                             </div>
                         </div>

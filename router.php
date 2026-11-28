@@ -450,8 +450,8 @@ if (preg_match('#^/([a-zA-Z0-9_-]{2,64})/?$#', $decodedPath, $mCurto)) {
             }
             $htmlCurto = @file_get_contents(__DIR__ . '/index.html');
             if ($htmlCurto !== false) {
-                $inj = '<base href="/">' . "\n" . '<script>window.__PZ_TENANT_SLUG__=' . json_encode($slugCurto) . ';</script>' . "\n</head>";
-                $htmlCurto = preg_replace('/<\/head>/i', $inj, $htmlCurto, 1) ?? $htmlCurto;
+                $inj = "<head>\n<base href=\"/\">\n<script>window.__PZ_TENANT_SLUG__=" . json_encode($slugCurto) . ";</script>";
+                $htmlCurto = preg_replace('/<head>/i', $inj, $htmlCurto, 1) ?? $htmlCurto;
                 header('Cache-Control: no-cache, no-store, must-revalidate');
                 header('Content-Type: text/html; charset=utf-8');
                 echo $htmlCurto;

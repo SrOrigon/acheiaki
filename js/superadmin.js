@@ -207,6 +207,8 @@
         if (inpWppKey) inpWppKey.placeholder = integracoes.wpp_api_key_configurada ? 'Chave WhatsApp salva. Deixe em branco para manter.' : 'Global API Key ou Bearer Token';
         const inpWppSec = document.getElementById('int-wpp-secret');
         if (inpWppSec) inpWppSec.placeholder = integracoes.wpp_webhook_secret_configurado ? 'Segredo salvo. Deixe em branco para manter.' : 'Opcional (recomendado para Meta/Evolution)';
+        const inpWppPid = document.getElementById('int-wpp-phone-id');
+        if (inpWppPid) inpWppPid.value = integracoes.wpp_phone_id || '';
         const codeWppWh = document.getElementById('int-wpp-webhook');
         if (codeWppWh) codeWppWh.textContent = integracoes.wpp_webhook_url || (window.location.origin + '/whatsapp_webhook.php');
     }
@@ -355,13 +357,15 @@
         const wppUrl = ((document.getElementById('int-wpp-url') || {}).value || '').trim();
         const wppKey = ((document.getElementById('int-wpp-key') || {}).value || '').trim();
         const wppSec = ((document.getElementById('int-wpp-secret') || {}).value || '').trim();
+        const wppPid = ((document.getElementById('int-wpp-phone-id') || {}).value || '').trim();
         const body = {
             acao: 'salvar_integracoes',
             integracoes: {
                 cnpj_habilitado: true,
                 ia_provider: iaProv,
                 wpp_provider: wppProv,
-                wpp_api_url: wppUrl
+                wpp_api_url: wppUrl,
+                wpp_phone_id: wppPid
             }
         };
         if (key) body.integracoes.google_maps_api_key = key;
@@ -380,6 +384,25 @@
             alert(data.success ? 'Integrações salvas.' : 'Não foi possível salvar.');
         });
     });
+
+    const btnTestarWppPlat = document.getElementById('btn-testar-wpp-plat');
+    if (btnTestarWppPlat) {
+        btnTestarWppPlat.addEventListener('click', () => {
+            const resEl = document.getElementById('int-wpp-teste-res');
+            if (resEl) { resEl.textContent = 'Testando conexão...'; resEl.style.color = '#475569'; }
+            btnTestarWppPlat.disabled = true;
+            api({ acao: 'testar_whatsapp_plataforma' }).then((d) => {
+                if (resEl) {
+                    resEl.textContent = (d && d.message) || (d && d.success ? 'Conectado!' : 'Falha na conexão.');
+                    resEl.style.color = (d && d.success) ? '#15803d' : '#b91c1c';
+                }
+            }).catch(() => {
+                if (resEl) { resEl.textContent = 'Erro de rede ao testar.'; resEl.style.color = '#b91c1c'; }
+            }).finally(() => {
+                btnTestarWppPlat.disabled = false;
+            });
+        });
+    }
 
     document.getElementById('btn-saas').addEventListener('click', () => {
         api({

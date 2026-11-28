@@ -91,7 +91,45 @@
             const filtrado = arr.filter((p) => !(String(p.id) === String(entrada.id) && p.tenant === entrada.tenant));
             filtrado.unshift(entrada);
             localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(filtrado.slice(0, 15)));
+            if (entrada.id) {
+                localStorage.setItem('ultimoPedidoId', String(entrada.id));
+                if (entrada.codigo) localStorage.setItem('ultimoPedidoCodigo', String(entrada.codigo));
+                localStorage.setItem('ultimoPedidoTenant', String(entrada.tenant || 'default'));
+            }
         } catch (e) { /* ignora */ }
+        if (global.PedidoZapOfflineCache && typeof global.PedidoZapOfflineCache.salvarRastreio === 'function') {
+            global.PedidoZapOfflineCache.salvarRastreio({
+                id: pedido.id,
+                codigo: pedido.codigo || '',
+                tenant: pedido.tenant || (global.TENANT && global.TENANT.slug) || 'default',
+                loja_nome: pedido.loja_nome || '',
+                status: pedido.status || 'novo',
+                total: Number(pedido.total || 0),
+                rastreio_url: pedido.url_rastreio || ''
+            }).catch(() => {});
+        }
+    }
+
+    function atualizarStatusPedidoLocal(id, tenant, status) {
+        if (!id) return;
+        const t = tenant || (global.TENANT && global.TENANT.slug) || 'default';
+        const st = String(status || 'novo').toLowerCase();
+        try {
+            const lista = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]');
+            if (Array.isArray(lista)) {
+                let mudou = false;
+                lista.forEach((p) => {
+                    if (p && String(p.id) === String(id) && String(p.tenant || 'default') === t) {
+                        p.status = st;
+                        mudou = true;
+                    }
+                });
+                if (mudou) localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(lista));
+            }
+        } catch (e) { /* ignora */ }
+        if (global.PedidoZapOfflineCache && typeof global.PedidoZapOfflineCache.atualizarStatusRastreio === 'function') {
+            global.PedidoZapOfflineCache.atualizarStatusRastreio(id, t, st).catch(() => {});
+        }
     }
 
     function obterTelefonePreferido() {
@@ -128,6 +166,7 @@
         emitir,
         escutar,
         registrarPedidoLocal,
+        atualizarStatusPedidoLocal,
         obterTelefonePreferido,
         obterUltimosPedidos,
         urlComTenant,

@@ -9,6 +9,7 @@ require_once __DIR__ . '/auth_lib.php';
 require_once __DIR__ . '/saas_lib.php';
 require_once __DIR__ . '/store_schema.php';
 require_once __DIR__ . '/integracoes_lib.php';
+require_once __DIR__ . '/whatsapp_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 pz_cors_same_origin('GET, POST, OPTIONS', 'Content-Type');
@@ -668,17 +669,26 @@ if ($acao === 'solicitar_otp') {
     $enviadoWpp = false;
     $msgWpp = "AcheIAki: seu código de acesso é *{$codigo}*. Ele vale por 10 minutos e não deve ser compartilhado.";
     if (function_exists('pz_enviar_whatsapp_texto')) {
-        $enviadoWpp = (bool) @pz_enviar_whatsapp_texto('55' . $tel, $msgWpp);
+        $enviadoWpp = (bool) pz_enviar_whatsapp_texto('55' . $tel, $msgWpp);
     }
 
     $appEnv = strtolower(trim((string) (function_exists('pz_db_env_val') ? pz_db_env_val('APP_ENV') : (getenv('APP_ENV') ?: ''))));
+    if ($appEnv === 'production' && !$enviadoWpp) {
+        http_response_code(503);
+        echo json_encode([
+            'success' => false,
+            'enviado_whatsapp' => false,
+            'message' => 'Não foi possível enviar o código pelo WhatsApp no momento. Entre com Google ou e-mail/senha.',
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
     $resp = [
         'success' => true,
         'enviado_whatsapp' => $enviadoWpp,
         'expira_segundos' => 600,
         'message' => $enviadoWpp
             ? 'Código de 6 dígitos enviado para o seu WhatsApp!'
-            : 'Código gerado! Digite o código de 6 dígitos enviado para o seu WhatsApp.',
+            : 'Código gerado em modo de teste! Digite o código abaixo.',
     ];
     if ($appEnv !== 'production' && !$enviadoWpp) {
         $resp['dev_codigo'] = $codigo;
