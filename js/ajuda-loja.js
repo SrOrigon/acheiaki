@@ -25,21 +25,25 @@ function garantirElementosAjudaCardapio() {
         document.head.appendChild(l);
     }
     const main = document.querySelector('.container-principal');
-    if (main && !document.getElementById('secao-ajuda-cliente')) {
+    const secExistente = document.getElementById('secao-ajuda-cliente');
+    if (main && !secExistente) {
         const sec = document.createElement('section');
         sec.className = 'ajuda-cliente';
         sec.id = 'secao-ajuda-cliente';
         sec.setAttribute('aria-label', 'Como comprar');
-        sec.innerHTML = '<div class="aki-a11y-bar">'
-            + '<button type="button" class="aki-a11y-btn" id="aki-btn-ouvir-ajuda" aria-label="Ouvir explicação passo a passo em voz alta">🔊 Ouvir explicação</button>'
-            + '<button type="button" class="aki-a11y-btn" id="aki-btn-letras-grandes" aria-pressed="false">Aa Letras Maiores</button>'
-            + '</div>'
-            + '<h2 id="ajuda-cardapio-titulo"></h2><p class="intro" id="ajuda-cardapio-intro"></p>'
+        sec.innerHTML = '<div class="ajuda-cliente-topo">'
+            + '<h2 id="ajuda-cardapio-titulo"></h2>'
+            + '<div class="aki-a11y-bar">'
+            + '<button type="button" class="aki-a11y-btn" id="aki-btn-ouvir-ajuda" aria-label="Ouvir explicação passo a passo em voz alta">🔊 Ouvir</button>'
+            + '<button type="button" class="aki-a11y-btn" id="aki-btn-letras-grandes" aria-pressed="false">Aa Maiores</button>'
+            + '<button type="button" class="aki-a11y-btn" id="aki-btn-toggle-ajuda" aria-expanded="true">Ocultar guia</button>'
+            + '</div></div>'
+            + '<p class="intro" id="ajuda-cardapio-intro"></p>'
             + '<ol class="ajuda-passos-cliente" id="lista-ajuda-cardapio-passos"></ol>';
         main.insertBefore(sec, main.firstChild);
-        if (typeof window.akiConectarAcessibilidade === 'function') {
-            window.akiConectarAcessibilidade();
-        }
+    }
+    if (typeof window.akiConectarAcessibilidade === 'function') {
+        window.akiConectarAcessibilidade();
     }
     const carrinho = document.getElementById('carrinho-flutuante');
     if (carrinho && !document.getElementById('ajuda-carrinho-flutuante')) {
@@ -107,9 +111,10 @@ function aplicarAjudaCardapioCliente() {
             const titP = (p.titulo === '1. Toque no prato' || /\bprato\b/i.test(p.titulo || ''))
                 ? '1. Escolha o produto'
                 : (p.titulo || '');
+            const txtP = String(p.texto || '').replace(/A faixa laranja embaixo/gi, 'A barra inferior');
             return '<li><span class="num" aria-hidden="true">' + n + '</span><div><strong>'
                 + String(titP).replace(/</g, '&lt;') + '</strong><span>'
-                + String(p.texto || '').replace(/</g, '&lt;') + '</span></div></li>';
+                + txtP.replace(/</g, '&lt;') + '</span></div></li>';
         }).join('');
     }
     const cf = document.getElementById('ajuda-carrinho-flutuante');
@@ -191,6 +196,28 @@ window.akiConectarAcessibilidade = function () {
             const texto = sec ? sec.innerText : 'Escolha o produto, toque em Ver Pedido, digite seu nome, WhatsApp e endereço, e envie seu pedido.';
             window.akiLerEmVozAlta(texto, bOuvir);
         });
+    }
+    const secAjuda = document.getElementById('secao-ajuda-cliente');
+    const bToggle = document.getElementById('aki-btn-toggle-ajuda');
+    if (secAjuda && bToggle) {
+        let recolhida = false;
+        try {
+            recolhida = localStorage.getItem('aki_ajuda_recolhida_v1') === '1';
+        } catch (e) {}
+        const syncToggle = (rec) => {
+            secAjuda.classList.toggle('recolhida', rec);
+            bToggle.setAttribute('aria-expanded', rec ? 'false' : 'true');
+            bToggle.textContent = rec ? 'Ver passo a passo' : 'Ocultar guia';
+        };
+        syncToggle(recolhida);
+        if (!bToggle.dataset.bound) {
+            bToggle.dataset.bound = '1';
+            bToggle.addEventListener('click', () => {
+                const novo = !secAjuda.classList.contains('recolhida');
+                syncToggle(novo);
+                try { localStorage.setItem('aki_ajuda_recolhida_v1', novo ? '1' : '0'); } catch (e) {}
+            });
+        }
     }
 };
 

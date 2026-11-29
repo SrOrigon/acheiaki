@@ -128,7 +128,7 @@ function pedidozap_default_ajuda_cardapio_passos()
 {
     return [
         ['id' => 'escolher', 'titulo' => '1. Escolha o produto', 'texto' => 'Toque no item que você deseja. Se pedir tamanho, cor, sabor ou opcional, marque e confirme.'],
-        ['id' => 'carrinho', 'titulo' => '2. Olhe o carrinho', 'texto' => 'A faixa laranja embaixo mostra o valor. Toque em Ver pedido para revisar tudo.'],
+        ['id' => 'carrinho', 'titulo' => '2. Olhe o carrinho', 'texto' => 'A barra inferior mostra o valor. Toque em Ver Pedido para revisar tudo.'],
         ['id' => 'entrega', 'titulo' => '3. Entrega ou buscar', 'texto' => 'Escolha receber em casa ou buscar na loja. Para entrega, preencha nome, WhatsApp e endereço.'],
         ['id' => 'finalizar', 'titulo' => '4. Confirmar e enviar', 'texto' => 'Confira itens e forma de pagamento. Ao enviar, a loja recebe na hora — não precisa mandar print no WhatsApp.'],
     ];

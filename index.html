@@ -72,10 +72,10 @@
         }
     </style>
     <link rel="stylesheet" href="css/acheiaki-design.css?v=1">
-    <link rel="stylesheet" href="css/styles.css?v=20">
+    <link rel="stylesheet" href="css/styles.css?v=21">
     <link rel="stylesheet" href="css/styles_wpp.css?v=15">
-    <link rel="stylesheet" href="css/ajuda-visivel.css?v=2">
-    <link rel="stylesheet" href="css/assistente-ia.css?v=2">
+    <link rel="stylesheet" href="css/ajuda-visivel.css?v=3">
+    <link rel="stylesheet" href="css/assistente-ia.css?v=3">
     <link rel="stylesheet" href="css/localizacao-gate.css?v=2">
     <link rel="stylesheet" href="css/lgpd-consent.css?v=2">
 </head>
@@ -156,7 +156,14 @@
         </section>
 
         <section class="ajuda-cliente" id="secao-ajuda-cliente" aria-label="Como comprar">
-            <h2 id="ajuda-cardapio-titulo">Como comprar — é fácil</h2>
+            <div class="ajuda-cliente-topo">
+                <h2 id="ajuda-cardapio-titulo">Como comprar — é fácil</h2>
+                <div class="aki-a11y-bar">
+                    <button type="button" class="aki-a11y-btn" id="aki-btn-ouvir-ajuda" aria-label="Ouvir explicação passo a passo em voz alta">🔊 Ouvir</button>
+                    <button type="button" class="aki-a11y-btn" id="aki-btn-letras-grandes" aria-pressed="false">Aa Maiores</button>
+                    <button type="button" class="aki-a11y-btn" id="aki-btn-toggle-ajuda" aria-expanded="true">Ocultar guia</button>
+                </div>
+            </div>
             <p class="intro" id="ajuda-cardapio-intro">Siga os 4 passos abaixo para pedir produtos, serviços ou alimentos.</p>
             <ol class="ajuda-passos-cliente" id="lista-ajuda-cardapio-passos"></ol>
         </section>
