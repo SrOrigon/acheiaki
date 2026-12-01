@@ -210,7 +210,7 @@ function pedidozap_saas_config()
         'cnpj_plataforma' => '',
         'dominio_base' => '',
         'google_site_verification' => '',
-        'mensalidade_valor' => 59.90,
+        'mensalidade_valor' => 49.90,
         'planos_precos' => pz_planos_precos_padrao(),
         'desconto_anual_pct' => 20,
         'dias_teste_gratis' => 30,
@@ -369,7 +369,7 @@ function pedidozap_salvar_saas_config(array $config)
             }
         }
         $atual['planos_precos'] = $precosBase;
-        $atual['mensalidade_valor'] = (float) ($precosBase['start'] ?? 59.90);
+        $atual['mensalidade_valor'] = (float) ($precosBase['start'] ?? 49.90);
     } elseif (array_key_exists('mensalidade_valor', $config)) {
         $valor = (float) str_replace(',', '.', (string) $config['mensalidade_valor']);
         $atual['mensalidade_valor'] = $valor > 0 ? round($valor, 2) : 0;

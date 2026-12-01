@@ -2,18 +2,18 @@
 /**
  * Catálogo Oficial de Planos e Controle Real de Recursos (Feature Gating) — AcheIAki
  * Modelo comercial: 1 Unidade Física = 1 Assinatura, 0% comissão por pedido:
- *   - start (R$ 59,90/mês)    — Até 100 pedidos/mês e 30 produtos
- *   - pro   (R$ 109,90/mês)   — Até 300 pedidos/mês, 80 produtos, Cozinha e 30 recuperações/mês
- *   - scale (R$ 150,00/mês)   — FOCO PRINCIPAL: Pedidos/produtos ilimitados (franquia justa R$ 20 mil/mês),
- *                               Robô WhatsApp ilimitado, IA 24h, CSV livre e Selo Oficial
+ *   - start (R$ 49,90/mês)    — Até 100 pedidos/mês e 30 produtos
+ *   - pro   (R$ 99,90/mês)    — MAIS ESCOLHIDO: Até 300 pedidos/mês, 80 produtos, Cozinha e 30 recuperações/mês
+ *   - scale (R$ 169,90/mês)   — Pedidos/produtos ilimitados (sem taxa por venda),
+ *                               até 1.000 disparos ativos WhatsApp/IA/mês, IA 24h, CSV livre e Selo Oficial
  */
 
 function pz_planos_precos_padrao(): array
 {
     return [
-        'start' => 59.90,
-        'pro' => 109.90,
-        'scale' => 150.00,
+        'start' => 49.90,
+        'pro' => 99.90,
+        'scale' => 169.90,
     ];
 }
 
@@ -58,6 +58,13 @@ function pz_planos_catalogo(?array $saasCfg = null): array
     $saasCfg = is_array($saasCfg) ? $saasCfg : [];
     $precosPadrao = pz_planos_precos_padrao();
     $precosSalvos = is_array($saasCfg['planos_precos'] ?? null) ? $saasCfg['planos_precos'] : [];
+    $ehTabelaLegada = isset($precosSalvos['start'], $precosSalvos['pro'], $precosSalvos['scale'])
+        && abs((float) $precosSalvos['start'] - 59.90) < 0.01
+        && abs((float) $precosSalvos['pro'] - 109.90) < 0.01
+        && abs((float) $precosSalvos['scale'] - 150.00) < 0.01;
+    if ($ehTabelaLegada) {
+        $precosSalvos = $precosPadrao;
+    }
 
     $precoDe = static function (string $slug) use ($precosPadrao, $precosSalvos): float {
         if (isset($precosSalvos[$slug]) && is_numeric($precosSalvos[$slug]) && (float) $precosSalvos[$slug] > 0) {
@@ -144,9 +151,9 @@ function pz_planos_catalogo(?array $saasCfg = null): array
             'slug' => 'pro',
             'nome' => 'Pro',
             'subtitulo' => 'Crescimento com cozinha e recuperação',
-            'publico' => 'Lojas em expansão até 300 pedidos/mês com Tela de Cozinha e recuperação básica.',
-            'badge' => 'Intermediário',
-            'recomendado' => false,
+            'publico' => 'O favorito das lojas: até 300 pedidos/mês com Tela de Cozinha, cupons e recuperação de carrinho.',
+            'badge' => 'Mais escolhido',
+            'recomendado' => true,
             'preco_mensal' => $pPro,
             'preco_anual' => $aPro,
             'preco_anual_mensal' => $amPro,
@@ -198,9 +205,9 @@ function pz_planos_catalogo(?array $saasCfg = null): array
             'slug' => 'scale',
             'nome' => 'Scale IA',
             'subtitulo' => 'Operação ilimitada + IA 24h + Topo das buscas',
-            'publico' => 'Foco principal: quem quer vender sem teto, recuperar clientes sumidos e dominar o bairro.',
-            'badge' => 'Recomendado · Foco Principal',
-            'recomendado' => true,
+            'publico' => 'Para operações maiores: pedidos e produtos ilimitados sem taxa por venda, IA 24h e gestão completa.',
+            'badge' => 'Completo + IA',
+            'recomendado' => false,
             'preco_mensal' => $pScale,
             'preco_anual' => $aScale,
             'preco_anual_mensal' => $amScale,
@@ -208,12 +215,12 @@ function pz_planos_catalogo(?array $saasCfg = null): array
             'boost_territorio' => 14,
             'selo_marketplace' => 'Oficial Scale IA',
             'limites' => [
-                'max_pedidos_mes' => 0, // ilimitado (franquia justa R$ 20.000/mês)
+                'max_pedidos_mes' => 0, // pedidos e produtos ilimitados (sem taxa por venda)
                 'max_produtos' => 0,
-                'max_recuperacoes_mes' => 0,
+                'max_recuperacoes_mes' => 1000, // até 1.000 disparos ativos WhatsApp/IA por mês inclusos
                 'max_funcionarios' => 0,
                 'max_unidades' => 1, // 1 unidade física = 1 assinatura
-                'franquia_justa_vendas_mes' => 20000.00,
+                'franquia_justa_vendas_mes' => 0,
             ],
             'recursos' => [
                 'vitrine_marketplace' => true,
@@ -242,9 +249,9 @@ function pz_planos_catalogo(?array $saasCfg = null): array
                 'multi_unidades' => true,
             ],
             'itens_destaque' => [
-                'Pedidos e produtos ILIMITADOS (franquia justa até R$ 20 mil/mês) · Taxa 0%',
+                'Pedidos e produtos ilimitados (sem taxa por venda)',
                 'Painel + Cozinha + Rastreio Motoboy + Selo Oficial no topo do bairro',
-                'Robô WhatsApp ilimitado (carrinhos + clientes sumidos + resumo segunda 10h)',
+                'Até 1.000 disparos ativos de WhatsApp/IA por mês inclusos (carrinhos, sumidos e resumo)',
                 'Agente IA 24h + Otimizador de descrições + Exportação CSV livre da base',
                 'Caixa/DRE, Estoque CMV, NFC-e, PDV e sincronização Matriz → Filiais (1 assinatura/unidade)',
             ],

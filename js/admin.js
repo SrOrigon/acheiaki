@@ -124,7 +124,7 @@ function iniciarCobrancaOnline(assinatura) {
     const btnAnual = document.getElementById('conta-ciclo-anual');
     const boxRede = document.getElementById('conta-rede-box');
 
-    let planoSelecionado = assinatura.plano_slug || 'scale';
+    let planoSelecionado = assinatura.plano_slug || 'pro';
     let cicloSelecionado = assinatura.ciclo === 'anual' ? 'anual' : 'mensal';
     let modoSelecionado = assinatura.modo_cobranca_preferido === 'avulso' ? 'avulso' : 'recorrente';
     let dadosAtual = assinatura;
@@ -194,13 +194,21 @@ function iniciarCobrancaOnline(assinatura) {
                 const subPreco = cicloSelecionado === 'anual'
                     ? 'Cobrado ' + fmtBrl(p.preco_anual) + '/ano'
                     : 'Sem fidelidade · 0% comissão';
-                return '<div data-escolher-plano="' + p.slug + '" style="cursor:pointer;border-radius:14px;padding:14px;background:' + (sel ? '#fff7ed' : '#fff')
-                    + ';border:' + (sel ? '2px solid #e85d04' : '1px solid #e2e8f0') + ';display:flex;flex-direction:column;gap:8px;position:relative;">'
+                const rec = !!p.recomendado;
+                const bordaCard = sel
+                    ? '2px solid #e85d04'
+                    : (rec ? '2px solid #4F46E5' : '1px solid #e2e8f0');
+                const fundoCard = sel
+                    ? '#fff7ed'
+                    : (rec ? '#f5f3ff' : '#fff');
+                return '<div data-escolher-plano="' + p.slug + '" style="cursor:pointer;border-radius:14px;padding:14px;background:' + fundoCard
+                    + ';border:' + bordaCard + ';display:flex;flex-direction:column;gap:8px;position:relative;'
+                    + (rec ? 'box-shadow:0 8px 22px rgba(79,70,229,0.12);' : '') + '">'
                     + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">'
                     + '<strong style="font-size:1.05rem;color:#231915;">' + p.nome + '</strong>'
                     + (atual
                         ? '<span style="font-size:0.72rem;background:#15803d;color:#fff;padding:3px 8px;border-radius:999px;font-weight:700;">Plano Atual</span>'
-                        : (p.badge ? '<span style="font-size:0.72rem;background:#ea580c;color:#fff;padding:3px 8px;border-radius:999px;font-weight:700;">' + p.badge + '</span>' : ''))
+                        : (p.badge ? '<span style="font-size:0.72rem;background:' + (rec ? '#4F46E5' : '#ea580c') + ';color:#fff;padding:3px 8px;border-radius:999px;font-weight:700;">' + p.badge + '</span>' : ''))
                     + '</div>'
                     + '<div style="font-size:1.45rem;font-weight:800;color:#e85d04;">' + fmtBrl(precoExib) + '<span style="font-size:0.78rem;font-weight:600;color:#64748b;">/mês</span></div>'
                     + '<div style="font-size:0.78rem;color:#64748b;margin-top:-4px;">' + subPreco + '</div>'
