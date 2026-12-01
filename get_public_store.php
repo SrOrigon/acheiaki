@@ -96,6 +96,22 @@ if (!is_string($json) || $json === '') {
         }
     }
 
+    $mpPub = [
+        'ativo' => false,
+        'pix_online' => false,
+        'checkout_pro' => false,
+        'cartao_transparente' => false,
+        'parcelas_max' => 6,
+        'public_key' => '',
+        'modo_teste' => false,
+    ];
+    if (is_file(__DIR__ . '/mercadopago_lib.php')) {
+        require_once __DIR__ . '/mercadopago_lib.php';
+        if (function_exists('pz_mp_config_publica')) {
+            $mpPub = pz_mp_config_publica($tenant);
+        }
+    }
+
     $payload = [
         'success' => true,
         'tenant' => $tenant,
@@ -106,6 +122,7 @@ if (!is_string($json) || $json === '') {
         'loja_bloqueada' => $bloqueada,
         'shadowban' => $bloqueada,
         'wpp_api' => $wppPub,
+        'mp_api' => $mpPub,
     ];
 
     $json = json_encode($payload, JSON_UNESCAPED_UNICODE);

@@ -6,11 +6,12 @@
  */
 require_once __DIR__ . '/tenant_init.php';
 require_once __DIR__ . '/saas_lib.php';
+require_once __DIR__ . '/mercadopago_lib.php';
 require_once __DIR__ . '/queue_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-if (!pedidozap_limite_requisicao('mp_webhook', 60, 60)) {
+if (!pedidozap_limite_requisicao('mp_webhook', 120, 60)) {
     http_response_code(429);
     echo json_encode(['success' => false, 'message' => 'Limite de requisições excedido.'], JSON_UNESCAPED_UNICODE);
     exit;
@@ -22,12 +23,27 @@ if (!is_array($body)) {
     $body = [];
 }
 
+$tenantHint = preg_replace('/[^a-z0-9_-]/i', '', (string) ($_GET['tenant'] ?? ''));
 $tipo = (string) ($body['type'] ?? $body['topic'] ?? $_GET['type'] ?? $_GET['topic'] ?? '');
 $id = (string) ($body['data']['id'] ?? $_GET['data_id'] ?? $_GET['id'] ?? '');
 $id = preg_replace('/[^A-Za-z0-9_-]/', '', $id);
+$idLower = strtolower($id);
 
-$webhookSecret = function_exists('pz_db_env_val') ? trim((string) pz_db_env_val('ACHEIAKI_MP_WEBHOOK_SECRET')) : trim((string) (getenv('ACHEIAKI_MP_WEBHOOK_SECRET') ?: ''));
-if ($webhookSecret !== '') {
+$saasCfg = pedidozap_saas_config();
+$secrets = [];
+$platSec = trim((string) ($saasCfg['mp_webhook_secret'] ?? ''));
+if ($platSec !== '') {
+    $secrets[] = $platSec;
+}
+if ($tenantHint !== '') {
+    $credLoja = pz_mp_resolver_credenciais($tenantHint);
+    $lojaSec = trim((string) ($credLoja['webhook_secret'] ?? ''));
+    if ($lojaSec !== '' && !in_array($lojaSec, $secrets, true)) {
+        $secrets[] = $lojaSec;
+    }
+}
+
+if (!empty($secrets)) {
     $sigHeader = trim((string) ($_SERVER['HTTP_X_SIGNATURE'] ?? ''));
     $reqIdHeader = trim((string) ($_SERVER['HTTP_X_REQUEST_ID'] ?? ''));
     $sigOk = false;
@@ -44,13 +60,21 @@ if ($webhookSecret !== '') {
                 }
             }
         }
-        if ($ts !== '' && $v1 !== '') {
-            $manifest = "id:{$id};request-id:{$reqIdHeader};ts:{$ts};";
-            $calcMp = hash_hmac('sha256', $manifest, $webhookSecret);
-            $sigOk = hash_equals($calcMp, $v1);
-        } elseif (preg_match('/^[a-f0-9]{64}$/i', $sigHeader)) {
-            $calcRaw = hash_hmac('sha256', $rawBody, $webhookSecret);
-            $sigOk = hash_equals($calcRaw, strtolower($sigHeader));
+        foreach ($secrets as $secItem) {
+            if ($ts !== '' && $v1 !== '') {
+                $manifestLower = "id:{$idLower};request-id:{$reqIdHeader};ts:{$ts};";
+                $manifestOrig = "id:{$id};request-id:{$reqIdHeader};ts:{$ts};";
+                if (hash_equals(hash_hmac('sha256', $manifestLower, $secItem), $v1)
+                    || hash_equals(hash_hmac('sha256', $manifestOrig, $secItem), $v1)) {
+                    $sigOk = true;
+                    break;
+                }
+            } elseif (preg_match('/^[a-f0-9]{64}$/i', $sigHeader)) {
+                if (hash_equals(hash_hmac('sha256', $rawBody, $secItem), strtolower($sigHeader))) {
+                    $sigOk = true;
+                    break;
+                }
+            }
         }
     }
     if (!$sigOk) {
@@ -71,7 +95,11 @@ if ($id !== '') {
         $jobId = pz_queue_push('mp.sync_subscription', ['kind' => 'authorized_payment', 'id' => $id], 'default');
         $resultado = ['success' => true, 'queued' => true, 'job_id' => $jobId];
     } elseif ($tipo === 'payment' || strpos($tipo, 'payment') !== false) {
-        $jobId = pz_queue_push('mp.sync_payment', ['id' => $id], 'default');
+        if ($tenantHint !== '') {
+            $jobId = pz_queue_push('mp.sync_order_payment', ['id' => $id, 'tenant' => $tenantHint], $tenantHint);
+        } else {
+            $jobId = pz_queue_push('mp.sync_payment', ['id' => $id], 'default');
+        }
         $resultado = ['success' => true, 'queued' => true, 'job_id' => $jobId];
     }
 }

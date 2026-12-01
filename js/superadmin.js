@@ -229,9 +229,29 @@
         document.getElementById('saas-mp-token').placeholder = saas.mp_configurado
             ? 'Token salvo (termina em ' + saas.mp_token_final + '). Deixe vazio para manter.'
             : 'APP_USR-...';
+        const pkEl = document.getElementById('saas-mp-public-key');
+        if (pkEl) pkEl.value = saas.mp_public_key || '';
+        const whEl = document.getElementById('saas-mp-webhook-secret');
+        if (whEl) {
+            whEl.value = '';
+            whEl.placeholder = saas.mp_webhook_secret_configurado
+                ? 'Segredo salvo com segurança. Deixe vazio para manter.'
+                : 'Segredo HMAC do painel Mercado Pago';
+        }
+        const cidEl = document.getElementById('saas-mp-client-id');
+        if (cidEl) cidEl.value = saas.mp_client_id || '';
+        const csecEl = document.getElementById('saas-mp-client-secret');
+        if (csecEl) {
+            csecEl.value = '';
+            csecEl.placeholder = saas.mp_client_configurado
+                ? 'Client Secret salvo. Deixe vazio para manter.'
+                : 'Secret do aplicativo MP';
+        }
         document.getElementById('saas-webhook').textContent = saas.webhook_url || '';
+        const redEl = document.getElementById('saas-mp-redirect-uri');
+        if (redEl) redEl.textContent = saas.oauth_redirect_uri || '';
         const texto = saas.mp_configurado
-            ? 'Mercado Pago conectado' + (saas.mp_modo_teste ? ' (MODO TESTE: cobranças não são reais)' : '') + ' — cobrança ativa para os 3 planos (Essencial, Pro e Enterprise).'
+            ? 'Mercado Pago conectado' + (saas.mp_modo_teste ? ' (MODO TESTE: cobranças não são reais)' : '') + (saas.mp_webhook_secret_configurado ? ' · Webhook HMAC ativo' : ' · Webhook sem segredo HMAC') + ' — cobrança ativa para os planos.'
             : 'Mercado Pago ainda não conectado: os lojistas verão a tabela de planos, mas sem botão de pagamento online.';
         document.getElementById('saas-mp-status').textContent = texto;
     }
@@ -423,13 +443,38 @@
                 dias_teste_gratis: Math.min(30, Math.max(1, Number(((document.getElementById('saas-dias-teste') || {}).value || 30)))),
                 tolerancia_atraso_dias: Math.min(2, Math.max(0, Number(((document.getElementById('saas-tolerancia-dias') || {}).value != null ? document.getElementById('saas-tolerancia-dias').value : 2)))),
                 multa_reativacao_pct: Math.min(10, Math.max(0, Number(((document.getElementById('saas-multa-reativacao') || {}).value != null ? document.getElementById('saas-multa-reativacao').value : 10)))),
-                mp_access_token: ((document.getElementById('saas-mp-token') || {}).value || '').trim()
+                mp_access_token: ((document.getElementById('saas-mp-token') || {}).value || '').trim(),
+                mp_public_key: ((document.getElementById('saas-mp-public-key') || {}).value || '').trim(),
+                mp_webhook_secret: ((document.getElementById('saas-mp-webhook-secret') || {}).value || '').trim(),
+                mp_client_id: ((document.getElementById('saas-mp-client-id') || {}).value || '').trim(),
+                mp_client_secret: ((document.getElementById('saas-mp-client-secret') || {}).value || '').trim()
             }
         }).then((data) => {
             if (data.saas) mostrarCobranca(data.saas);
             alert(data.success ? 'Configurações salvas.' : 'Falha ao salvar.');
         });
     });
+
+    const btnMpTest = document.getElementById('btn-saas-mp-testar');
+    if (btnMpTest) {
+        btnMpTest.addEventListener('click', () => {
+            const msgEl = document.getElementById('saas-mp-teste-msg');
+            if (msgEl) { msgEl.style.color = '#475569'; msgEl.textContent = 'Testando conexão com api.mercadopago.com...'; }
+            const tokInput = ((document.getElementById('saas-mp-token') || {}).value || '').trim();
+            fetch('mercadopago_api.php?action=testar_conexao_plataforma', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ auth: credenciais(), access_token: tokInput })
+            }).then((r) => r.json()).then((res) => {
+                if (msgEl) {
+                    msgEl.style.color = res.success ? '#15803d' : '#b91c1c';
+                    msgEl.textContent = res.message || (res.success ? 'Conectado!' : 'Falha na conexão.');
+                }
+            }).catch(() => {
+                if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = 'Erro de rede ao testar Mercado Pago.'; }
+            });
+        });
+    }
 
     document.getElementById('tabela-lojas').addEventListener('click', (evento) => {
         const botao = evento.target.closest('button');

@@ -4,7 +4,7 @@
  * - API pública get_public_store.php em Network-First com fallback em cache por tenant
  * - Imagens de pratos/logos em Cache-First com atualização em segundo plano
  */
-const CACHE_NAME = 'acheiaki-app-v28';
+const CACHE_NAME = 'acheiaki-app-v29';
 const SHELL_ASSETS = [
   'index.html',
   'categoria.html',
@@ -20,6 +20,7 @@ const SHELL_ASSETS = [
   'js/offline-cache.js',
   'js/rastreio-cache.js',
   'js/wpp-chat-cliente.js',
+  'js/mp-checkout.js',
   'js/rastreio.js',
   'js/realtime-client.js',
   'js/native-bridge.js',

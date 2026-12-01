@@ -135,11 +135,20 @@
                 <div><label for="saas-dias-teste">Dias grátis no trial Scale IA (padrão 30)</label><input id="saas-dias-teste" type="number" min="1" max="30" value="30" placeholder="30"></div>
                 <div><label for="saas-tolerancia-dias">Tolerância de atraso antes do Shadowban (máx. 2 dias)</label><input id="saas-tolerancia-dias" type="number" min="0" max="2" value="2" placeholder="2"></div>
                 <div><label for="saas-multa-reativacao">Encargo de reativação após 2 dias (%)</label><input id="saas-multa-reativacao" type="number" min="0" max="10" step="0.5" value="10" placeholder="10"></div>
-                <div style="grid-column:1/-1;"><label for="saas-mp-token">Access Token de produção do Mercado Pago</label><input id="saas-mp-token" type="password" autocomplete="off" placeholder="APP_USR-..."></div>
+                <div style="grid-column:1/-1;"><label for="saas-mp-token">Access Token de produção do Mercado Pago (privado — fica criptografado no servidor)</label><input id="saas-mp-token" type="password" autocomplete="off" placeholder="APP_USR-..."></div>
+                <div><label for="saas-mp-public-key">Public Key do Mercado Pago (Checkout Transparente)</label><input id="saas-mp-public-key" type="text" autocomplete="off" placeholder="APP_USR-..."></div>
+                <div><label for="saas-mp-webhook-secret">Assinatura secreta do Webhook (x-signature)</label><input id="saas-mp-webhook-secret" type="password" autocomplete="off" placeholder="Segredo HMAC do painel MP"></div>
+                <div><label for="saas-mp-client-id">Client ID OAuth (opcional · para lojistas conectarem em 1 clique)</label><input id="saas-mp-client-id" type="text" autocomplete="off" placeholder="ID do aplicativo MP"></div>
+                <div><label for="saas-mp-client-secret">Client Secret OAuth (privado · criptografado)</label><input id="saas-mp-client-secret" type="password" autocomplete="off" placeholder="Secret do aplicativo MP"></div>
             </div>
             <p id="saas-mp-status" style="font-size:0.95em;"></p>
             <p style="font-size:0.9em;">URL de notificações (cole em Mercado Pago &gt; Suas integrações &gt; Webhooks, eventos <strong>Planos e assinaturas</strong> e <strong>Pagamentos / Checkout</strong>):<br><code id="saas-webhook"></code></p>
-            <p><button id="btn-saas" type="button">Salvar atendimento e cobrança</button></p>
+            <p style="font-size:0.88em;color:#475569;">Redirect URI OAuth (opcional, para conectar contas de lojistas): <code id="saas-mp-redirect-uri"></code></p>
+            <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button id="btn-saas" type="button">Salvar atendimento e cobrança</button>
+                <button id="btn-saas-mp-testar" type="button" style="background:#0f766e;">Testar conexão Mercado Pago</button>
+            </p>
+            <p id="saas-mp-teste-msg" style="font-size:0.9em;font-weight:700;margin-top:6px;"></p>
         </section>
         <section class="card">
             <h2>Integrações (CNPJ, Google Maps e Motor do Agente IA)</h2>

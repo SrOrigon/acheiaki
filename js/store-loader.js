@@ -65,6 +65,9 @@
         if (!ehInterno && !global.AcheIAkiWppCliente) {
             tarefas.push(loadScript('js/wpp-chat-cliente.js?v=' + v).catch((e) => console.warn(e)));
         }
+        if (!ehInterno && !/rastreio/.test(arquivo) && !global.AcheIAkiMpCheckout) {
+            tarefas.push(loadScript('js/mp-checkout.js?v=' + v).catch((e) => console.warn(e)));
+        }
         if (tarefas.length) await Promise.all(tarefas);
     }
 
@@ -255,6 +258,7 @@
         setGlobals(data.config || {}, data.cardapio || DEFAULT_CARDAPIO);
         global.PedidoZapStore.assinatura = data.assinatura || null;
         global.PedidoZapStore.wppApi = data.wpp_api || null;
+        global.PedidoZapStore.mpApi = data.mp_api || null;
         global.PedidoZapStore.lojaBloqueada = !!data.loja_bloqueada;
         global.PedidoZapStore.offline = !!data.offline;
         const arquivoAtualPub = (global.location.pathname.split('/').pop() || 'index.html');
@@ -293,6 +297,7 @@
                 if (offlineSnap && offlineSnap.config && offlineSnap.cardapio) {
                     setGlobals(offlineSnap.config, offlineSnap.cardapio);
                     global.PedidoZapStore.assinatura = offlineSnap.assinatura || null;
+                    global.PedidoZapStore.mpApi = offlineSnap.mp_api || null;
                     global.PedidoZapStore.lojaBloqueada = !!offlineSnap.loja_bloqueada;
                     global.PedidoZapStore.offline = true;
                     publishStore();

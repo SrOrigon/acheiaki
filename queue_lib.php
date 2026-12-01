@@ -325,6 +325,16 @@ function pz_queue_executar_job(array $job)
             }
             return ['success' => true];
 
+        case 'mp.sync_order_payment':
+            require_once __DIR__ . '/mercadopago_lib.php';
+            if (!empty($payload['id'])) {
+                return pz_mp_sincronizar_pagamento_pedido(
+                    (string) $payload['id'],
+                    (string) ($payload['tenant'] ?? '')
+                );
+            }
+            return ['success' => true];
+
         default:
             return ['success' => true, 'ignored' => true];
     }

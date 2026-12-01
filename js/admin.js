@@ -1677,6 +1677,7 @@ function ligarWhiteLabel() {
         if (volta) volta.style.display = 'block';
     }
     iniciarCobrancaOnline(assinatura);
+    iniciarMercadoPagoAdmin(ctx);
 
     const faixas = document.getElementById('input-faixas');
     if (faixas) {
@@ -2518,4 +2519,188 @@ function ligarWhiteLabel() {
         const btn = document.getElementById(id);
         if (btn) btn.addEventListener('click', () => restaurar(mapReset[id]));
     });
+}
+
+function iniciarMercadoPagoAdmin(ctx) {
+    const card = document.getElementById('mp-admin-card');
+    if (!card || card.dataset.mpBound) return;
+    card.dataset.mpBound = '1';
+
+    const urlApi = (acao) => {
+        const p = 'mercadopago_api.php?action=' + encodeURIComponent(acao);
+        return (typeof TENANT !== 'undefined' && TENANT.apiUrl) ? TENANT.apiUrl(p) : p;
+    };
+    const msgEl = document.getElementById('mp-admin-msg');
+    const badgeEl = document.getElementById('mp-admin-badge');
+    const chkAtivo = document.getElementById('chk-mp-ativo');
+    const selModo = document.getElementById('sel-mp-modo');
+    const selParcelas = document.getElementById('sel-mp-parcelas');
+    const chkPix = document.getElementById('chk-mp-pix');
+    const chkPro = document.getElementById('chk-mp-pro');
+    const chkCartao = document.getElementById('chk-mp-cartao');
+    const inpPk = document.getElementById('input-mp-public-key');
+    const inpTok = document.getElementById('input-mp-access-token');
+    const inpWh = document.getElementById('input-mp-webhook-secret');
+    const wrapProp = document.getElementById('mp-credenciais-proprias');
+    const whUrlEl = document.getElementById('mp-loja-webhook-url');
+    const btnSalvar = document.getElementById('btn-mp-salvar');
+    const btnTestar = document.getElementById('btn-mp-testar');
+    const btnOauth = document.getElementById('btn-mp-oauth');
+    const btnRemover = document.getElementById('btn-mp-remover');
+
+    function setMsg(texto, tipo) {
+        if (!msgEl) return;
+        msgEl.style.color = tipo === 'err' ? '#b91c1c' : (tipo === 'ok' ? '#15803d' : '#475569');
+        msgEl.textContent = texto || '';
+    }
+
+    function aplicarConfigNaTela(c) {
+        if (!c) return;
+        if (chkAtivo) chkAtivo.checked = !!c.ativo;
+        if (selModo) {
+            selModo.value = c.modo_credencial || 'proprio';
+            const optPlat = selModo.querySelector('option[value="plataforma"]');
+            if (optPlat) {
+                optPlat.disabled = !c.plataforma_disponivel;
+                optPlat.textContent = c.plataforma_disponivel
+                    ? 'Conta da Plataforma AcheIAki (pronta)'
+                    : 'Conta da Plataforma AcheIAki (não configurada no SuperAdmin)';
+            }
+        }
+        if (selParcelas && c.parcelas_max) selParcelas.value = String(c.parcelas_max);
+        if (chkPix) chkPix.checked = c.aceita_pix_online !== false;
+        if (chkPro) chkPro.checked = c.aceita_checkout_pro !== false;
+        if (chkCartao) chkCartao.checked = !!c.aceita_cartao_transparente;
+        if (inpPk) inpPk.value = c.public_key || '';
+        if (inpTok) {
+            inpTok.value = '';
+            inpTok.placeholder = c.token_configurado
+                ? 'Access Token salvo (final ' + c.token_final + '). Deixe vazio para manter.'
+                : 'APP_USR-... ou TEST-...';
+        }
+        if (inpWh) {
+            inpWh.value = '';
+            inpWh.placeholder = c.webhook_secret_configurado
+                ? 'Segredo HMAC salvo com segurança. Deixe vazio para manter.'
+                : 'Cole a chave secreta gerada em Webhooks no painel MP';
+        }
+        if (wrapProp && selModo) {
+            wrapProp.style.display = selModo.value === 'plataforma' ? 'none' : 'grid';
+        }
+        if (whUrlEl) whUrlEl.textContent = c.webhook_url || '';
+        if (btnOauth) btnOauth.hidden = !c.oauth_habilitado;
+        if (badgeEl) {
+            if (c.ativo && c.credenciais_prontas) {
+                badgeEl.style.background = '#DCFCE7';
+                badgeEl.style.color = '#166534';
+                badgeEl.textContent = c.modo_teste ? 'Ativo (Modo Teste)' : 'Ativo · Online';
+            } else if (c.credenciais_prontas) {
+                badgeEl.style.background = '#FEF3C7';
+                badgeEl.style.color = '#92400E';
+                badgeEl.textContent = 'Chaves prontas (desativado)';
+            } else {
+                badgeEl.style.background = '#E2E8F0';
+                badgeEl.style.color = '#334155';
+                badgeEl.textContent = 'Aguardando chaves';
+            }
+        }
+    }
+
+    async function callMp(acao, extra) {
+        const res = await fetch(urlApi(acao), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({
+                auth: { user: ctx.credenciais.user, pass: ctx.credenciais.pass },
+                tenant: ctx.tenant
+            }, extra || {}))
+        });
+        return res.json();
+    }
+
+    if (selModo) {
+        selModo.addEventListener('change', () => {
+            if (wrapProp) wrapProp.style.display = selModo.value === 'plataforma' ? 'none' : 'grid';
+        });
+    }
+
+    if (btnSalvar) {
+        btnSalvar.addEventListener('click', async () => {
+            setMsg('Salvando com criptografia no servidor...', 'info');
+            try {
+                const payload = {
+                    ativo: !!(chkAtivo && chkAtivo.checked),
+                    modo_credencial: selModo ? selModo.value : 'proprio',
+                    parcelas_max: selParcelas ? Number(selParcelas.value || 6) : 6,
+                    aceita_pix_online: !!(chkPix && chkPix.checked),
+                    aceita_checkout_pro: !!(chkPro && chkPro.checked),
+                    aceita_cartao_transparente: !!(chkCartao && chkCartao.checked),
+                    public_key: inpPk ? inpPk.value.trim() : ''
+                };
+                const tok = inpTok ? inpTok.value.trim() : '';
+                const wh = inpWh ? inpWh.value.trim() : '';
+                if (tok) payload.access_token = tok;
+                if (wh) payload.webhook_secret = wh;
+
+                const d = await callMp('salvar_config', { config: payload });
+                if (d.config) aplicarConfigNaTela(d.config);
+                setMsg(d.message || (d.success ? 'Configurações salvas.' : 'Erro ao salvar.'), d.success ? 'ok' : 'err');
+                if (d.success && ctx.toast) ctx.toast('Mercado Pago salvo com segurança!', 'success');
+            } catch (e) {
+                setMsg('Falha de rede ao salvar Mercado Pago.', 'err');
+            }
+        });
+    }
+
+    if (btnTestar) {
+        btnTestar.addEventListener('click', async () => {
+            setMsg('Testando credenciais em api.mercadopago.com...', 'info');
+            try {
+                const tok = inpTok ? inpTok.value.trim() : '';
+                const d = await callMp('testar_conexao', tok ? { access_token: tok } : {});
+                setMsg(d.message || (d.success ? 'Conectado!' : 'Falha na conexão.'), d.success ? 'ok' : 'err');
+            } catch (e) {
+                setMsg('Erro de comunicação ao testar conexão.', 'err');
+            }
+        });
+    }
+
+    if (btnOauth) {
+        btnOauth.addEventListener('click', async () => {
+            try {
+                const d = await callMp('oauth_url');
+                if (d.success && d.url) {
+                    window.location.href = d.url;
+                } else {
+                    setMsg(d.message || 'OAuth indisponível.', 'err');
+                }
+            } catch (e) {
+                setMsg('Erro ao iniciar autorização OAuth.', 'err');
+            }
+        });
+    }
+
+    if (btnRemover) {
+        btnRemover.addEventListener('click', async () => {
+            if (!confirm('Deseja remover as chaves do Mercado Pago desta loja e desativar o pagamento online?')) return;
+            try {
+                const d = await callMp('remover_credenciais');
+                if (d.config) aplicarConfigNaTela(d.config);
+                setMsg(d.message || 'Credenciais removidas.', d.success ? 'ok' : 'err');
+            } catch (e) {
+                setMsg('Erro ao remover credenciais.', 'err');
+            }
+        });
+    }
+
+    callMp('obter_config').then((d) => {
+        if (d && d.success && d.config) {
+            aplicarConfigNaTela(d.config);
+        }
+        try {
+            if (new URLSearchParams(window.location.search).get('mp_oauth') === 'ok') {
+                setMsg('Conta Mercado Pago conectada via OAuth com sucesso!', 'ok');
+            }
+        } catch (e) {}
+    }).catch(() => {});
 }

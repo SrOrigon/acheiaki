@@ -29,7 +29,7 @@ if (!$found || !pz_pode_ver_pedido($found, $codigo, $chave)) {
 }
 
 $orderUpdatedAt = (string) ($found['updated_at'] ?? $found['timestamp'] ?? '');
-$etagPed = '"' . sha1($id . '|' . $orderUpdatedAt . '|' . ($found['status'] ?? '') . '|' . json_encode($found['location'] ?? null)) . '"';
+$etagPed = '"' . sha1($id . '|' . $orderUpdatedAt . '|' . ($found['status'] ?? '') . '|' . ($found['pagamento_status'] ?? '') . '|' . (!empty($found['pago']) ? '1' : '0') . '|' . json_encode($found['location'] ?? null)) . '"';
 header('ETag: ' . $etagPed);
 if (trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etagPed) {
     http_response_code(304);
@@ -62,6 +62,17 @@ echo json_encode([
         'frete_detalhe' => $found['frete_detalhe'] ?? '',
         'total' => $found['total'] ?? 0,
         'pagamento' => $found['pagamento'] ?? 'N/A',
+        'pagamento_online' => !empty($found['pagamento_online']),
+        'pagamento_gateway' => $found['pagamento_gateway'] ?? '',
+        'pagamento_metodo' => $found['pagamento_metodo'] ?? '',
+        'pagamento_status' => $found['pagamento_status'] ?? '',
+        'pago' => !empty($found['pago']),
+        'mp_payment_id' => $found['mp_payment_id'] ?? '',
+        'mp_qr_code' => $found['mp_qr_code'] ?? '',
+        'mp_qr_code_base64' => $found['mp_qr_code_base64'] ?? '',
+        'mp_ticket_url' => $found['mp_ticket_url'] ?? '',
+        'mp_init_point' => $found['mp_init_point'] ?? '',
+        'mp_expires_at' => $found['mp_expires_at'] ?? '',
         'troco' => $found['troco'] ?? '',
         'observacao' => $found['observacao'] ?? '',
         'itens' => $found['itens'] ?? [],

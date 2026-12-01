@@ -217,15 +217,47 @@ function pedidozap_saas_config()
         'tolerancia_atraso_dias' => 2,
         'multa_reativacao_pct' => 10,
         'mp_access_token' => '',
+        'mp_public_key' => '',
+        'mp_webhook_secret' => '',
+        'mp_client_id' => '',
+        'mp_client_secret' => '',
+        'mp_redirect_uri' => '',
     ], $data);
     $cfg['planos_precos'] = array_merge(pz_planos_precos_padrao(), is_array($cfg['planos_precos'] ?? null) ? $cfg['planos_precos'] : []);
     $cfg['dias_teste_gratis'] = max(1, min(30, (int) ($cfg['dias_teste_gratis'] ?? 30)));
     $cfg['tolerancia_atraso_dias'] = max(0, min(2, (int) ($cfg['tolerancia_atraso_dias'] ?? 2)));
     $cfg['multa_reativacao_pct'] = max(0, min(10, round((float) ($cfg['multa_reativacao_pct'] ?? 10), 2)));
 
+    $cfg['mp_access_token'] = pedidozap_descriptografar_segredo($cfg['mp_access_token'] ?? '');
+    $cfg['mp_webhook_secret'] = pedidozap_descriptografar_segredo($cfg['mp_webhook_secret'] ?? '');
+    $cfg['mp_client_secret'] = pedidozap_descriptografar_segredo($cfg['mp_client_secret'] ?? '');
+    $cfg['mp_public_key'] = trim((string) ($cfg['mp_public_key'] ?? ''));
+    $cfg['mp_client_id'] = trim((string) ($cfg['mp_client_id'] ?? ''));
+    $cfg['mp_redirect_uri'] = trim((string) ($cfg['mp_redirect_uri'] ?? ''));
+
     $envMp = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_MP_ACCESS_TOKEN') : '';
     if ($envMp !== '') {
         $cfg['mp_access_token'] = $envMp;
+    }
+    $envPk = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_MP_PUBLIC_KEY') : '';
+    if ($envPk !== '') {
+        $cfg['mp_public_key'] = $envPk;
+    }
+    $envWh = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_MP_WEBHOOK_SECRET') : '';
+    if ($envWh !== '') {
+        $cfg['mp_webhook_secret'] = $envWh;
+    }
+    $envCid = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_MP_CLIENT_ID') : '';
+    if ($envCid !== '') {
+        $cfg['mp_client_id'] = $envCid;
+    }
+    $envCsec = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_MP_CLIENT_SECRET') : '';
+    if ($envCsec !== '') {
+        $cfg['mp_client_secret'] = $envCsec;
+    }
+    $envRuri = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_MP_REDIRECT_URI') : '';
+    if ($envRuri !== '') {
+        $cfg['mp_redirect_uri'] = $envRuri;
     }
     $envDpo = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_DPO_EMAIL') : '';
     if ($envDpo !== '') {
@@ -238,16 +270,57 @@ function pedidozap_saas_config()
     return $cfg;
 }
 
-/** Versão da configuração que pode ir para o navegador do master: nunca devolve o token. */
+function pedidozap_criptografar_segredo($valor)
+{
+    $limpo = trim((string) $valor);
+    if ($limpo === '' || strpos($limpo, 'enc:v1:') === 0) {
+        return $limpo;
+    }
+    if (function_exists('openssl_encrypt') && function_exists('random_bytes')) {
+        $chave = hash('sha256', 'mp-aes256:' . pedidozap_app_secret(), true);
+        $iv = random_bytes(12);
+        $tag = '';
+        $cif = @openssl_encrypt($limpo, 'aes-256-gcm', $chave, OPENSSL_RAW_DATA, $iv, $tag);
+        if ($cif !== false && $tag !== '') {
+            return 'enc:v1:' . base64_encode($iv . $tag . $cif);
+        }
+    }
+    return $limpo;
+}
+
+function pedidozap_descriptografar_segredo($valor)
+{
+    $txt = trim((string) $valor);
+    if ($txt === '' || strpos($txt, 'enc:v1:') !== 0) {
+        return $txt;
+    }
+    if (!function_exists('openssl_decrypt')) {
+        return '';
+    }
+    $raw = base64_decode(substr($txt, 7), true);
+    if ($raw === false || strlen($raw) <= 28) {
+        return '';
+    }
+    $chave = hash('sha256', 'mp-aes256:' . pedidozap_app_secret(), true);
+    $dec = @openssl_decrypt(substr($raw, 28), 'aes-256-gcm', $chave, OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
+    return $dec === false ? '' : trim((string) $dec);
+}
+
+/** Versão da configuração que pode ir para o navegador do master: nunca devolve tokens ou segredos. */
 function pedidozap_saas_config_publica()
 {
     $saas = pedidozap_saas_config();
     $token = (string) ($saas['mp_access_token'] ?? '');
-    unset($saas['mp_access_token']);
+    $whSec = (string) ($saas['mp_webhook_secret'] ?? '');
+    $cSec = (string) ($saas['mp_client_secret'] ?? '');
+    unset($saas['mp_access_token'], $saas['mp_webhook_secret'], $saas['mp_client_secret']);
     $saas['mp_configurado'] = $token !== '';
     $saas['mp_token_final'] = $token !== '' ? substr($token, -4) : '';
     $saas['mp_modo_teste'] = strpos($token, 'TEST-') === 0;
+    $saas['mp_webhook_secret_configurado'] = $whSec !== '';
+    $saas['mp_client_configurado'] = trim((string) ($saas['mp_client_id'] ?? '')) !== '' && $cSec !== '';
     $saas['webhook_url'] = pedidozap_base_url() . '/mp_webhook.php';
+    $saas['oauth_redirect_uri'] = pedidozap_base_url() . '/mercadopago_api.php?action=oauth_callback';
     $saas['planos_catalogo'] = array_values(pz_planos_catalogo($saas));
     return $saas;
 }
@@ -315,10 +388,39 @@ function pedidozap_salvar_saas_config(array $config)
     }
     $token = trim((string) ($config['mp_access_token'] ?? ''));
     if ($token !== '') {
-        $atual['mp_access_token'] = $token;
+        $atual['mp_access_token'] = pedidozap_criptografar_segredo($token);
+    } elseif (!empty($atual['mp_access_token'])) {
+        $atual['mp_access_token'] = pedidozap_criptografar_segredo($atual['mp_access_token']);
     }
     if (!empty($config['mp_remover_token'])) {
         $atual['mp_access_token'] = '';
+    }
+    if (array_key_exists('mp_public_key', $config)) {
+        $atual['mp_public_key'] = preg_replace('/[^a-zA-Z0-9_-]/', '', trim((string) $config['mp_public_key']));
+    }
+    $whSec = trim((string) ($config['mp_webhook_secret'] ?? ''));
+    if ($whSec !== '') {
+        $atual['mp_webhook_secret'] = pedidozap_criptografar_segredo($whSec);
+    } elseif (!empty($atual['mp_webhook_secret'])) {
+        $atual['mp_webhook_secret'] = pedidozap_criptografar_segredo($atual['mp_webhook_secret']);
+    }
+    if (!empty($config['mp_remover_webhook_secret'])) {
+        $atual['mp_webhook_secret'] = '';
+    }
+    if (array_key_exists('mp_client_id', $config)) {
+        $atual['mp_client_id'] = preg_replace('/[^a-zA-Z0-9_-]/', '', trim((string) $config['mp_client_id']));
+    }
+    $cSec = trim((string) ($config['mp_client_secret'] ?? ''));
+    if ($cSec !== '') {
+        $atual['mp_client_secret'] = pedidozap_criptografar_segredo($cSec);
+    } elseif (!empty($atual['mp_client_secret'])) {
+        $atual['mp_client_secret'] = pedidozap_criptografar_segredo($atual['mp_client_secret']);
+    }
+    if (array_key_exists('mp_redirect_uri', $config)) {
+        $rUri = trim((string) $config['mp_redirect_uri']);
+        if ($rUri === '' || preg_match('#^https://#i', $rUri)) {
+            $atual['mp_redirect_uri'] = $rUri;
+        }
     }
     $anterior = Database::getTenant();
     try {
@@ -731,6 +833,8 @@ function pedidozap_mp_request($metodo, $caminho, $corpo = null)
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 8,
         CURLOPT_TIMEOUT => 20,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_HTTPHEADER => $headers,
     ]);
     if ($corpo !== null) {
@@ -992,6 +1096,15 @@ function pedidozap_mp_sincronizar_pagamento($paymentId, $slugEsperado = null)
     $planoPag = (string) ($metaPag['plano'] ?? '');
     $cicloPag = (string) ($metaPag['ciclo'] ?? '');
     $encargoPctPag = isset($metaPag['encargo_pct']) ? (float) $metaPag['encargo_pct'] : null;
+
+    if (strpos($extRef, 'ord|') === 0) {
+        if (is_file(__DIR__ . '/mercadopago_lib.php')) {
+            require_once __DIR__ . '/mercadopago_lib.php';
+            if (function_exists('pz_mp_sincronizar_pagamento_pedido')) {
+                return pz_mp_sincronizar_pagamento_pedido((string) $paymentId, (string) ($slugEsperado ?? ''));
+            }
+        }
+    }
 
     if (strpos($extRef, 'pay|') === 0) {
         $partes = explode('|', $extRef);

@@ -52,6 +52,7 @@ echo "Disallow: /pdv_api.php\n";
 echo "Disallow: /fiscal_api.php\n";
 echo "Disallow: /push_api.php\n";
 echo "Disallow: /realtime_events.php\n";
+echo "Disallow: /mercadopago_api.php\n";
 echo "Disallow: /mp_webhook.php\n";
 echo "Disallow: /verificar_sistema.php\n";
 echo "Disallow: /go_live_smoke.php\n";
