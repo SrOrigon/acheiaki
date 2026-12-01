@@ -107,7 +107,7 @@
             adicionarOpcao('pagamento-mp-cartao', 'Cartão Online (Mercado Pago)', 'cartao_transparente', 'fa-solid fa-credit-card', 'Cartão Online', 'Transparente · Na hora');
         }
         if (mp.checkout_pro) {
-            adicionarOpcao('pagamento-mp-pro', 'Mercado Pago (Checkout Pro)', 'checkout_pro', 'fa-solid fa-shield-halved', 'Cartão / Mercado Pago', 'Checkout Pro');
+            adicionarOpcao('pagamento-mp-pro', 'Mercado Pago (Checkout Pro)', 'checkout_pro', 'fa-solid fa-shield-halved', 'Pagar Online (Mercado Pago)', 'Cartão, PIX e Saldo · Checkout Pro');
         }
         if (mp.pix_online) {
             adicionarOpcao('pagamento-mp-pix', 'PIX Online (Mercado Pago)', 'pix_online', 'fa-solid fa-qrcode', 'PIX Online', 'QR Code na hora');
@@ -278,12 +278,25 @@
                 body: JSON.stringify({ order_id: orderId, codigo: codigo })
             }).then((r) => r.json());
             if (!res || !res.success) {
+                const prefFallback = await fetch(apiUrl('mercadopago_api.php?action=criar_preferencia_pedido'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_id: orderId, codigo: codigo })
+                }).then((r) => r.json()).catch(() => null);
+                if (prefFallback && prefFallback.success && prefFallback.init_point) {
+                    global.location.href = prefFallback.init_point;
+                    return;
+                }
                 alert((res && res.message) || 'Não foi possível gerar o PIX agora. Você pode finalizar pelo rastreio.');
                 if (typeof onFinalizado === 'function') onFinalizado();
                 return;
             }
             if (res.pago) {
                 if (typeof onFinalizado === 'function') onFinalizado();
+                return;
+            }
+            if (res.fallback_checkout_pro && res.init_point) {
+                global.location.href = res.init_point;
                 return;
             }
             abrirModalPix(res, orderId, codigo, rastreioUrl, onFinalizado);

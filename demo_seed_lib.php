@@ -13,7 +13,7 @@ require_once __DIR__ . '/saas_lib.php';
 function pedidozap_garantir_loja_demo($forcar = false)
 {
     $slug = 'loja-demonstracao-acheiaki';
-    $versaoAlvo = 6;
+    $versaoAlvo = 7;
     $anterior = Database::getTenant();
 
     try {
@@ -92,19 +92,24 @@ function pedidozap_garantir_loja_demo($forcar = false)
         ];
         $config['REDES']['whatsapp'] = '5521999990000';
         $config['HORARIOS'] = [
-            'SEMANA' => ['inicio' => '08:00', 'fim' => '23:59'],
-            'FIM_DE_SEMANA' => ['inicio' => '08:00', 'fim' => '23:59'],
+            'SEMANA' => ['inicio' => '00:00', 'fim' => '00:00'],
+            'FIM_DE_SEMANA' => ['inicio' => '00:00', 'fim' => '00:00'],
             'FECHADO' => [],
-            'TEXTO' => 'Todos os dias · 08:00 às 23:59 (Demo 24h)',
+            'TEXTO' => 'Aberto 24h todos os dias (Loja Demo)',
             'TEXTO_FOLGA' => '',
+        ];
+        $config['LOGISTICA'] = [
+            'modelo' => 'mista',
+            'aceita_retirada' => true,
+            'despacho_manual' => false,
         ];
         $config['FRETE'] = [
             'modo' => 'fixo',
-            'taxa_fixa' => 6.0,
+            'taxa_fixa' => 5.0,
             'unidade_distancia' => 'km',
-            'taxa_base' => 6.0,
+            'taxa_base' => 5.0,
             'valor_unidade' => 0,
-            'raio_max_km' => 25.0,
+            'raio_max_km' => 9999.0,
             'usar_faixas' => false,
             'faixas' => [],
             'frete_gratis_acima' => 80.0,
@@ -324,6 +329,19 @@ function pedidozap_garantir_loja_demo($forcar = false)
         Database::write('cardapio.json', $cardapio);
         pedidozap_salvar_credenciais('demo', 'Demo@2026');
 
+        $mpDemoAtual = Database::readStrict('mp_config.json');
+        if (!is_array($mpDemoAtual) || (empty($mpDemoAtual['access_token_enc']) && empty($mpDemoAtual['access_token']))) {
+            Database::write('mp_config.json', [
+                'modo_credencial' => 'plataforma',
+                'ativo' => true,
+                'aceita_pix_online' => false,
+                'aceita_checkout_pro' => true,
+                'aceita_cartao_transparente' => false,
+                'parcelas_max' => 6,
+                'atualizado_em' => date('Y-m-d H:i:s'),
+            ]);
+        }
+
         $mkt = Database::readStrict('marketing.json');
         if (!is_array($mkt)) {
             $mkt = ['cupons' => [], 'fidelidade' => []];
@@ -368,7 +386,8 @@ function pedidozap_garantir_loja_demo($forcar = false)
         ]);
 
         if (function_exists('pz_cache_del')) {
-            pz_cache_del('pub_store_' . $slug);
+            pz_cache_del('pub_store_json_' . $slug);
+            pz_cache_del('pub_store_json_' . $slug . '_int');
             pz_cache_del('mkt_lojas_all');
         }
         return true;

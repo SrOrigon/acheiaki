@@ -509,14 +509,14 @@ function iniciarVitrine() {
         modalCustomizacao.classList.remove('escondido');
     }
 
-    function aumentarQuantidade(idUnico) { const item = carrinho.find(i => i.id === idUnico); if (item) { item.quantidade++; atualizarCarrinho(); } }
+    function aumentarQuantidade(idUnico) { const item = carrinho.find(i => String(i.id) === String(idUnico)); if (item) { item.quantidade++; atualizarCarrinho(); } }
 
     function diminuirQuantidade(idUnico) {
-        const item = carrinho.find(i => i.id === idUnico);
+        const item = carrinho.find(i => String(i.id) === String(idUnico));
         if (item) {
             item.quantidade--;
             if (item.quantidade === 0) {
-                carrinho = carrinho.filter(i => i.id !== idUnico);
+                carrinho = carrinho.filter(i => String(i.id) !== String(idUnico));
             }
             atualizarCarrinho();
         }
@@ -1085,18 +1085,20 @@ function iniciarVitrine() {
     }
 
     const btnDemoEndereco = document.getElementById('btn-demo-endereco');
-    if (btnDemoEndereco && window.PedidoZapApresentacao && window.PedidoZapApresentacao.ativo()) {
+    const ehLojaDemo = (typeof TENANT !== 'undefined' && TENANT.slug === 'loja-demonstracao-acheiaki')
+        || (window.PedidoZapApresentacao && window.PedidoZapApresentacao.ativo());
+    if (btnDemoEndereco && ehLojaDemo) {
         btnDemoEndereco.hidden = false;
         btnDemoEndereco.addEventListener('click', () => {
             const set = (id, v) => { const el = document.getElementById(id); if (el && !el.value.trim()) el.value = v; };
-            set('input-nome', 'Cliente Análise');
-            set('input-celular', '(62) 99999-8888');
-            set('input-cep', '74215-030');
-            set('input-rua', 'Av. T-63');
-            set('input-numero', '1200');
-            set('input-bairro', 'Setor Bueno');
-            set('input-cidade', 'Goiânia');
-            showToast('Dados de demonstração preenchidos!', 'sucesso');
+            set('input-nome', 'Cliente Teste');
+            set('input-celular', '(21) 99999-8888');
+            set('input-cep', '23050-360');
+            set('input-rua', 'Rua Coronel Agostinho');
+            set('input-numero', '150');
+            set('input-bairro', 'Campo Grande');
+            set('input-cidade', 'Rio de Janeiro');
+            showToast('Dados de teste preenchidos!', 'sucesso');
         });
     }
 
@@ -1122,7 +1124,7 @@ function iniciarVitrine() {
         if (produtoDiv) {
             // Se clicar no botão de adicionar ou na imagem
             if (e.target.closest('.btn-adicionar') || e.target.closest('img')) {
-                const idProduto = parseInt(produtoDiv.dataset.id);
+                const idProduto = produtoDiv.dataset.id;
                 handleProdutoClick(idProduto);
             }
         }
@@ -1156,7 +1158,7 @@ function iniciarVitrine() {
     if (listaItensCarrinhoModal) listaItensCarrinhoModal.addEventListener('click', (e) => {
         const itemDiv = e.target.closest('.item-carrinho');
         if (!itemDiv) return;
-        const idUnico = parseInt(itemDiv.dataset.id);
+        const idUnico = itemDiv.dataset.id;
         if (e.target.classList.contains('btn-aumentar')) aumentarQuantidade(idUnico);
         if (e.target.classList.contains('btn-diminuir')) diminuirQuantidade(idUnico);
     });
