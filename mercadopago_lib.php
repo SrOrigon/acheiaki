@@ -672,6 +672,13 @@ function pz_mp_criar_pix_pedido($slug, $orderId, $codigo = '', array $payerReq =
     [$httpCode, $resp] = pz_mp_sdk_criar_pagamento($body, $cred['access_token'], $idem);
     if (!in_array($httpCode, [200, 201], true) || empty($resp['id'])) {
         $errMsg = (string) ($resp['message'] ?? 'Não foi possível gerar o PIX no Mercado Pago.');
+        if (!empty($cred['aceita_checkout_pro']) && ($httpCode === 401 || stripos($errMsg, 'unauthorized') !== false || stripos($errMsg, 'key') !== false)) {
+            $prefFallback = pz_mp_criar_preferencia_pedido($slug, $orderId, $codigo);
+            if (!empty($prefFallback['success']) && !empty($prefFallback['init_point'])) {
+                $prefFallback['fallback_checkout_pro'] = true;
+                return $prefFallback;
+            }
+        }
         return ['success' => false, 'http_code' => $httpCode, 'message' => $errMsg];
     }
 
