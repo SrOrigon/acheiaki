@@ -39,6 +39,7 @@ if ($decodedPath !== '/health.php' && $akiUa !== '' && !preg_match('/(Googlebot|
 $bloqueados = [
     '#^/data(/|$)#i',
     '#^/scripts(/|$)#i',
+    '#^/vendor(/|$)#i',
     '#^/mobile-capacitor(/|$)#i',
     '#^/\.#',
     '#^(?:/loja/[a-zA-Z0-9_-]+)?/(router\.php|auth_config\.php|verificar_sistema\.php|go_live_smoke\.php|worker\.php|db_pdo\.php|Database\.php|store_schema\.php|tenant_init\.php|pedido_acesso\.php|.*_lib\.php|check_braces\.js|configurar-producao\.html|openapi-pdv\.json|Dockerfile|Procfile|railway\.json|nixpacks\.toml|composer\.(json|lock)|\.env(?:\.example)?)$#i',

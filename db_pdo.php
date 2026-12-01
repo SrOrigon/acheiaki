@@ -10,6 +10,43 @@ function pz_db_config_path()
     return __DIR__ . '/data/db_config.json';
 }
 
+function pz_db_carregar_dotenv()
+{
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+    $cache = [];
+    $arquivo = __DIR__ . '/.env';
+    if (!is_file($arquivo) || !is_readable($arquivo)) {
+        return $cache;
+    }
+    $linhas = @file($arquivo, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if (!is_array($linhas)) {
+        return $cache;
+    }
+    foreach ($linhas as $linha) {
+        $trim = trim((string) $linha);
+        if ($trim === '' || $trim[0] === '#' || strpos($trim, '=') === false) {
+            continue;
+        }
+        [$k, $v] = explode('=', $trim, 2);
+        $k = trim($k);
+        if (stripos($k, 'export ') === 0) {
+            $k = trim(substr($k, 7));
+        }
+        if ($k === '') {
+            continue;
+        }
+        $v = trim($v);
+        if (strlen($v) >= 2 && (($v[0] === '"' && substr($v, -1) === '"') || ($v[0] === "'" && substr($v, -1) === "'"))) {
+            $v = substr($v, 1, -1);
+        }
+        $cache[$k] = $v;
+    }
+    return $cache;
+}
+
 function pz_db_env_val($key)
 {
     $v = getenv($key);
@@ -21,6 +58,10 @@ function pz_db_env_val($key)
     }
     if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
         return (string) $_SERVER[$key];
+    }
+    $dotenv = pz_db_carregar_dotenv();
+    if (isset($dotenv[$key]) && $dotenv[$key] !== '') {
+        return (string) $dotenv[$key];
     }
     return '';
 }

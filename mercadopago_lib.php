@@ -21,6 +21,17 @@ require_once __DIR__ . '/push_lib.php';
 require_once __DIR__ . '/whatsapp_lib.php';
 require_once __DIR__ . '/cache_lib.php';
 
+if (is_file(__DIR__ . '/vendor/autoload.php')) {
+    require_once __DIR__ . '/vendor/autoload.php';
+}
+
+function pz_mp_sdk_instalado()
+{
+    return class_exists('\\MercadoPago\\MercadoPagoConfig')
+        && class_exists('\\MercadoPago\\Client\\Preference\\PreferenceClient')
+        && class_exists('\\MercadoPago\\Client\\Payment\\PaymentClient');
+}
+
 function pz_mp_normalizar_slug($slug)
 {
     $s = preg_replace('/[^a-z0-9_-]/i', '', (string) $slug);
@@ -260,6 +271,7 @@ function pz_mp_config_publica($slug = null)
         'parcelas_max' => (int) ($res['parcelas_max'] ?? 6),
         'public_key' => $ativo ? (string) ($res['public_key'] ?? '') : '',
         'modo_teste' => $ativo && !empty($res['modo_teste']),
+        'sdk_instalado' => pz_mp_sdk_instalado(),
     ];
 }
 
@@ -353,6 +365,98 @@ function pz_mp_api_call($metodo, $caminho, $corpo = null, $accessToken = '', $id
     }
     $dados = json_decode((string) $resposta, true);
     return [$codigo, is_array($dados) ? $dados : ['raw_non_json' => substr((string) $resposta, 0, 240)], ''];
+}
+
+function pz_mp_sdk_criar_preferencia(array $pref, $accessToken, $idempotencyKey = '')
+{
+    $token = trim((string) $accessToken);
+    if (pz_mp_sdk_instalado() && $token !== '') {
+        try {
+            \MercadoPago\MercadoPagoConfig::setAccessToken($token);
+            $client = new \MercadoPago\Client\Preference\PreferenceClient();
+            $opts = null;
+            if (class_exists('\\MercadoPago\\Client\\Common\\RequestOptions') && $idempotencyKey !== '') {
+                $opts = new \MercadoPago\Client\Common\RequestOptions();
+                $opts->setCustomHeaders(['X-Idempotency-Key: ' . substr(preg_replace('/[^a-zA-Z0-9._-]/', '', $idempotencyKey), 0, 64)]);
+            }
+            $res = $opts ? $client->create($pref, $opts) : $client->create($pref);
+            $arr = json_decode(json_encode($res), true);
+            if (is_array($arr) && !empty($arr['id'])) {
+                return [201, $arr, 'sdk'];
+            }
+        } catch (\MercadoPago\Exceptions\MPApiException $e) {
+            $resp = $e->getApiResponse();
+            return [
+                $resp ? (int) $resp->getStatusCode() : 400,
+                $resp && is_array($resp->getContent()) ? $resp->getContent() : ['message' => $e->getMessage()],
+                'sdk_api_error',
+            ];
+        } catch (\Throwable $e) {
+            // Fallback seguro para chamada HTTPS direta abaixo
+        }
+    }
+    return pz_mp_api_call('POST', '/checkout/preferences', $pref, $token, $idempotencyKey);
+}
+
+function pz_mp_sdk_criar_pagamento(array $body, $accessToken, $idempotencyKey = '')
+{
+    $token = trim((string) $accessToken);
+    if (pz_mp_sdk_instalado() && $token !== '') {
+        try {
+            \MercadoPago\MercadoPagoConfig::setAccessToken($token);
+            $client = new \MercadoPago\Client\Payment\PaymentClient();
+            $opts = null;
+            if (class_exists('\\MercadoPago\\Client\\Common\\RequestOptions') && $idempotencyKey !== '') {
+                $opts = new \MercadoPago\Client\Common\RequestOptions();
+                $opts->setCustomHeaders(['X-Idempotency-Key: ' . substr(preg_replace('/[^a-zA-Z0-9._-]/', '', $idempotencyKey), 0, 64)]);
+            }
+            $res = $opts ? $client->create($body, $opts) : $client->create($body);
+            $arr = json_decode(json_encode($res), true);
+            if (is_array($arr) && !empty($arr['id'])) {
+                return [201, $arr, 'sdk'];
+            }
+        } catch (\MercadoPago\Exceptions\MPApiException $e) {
+            $resp = $e->getApiResponse();
+            return [
+                $resp ? (int) $resp->getStatusCode() : 400,
+                $resp && is_array($resp->getContent()) ? $resp->getContent() : ['message' => $e->getMessage()],
+                'sdk_api_error',
+            ];
+        } catch (\Throwable $e) {
+            // Fallback HTTPS direto abaixo
+        }
+    }
+    return pz_mp_api_call('POST', '/v1/payments', $body, $token, $idempotencyKey);
+}
+
+function pz_mp_sdk_obter_pagamento($paymentId, $accessToken)
+{
+    $token = trim((string) $accessToken);
+    $pid = preg_replace('/[^0-9]/', '', (string) $paymentId);
+    if ($pid === '') {
+        return [400, ['message' => 'ID de pagamento inválido.'], 'invalid_id'];
+    }
+    if (pz_mp_sdk_instalado() && $token !== '') {
+        try {
+            \MercadoPago\MercadoPagoConfig::setAccessToken($token);
+            $client = new \MercadoPago\Client\Payment\PaymentClient();
+            $res = $client->get((int) $pid);
+            $arr = json_decode(json_encode($res), true);
+            if (is_array($arr) && !empty($arr['id'])) {
+                return [200, $arr, 'sdk'];
+            }
+        } catch (\MercadoPago\Exceptions\MPApiException $e) {
+            $resp = $e->getApiResponse();
+            return [
+                $resp ? (int) $resp->getStatusCode() : 404,
+                $resp && is_array($resp->getContent()) ? $resp->getContent() : ['message' => $e->getMessage()],
+                'sdk_api_error',
+            ];
+        } catch (\Throwable $e) {
+            // Fallback HTTPS direto abaixo
+        }
+    }
+    return pz_mp_api_call('GET', '/v1/payments/' . $pid, null, $token);
 }
 
 function pz_mp_testar_conexao($accessToken)
@@ -565,7 +669,7 @@ function pz_mp_criar_pix_pedido($slug, $orderId, $codigo = '', array $payerReq =
     }
 
     $idem = 'pix-' . $slug . '-' . $orderId . '-' . date('YmdHi');
-    [$httpCode, $resp] = pz_mp_api_call('POST', '/v1/payments', $body, $cred['access_token'], $idem);
+    [$httpCode, $resp] = pz_mp_sdk_criar_pagamento($body, $cred['access_token'], $idem);
     if (!in_array($httpCode, [200, 201], true) || empty($resp['id'])) {
         $errMsg = (string) ($resp['message'] ?? 'Não foi possível gerar o PIX no Mercado Pago.');
         return ['success' => false, 'http_code' => $httpCode, 'message' => $errMsg];
@@ -668,7 +772,7 @@ function pz_mp_criar_preferencia_pedido($slug, $orderId, $codigo = '')
     }
 
     $idem = 'pref-' . $slug . '-' . $orderId . '-' . date('YmdHi');
-    [$httpCode, $resp] = pz_mp_api_call('POST', '/checkout/preferences', $pref, $cred['access_token'], $idem);
+    [$httpCode, $resp] = pz_mp_sdk_criar_preferencia($pref, $cred['access_token'], $idem);
     if (!in_array($httpCode, [200, 201], true) || empty($resp['id'])) {
         return ['success' => false, 'http_code' => $httpCode, 'message' => (string) ($resp['message'] ?? 'Falha ao iniciar Checkout Pro.')];
     }
@@ -692,6 +796,7 @@ function pz_mp_criar_preferencia_pedido($slug, $orderId, $codigo = '')
         'success' => true,
         'preference_id' => (string) $resp['id'],
         'init_point' => $initPoint,
+        'sandbox_init_point' => (string) ($resp['sandbox_init_point'] ?? ''),
         'amount' => $total,
     ];
 }
@@ -755,7 +860,7 @@ function pz_mp_pagar_cartao_pedido($slug, $orderId, $codigo, array $cardData)
     }
 
     $idem = 'card-' . $slug . '-' . $orderId . '-' . substr(sha1($tokenCartao), 0, 10);
-    [$httpCode, $resp] = pz_mp_api_call('POST', '/v1/payments', $body, $cred['access_token'], $idem);
+    [$httpCode, $resp] = pz_mp_sdk_criar_pagamento($body, $cred['access_token'], $idem);
     if (!in_array($httpCode, [200, 201], true) || empty($resp['id'])) {
         return ['success' => false, 'http_code' => $httpCode, 'message' => (string) ($resp['message'] ?? 'Pagamento recusado ou inválido.')];
     }
@@ -804,7 +909,7 @@ function pz_mp_sincronizar_pagamento_pedido($paymentId, $slugEsperado = '', $ord
         return ['success' => false, 'message' => 'Credenciais Mercado Pago não configuradas.'];
     }
 
-    [$httpCode, $pag] = pz_mp_api_call('GET', '/v1/payments/' . $paymentId, null, $token);
+    [$httpCode, $pag] = pz_mp_sdk_obter_pagamento($paymentId, $token);
     if ($httpCode !== 200 || empty($pag['id'])) {
         return ['success' => false, 'http_code' => $httpCode, 'message' => 'Pagamento não localizado no Mercado Pago.'];
     }

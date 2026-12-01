@@ -1,0 +1,14 @@
+{
+  "name": "acheiaki/sistema-cardapio",
+  "description": "Sistema de cardapio digital, marketplace e checkout integrado AcheIAki",
+  "type": "project",
+  "require": {
+    "php": ">=8.2",
+    "mercadopago/dx-php": "^3.0"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true,
+    "allow-plugins": {}
+  }
+}

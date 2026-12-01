@@ -8,6 +8,7 @@ RUN apk add --no-cache \
         postgresql-dev \
         oniguruma-dev \
         curl-dev \
+        unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j$(nproc) \
         pdo \
@@ -17,7 +18,12 @@ RUN apk add --no-cache \
         mbstring \
         curl
 
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
 WORKDIR /app
+COPY composer.json /app/composer.json
+RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
 COPY . /app
 
 RUN mkdir -p /app/data /app/data/tenants /app/data/logs /app/data/cache /app/data/cache/kv /app/data/cache/media /app/data/queue /app/assets/lojas \

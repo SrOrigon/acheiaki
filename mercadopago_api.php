@@ -132,6 +132,19 @@ if (in_array($acao, ['criar_pix_pedido', 'criar_preferencia_pedido', 'pagar_cart
     }
 }
 
+if ($acao === 'criar_preferencia') {
+    $orderIdPref = trim((string) ($body['order_id'] ?? $body['id'] ?? ''));
+    $codigoPref = trim((string) ($body['codigo'] ?? $body['c'] ?? ''));
+    if ($orderIdPref !== '' && $codigoPref !== '') {
+        $res = pz_mp_criar_preferencia_pedido($slug, $orderIdPref, $codigoPref);
+        if (empty($res['success'])) {
+            http_response_code(400);
+        }
+        echo json_encode($res, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
+
 // -------------------------------------------------------------------------
 // 2. ENDPOINTS PROTEGIDOS DO LOJISTA / SUPERADMIN (Auth + Tenant Isolation)
 // -------------------------------------------------------------------------
@@ -228,6 +241,78 @@ if ($acao === 'estornar_pagamento_pedido') {
 if ($acao === 'listar_pagamentos') {
     $limite = (int) ($body['limite'] ?? $_GET['limite'] ?? 20);
     echo json_encode(pz_mp_listar_pagamentos_loja($slug, $limite), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($acao === 'criar_preferencia') {
+    $cred = pz_mp_resolver_credenciais($slug);
+    $tok = trim((string) ($cred['access_token'] ?? ''));
+    if ($tok === '') {
+        $tok = trim((string) (pedidozap_saas_config()['mp_access_token'] ?? ''));
+    }
+    if ($tok === '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Access Token do Mercado Pago não configurado.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $itensReq = is_array($body['items'] ?? null) ? $body['items'] : [];
+    if (empty($itensReq)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Informe items ou order_id + codigo para criar a preferência.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $itensMp = [];
+    foreach (array_slice($itensReq, 0, 20) as $it) {
+        if (!is_array($it)) {
+            continue;
+        }
+        $titulo = trim((string) ($it['title'] ?? 'Item'));
+        $qtd = max(1, (int) ($it['quantity'] ?? 1));
+        $preco = round((float) ($it['unit_price'] ?? 0), 2);
+        if ($titulo !== '' && $preco > 0) {
+            $itensMp[] = [
+                'title' => substr($titulo, 0, 120),
+                'quantity' => $qtd,
+                'currency_id' => 'BRL',
+                'unit_price' => $preco,
+            ];
+        }
+    }
+    if (empty($itensMp)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Nenhum item válido com unit_price > 0 informado.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $baseUrl = function_exists('pedidozap_base_url') ? rtrim(pedidozap_base_url(), '/') : '';
+    $extRef = trim((string) ($body['external_reference'] ?? ('adm|' . $slug . '|' . bin2hex(random_bytes(4)))));
+    $pref = [
+        'items' => $itensMp,
+        'external_reference' => $extRef,
+    ];
+    if ($baseUrl !== '') {
+        $pref['back_urls'] = [
+            'success' => $baseUrl . '/admin.html?mp_status=approved',
+            'pending' => $baseUrl . '/admin.html?mp_status=pending',
+            'failure' => $baseUrl . '/admin.html?mp_status=failure',
+        ];
+        if (strpos($baseUrl, 'https://') === 0) {
+            $pref['auto_return'] = 'approved';
+            $pref['notification_url'] = $baseUrl . '/mp_webhook.php?tenant=' . rawurlencode($slug);
+        }
+    }
+    [$hc, $resp] = pz_mp_sdk_criar_preferencia($pref, $tok);
+    if (!in_array($hc, [200, 201], true) || empty($resp['id'])) {
+        http_response_code(502);
+        echo json_encode(['success' => false, 'http_code' => $hc, 'message' => (string) ($resp['message'] ?? 'Falha ao criar preferência Checkout Pro.')], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    echo json_encode([
+        'success' => true,
+        'preference_id' => (string) $resp['id'],
+        'init_point' => (string) ($resp['init_point'] ?? ''),
+        'sandbox_init_point' => (string) ($resp['sandbox_init_point'] ?? ''),
+        'sdk_instalado' => pz_mp_sdk_instalado(),
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 

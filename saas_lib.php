@@ -235,15 +235,15 @@ function pedidozap_saas_config()
     $cfg['mp_client_id'] = trim((string) ($cfg['mp_client_id'] ?? ''));
     $cfg['mp_redirect_uri'] = trim((string) ($cfg['mp_redirect_uri'] ?? ''));
 
-    $envMp = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_MP_ACCESS_TOKEN') : '';
+    $envMp = function_exists('pz_db_env_val') ? (pz_db_env_val('ACHEIAKI_MP_ACCESS_TOKEN') ?: pz_db_env_val('MP_ACCESS_TOKEN')) : '';
     if ($envMp !== '') {
         $cfg['mp_access_token'] = $envMp;
     }
-    $envPk = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_MP_PUBLIC_KEY') : '';
+    $envPk = function_exists('pz_db_env_val') ? (pz_db_env_val('ACHEIAKI_MP_PUBLIC_KEY') ?: pz_db_env_val('MP_PUBLIC_KEY')) : '';
     if ($envPk !== '') {
         $cfg['mp_public_key'] = $envPk;
     }
-    $envWh = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_MP_WEBHOOK_SECRET') : '';
+    $envWh = function_exists('pz_db_env_val') ? (pz_db_env_val('ACHEIAKI_MP_WEBHOOK_SECRET') ?: pz_db_env_val('MP_WEBHOOK_SECRET')) : '';
     if ($envWh !== '') {
         $cfg['mp_webhook_secret'] = $envWh;
     }

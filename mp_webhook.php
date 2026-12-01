@@ -95,12 +95,19 @@ if ($id !== '') {
         $jobId = pz_queue_push('mp.sync_subscription', ['kind' => 'authorized_payment', 'id' => $id], 'default');
         $resultado = ['success' => true, 'queued' => true, 'job_id' => $jobId];
     } elseif ($tipo === 'payment' || strpos($tipo, 'payment') !== false) {
-        if ($tenantHint !== '') {
-            $jobId = pz_queue_push('mp.sync_order_payment', ['id' => $id, 'tenant' => $tenantHint], $tenantHint);
+        $syncDireto = $tenantHint !== ''
+            ? pz_mp_sincronizar_pagamento_pedido($id, $tenantHint)
+            : pedidozap_mp_sincronizar_pagamento($id);
+        if (!empty($syncDireto['pago']) || !empty($syncDireto['success'])) {
+            $resultado = $syncDireto;
         } else {
-            $jobId = pz_queue_push('mp.sync_payment', ['id' => $id], 'default');
+            if ($tenantHint !== '') {
+                $jobId = pz_queue_push('mp.sync_order_payment', ['id' => $id, 'tenant' => $tenantHint], $tenantHint);
+            } else {
+                $jobId = pz_queue_push('mp.sync_payment', ['id' => $id], 'default');
+            }
+            $resultado = ['success' => true, 'queued' => true, 'job_id' => $jobId];
         }
-        $resultado = ['success' => true, 'queued' => true, 'job_id' => $jobId];
     }
 }
 
