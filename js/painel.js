@@ -1012,18 +1012,6 @@ function renderizarPainel() {
             ? `<div class="alerta-valor"><strong>Confira o valor antes de aceitar.</strong> Pelo cardápio atual, o total seria ${moeda(conf.total_servidor)}.${(conf.problemas || []).length ? '<br>' + conf.problemas.map(esc).join('<br>') : ''}</div>`
             : '';
 
-        let badgePagamento = '';
-        if (pedido.pagamento_online || pedido.mp_payment_id) {
-            const stPag = String(pedido.pagamento_status || (pedido.pago ? 'approved' : 'pending')).toLowerCase();
-            if (pedido.pago || stPag === 'approved') {
-                badgePagamento = `<div style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#DCFCE7;color:#166534;margin-bottom:6px;"><i class="fa-solid fa-circle-check"></i> Pago Online (${esc(pedido.pagamento_metodo || 'Mercado Pago')})</div>`;
-            } else if (stPag === 'refunded') {
-                badgePagamento = `<div style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#F1F5F9;color:#475569;margin-bottom:6px;"><i class="fa-solid fa-rotate-left"></i> Estornado MP</div>`;
-            } else {
-                badgePagamento = `<div style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#FEF3C7;color:#92400E;margin-bottom:6px;"><i class="fa-solid fa-hourglass-half"></i> Aguardando pagamento (${esc(stPag)})</div>`;
-            }
-        }
-
         card.innerHTML = `
             ${badgeAtraso}
             <div class="card-header">
@@ -1032,7 +1020,6 @@ function renderizarPainel() {
             </div>
             <div class="card-title">${esc(pedido.cliente || 'Sem Nome')}${pedido.canal === 'atendente' ? ' <span style="font-size:0.75em;background:#0d9488;color:#fff;padding:2px 6px;border-radius:6px;">' + esc((window.APP_CONFIG && APP_CONFIG.ATENDIMENTO && APP_CONFIG.ATENDIMENTO.rotulo_badge_painel) || '') + '</span>' : ''}</div>
             <div style="font-size: 0.85em; color: #d97706; font-weight: bold; margin-bottom: 5px;">${esc(pedido.entrega || 'N/A')}</div>
-            ${badgePagamento}
             ${alertaValor}
             <div class="card-items">${itensHTML}</div>
             ${pedido.observacao ? `<div style="background: #fee2e2; color: #b91c1c; padding: 5px; border-radius: 4px; font-size: 0.85em; margin-bottom: 10px;"><strong>Obs:</strong> ${esc(pedido.observacao)}</div>` : ''}
@@ -1060,8 +1047,6 @@ function renderizarPainel() {
                 <div style="display: flex; gap: 5px; flex-wrap: wrap;">
                     <button type="button" class="btn-imprimir" data-id="${idSeguro}" title="Imprimir comanda"><i class="fa-solid fa-print"></i></button>
                     <button type="button" class="btn-rawbt" data-id="${idSeguro}" title="Imprimir via RawBT (Android Bluetooth 58mm/80mm)" style="background:#0f172a;color:#fff;border:none;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:0.78em;font-weight:700;">BT</button>
-                    ${(pedido.mp_payment_id && !pedido.pago && pedido.pagamento_status !== 'refunded') ? `<button type="button" class="btn-mp-verificar" data-id="${idSeguro}" title="Consultar pagamento no Mercado Pago" style="background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE;padding:5px 8px;border-radius:4px;cursor:pointer;font-size:0.78em;font-weight:700;">MP?</button>` : ''}
-                    ${(!travada && pedido.mp_payment_id && pedido.pago && pedido.pagamento_status !== 'refunded') ? `<button type="button" class="btn-mp-estornar" data-id="${idSeguro}" title="Estornar pagamento no Mercado Pago" style="background:#FFF1F2;color:#BE123C;border:1px solid #FECDD3;padding:5px 8px;border-radius:4px;cursor:pointer;font-size:0.78em;font-weight:700;">Estornar</button>` : ''}
                     ${(!travada && status !== 'arquivado') ? `<button type="button" class="btn-cancelar-pedido" data-id="${idSeguro}" title="Cancelar pedido e estornar estoque/financeiro" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;padding:5px 8px;border-radius:4px;cursor:pointer;font-size:0.82em;"><i class="fa-solid fa-ban"></i></button>` : ''}
                     ${status === 'em-rota' ? `
                         <a href="${rastreioLink}" target="_blank" class="btn-track" title="Ver no Mapa" style="background: #8b5cf6; color: white; padding: 5px 10px; border-radius: 4px; font-size: 0.85em; text-decoration: none;"><i class="fa-solid fa-location-dot"></i></a>
@@ -1116,53 +1101,6 @@ function renderizarPainel() {
                 nomeLoja: (window.APP_CONFIG && window.APP_CONFIG.NOME_LOJA) || '',
                 comanda: window.APP_CONFIG && window.APP_CONFIG.COMANDA
             });
-        });
-    });
-
-    document.querySelectorAll('.btn-mp-verificar').forEach((btn) => {
-        btn.addEventListener('click', async (e) => {
-            e.stopPropagation();
-            const user = sessionStorage.getItem('admin_user') || '';
-            const pass = sessionStorage.getItem('admin_pass') || '';
-            btn.disabled = true;
-            try {
-                const r = await fetch(apiUrl('mercadopago_api.php?action=verificar_pagamento_pedido'), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ auth: { user, pass }, order_id: btn.dataset.id })
-                });
-                const d = await r.json();
-                alert(d.pago ? 'Pagamento APROVADO no Mercado Pago!' : ('Status atual: ' + (d.pagamento_status || 'pendente')));
-                if (typeof buscarPedidos === 'function') buscarPedidos();
-            } catch (err) {
-                alert('Falha ao consultar Mercado Pago.');
-            } finally {
-                btn.disabled = false;
-            }
-        });
-    });
-
-    document.querySelectorAll('.btn-mp-estornar').forEach((btn) => {
-        btn.addEventListener('click', async (e) => {
-            e.stopPropagation();
-            if (!confirm('Confirmar estorno total deste pagamento no Mercado Pago?')) return;
-            const user = sessionStorage.getItem('admin_user') || '';
-            const pass = sessionStorage.getItem('admin_pass') || '';
-            btn.disabled = true;
-            try {
-                const r = await fetch(apiUrl('mercadopago_api.php?action=estornar_pagamento_pedido'), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ auth: { user, pass }, order_id: btn.dataset.id })
-                });
-                const d = await r.json();
-                alert(d.message || (d.success ? 'Estorno realizado.' : 'Falha ao estornar.'));
-                if (typeof buscarPedidos === 'function') buscarPedidos();
-            } catch (err) {
-                alert('Erro de rede ao solicitar estorno.');
-            } finally {
-                btn.disabled = false;
-            }
         });
     });
 

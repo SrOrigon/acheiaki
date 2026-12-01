@@ -13,7 +13,7 @@ require_once __DIR__ . '/saas_lib.php';
 function pedidozap_garantir_loja_demo($forcar = false)
 {
     $slug = 'loja-demonstracao-acheiaki';
-    $versaoAlvo = 7;
+    $versaoAlvo = 8;
     $anterior = Database::getTenant();
 
     try {
@@ -328,19 +328,7 @@ function pedidozap_garantir_loja_demo($forcar = false)
         Database::write('config.json', $config);
         Database::write('cardapio.json', $cardapio);
         pedidozap_salvar_credenciais('demo', 'Demo@2026');
-
-        $mpDemoAtual = Database::readStrict('mp_config.json');
-        if (!is_array($mpDemoAtual) || (empty($mpDemoAtual['access_token_enc']) && empty($mpDemoAtual['access_token']))) {
-            Database::write('mp_config.json', [
-                'modo_credencial' => 'plataforma',
-                'ativo' => true,
-                'aceita_pix_online' => false,
-                'aceita_checkout_pro' => true,
-                'aceita_cartao_transparente' => false,
-                'parcelas_max' => 6,
-                'atualizado_em' => date('Y-m-d H:i:s'),
-            ]);
-        }
+        Database::write('mp_config.json', ['ativo' => false]);
 
         $mkt = Database::readStrict('marketing.json');
         if (!is_array($mkt)) {

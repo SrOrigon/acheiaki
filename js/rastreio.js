@@ -318,7 +318,6 @@ function fetchLocation(forcarFull) {
                 persistirSnapshotRastreio(order);
 
                 updateStatusUI(order.status, order);
-                atualizarPagamentoRastreio(order);
                 mostrarRastreioExterno(order.rastreio_externo);
                 if (errorContainer) errorContainer.style.display = 'none';
 
@@ -547,72 +546,6 @@ function fitMap() {
         map.fitBounds(L.latLngBounds(points), { padding: [50, 50] });
     } else if (points.length === 1) {
         map.setView(points[0], 16);
-    }
-}
-
-function atualizarPagamentoRastreio(order) {
-    const box = document.getElementById('rastreio-pagamento-box');
-    if (!box || !order) return;
-    if (!order.pagamento_online && !order.mp_payment_id && !order.mp_init_point) {
-        box.hidden = true;
-        return;
-    }
-    box.hidden = false;
-    const pago = !!order.pago || order.pagamento_status === 'approved';
-    if (pago) {
-        box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;color:#15803d;font-weight:800;font-size:0.9rem;">'
-            + '<i class="fa-solid fa-circle-check"></i> Pagamento confirmado via Mercado Pago'
-            + '</div>';
-        return;
-    }
-    if (order.pagamento_status === 'refunded') {
-        box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;color:#475569;font-weight:700;font-size:0.88rem;">'
-            + '<i class="fa-solid fa-rotate-left"></i> Pagamento estornado no Mercado Pago'
-            + '</div>';
-        return;
-    }
-    let html = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">'
-        + '<span style="font-size:0.86rem;font-weight:800;color:#b45309;"><i class="fa-solid fa-clock"></i> Pagamento online pendente</span>'
-        + '<div style="display:flex;gap:6px;flex-wrap:wrap;">';
-    if (order.mp_qr_code) {
-        html += '<button type="button" id="rast-btn-copiar-pix" style="border:none;background:#4F46E5;color:#fff;padding:7px 11px;border-radius:9px;font-weight:700;font-size:0.8rem;cursor:pointer;">Copiar PIX</button>';
-    }
-    if (order.mp_init_point) {
-        html += '<a href="' + String(order.mp_init_point).replace(/"/g, '&quot;') + '" style="background:#0284C7;color:#fff;padding:7px 11px;border-radius:9px;font-weight:700;font-size:0.8rem;text-decoration:none;">Pagar no MP</a>';
-    }
-    html += '<button type="button" id="rast-btn-check-mp" style="border:1px solid #cbd5e1;background:#fff;color:#0f172a;padding:7px 10px;border-radius:9px;font-weight:700;font-size:0.8rem;cursor:pointer;">Verificar</button>';
-    html += '</div></div>';
-    if (order.mp_qr_code_base64) {
-        html += '<details style="margin-top:8px;"><summary style="cursor:pointer;font-size:0.82rem;font-weight:700;color:#4338CA;">Mostrar QR Code PIX</summary>'
-            + '<div style="text-align:center;margin-top:8px;"><img src="data:image/png;base64,' + String(order.mp_qr_code_base64).replace(/"/g, '') + '" alt="QR Code PIX" style="width:165px;height:165px;border-radius:10px;border:1px solid #e2e8f0;"></div></details>';
-    }
-    box.innerHTML = html;
-
-    const bCop = document.getElementById('rast-btn-copiar-pix');
-    if (bCop && order.mp_qr_code) {
-        bCop.addEventListener('click', () => {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(order.mp_qr_code).then(() => { bCop.textContent = 'PIX copiado!'; });
-            }
-        });
-    }
-    const bChk = document.getElementById('rast-btn-check-mp');
-    if (bChk) {
-        bChk.addEventListener('click', async () => {
-            bChk.disabled = true;
-            bChk.textContent = '...';
-            try {
-                await fetch(apiUrl('mercadopago_api.php?action=consultar_status_pedido'), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ order_id: orderId, codigo: orderCode })
-                });
-                fetchOrderStatus();
-            } catch (e) { /* */ } finally {
-                bChk.disabled = false;
-                bChk.textContent = 'Verificar';
-            }
-        });
     }
 }
 

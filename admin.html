@@ -1157,54 +1157,6 @@
             <label><input type="checkbox" id="chk-pay-dinheiro" checked> Dinheiro</label>
             <div class="form-group-admin"><label for="input-chave-pix">Chave PIX (opcional)</label><input type="text" id="input-chave-pix"></div>
 
-            <div id="mp-admin-card" style="margin:18px 0;padding:16px;border-radius:16px;background:#F8FAFF;border:1px solid #C7D2FE;">
-                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-                    <h4 style="margin:0;color:#1E1B4B;font-size:1.05rem;"><i class="fa-solid fa-shield-halved" style="color:#4F46E5;"></i> Pagamento Online Automático (Mercado Pago)</h4>
-                    <span id="mp-admin-badge" style="font-size:0.78rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#E2E8F0;color:#334155;">Desativado</span>
-                </div>
-                <p style="font-size:0.9rem;color:#475569;margin:0 0 12px;line-height:1.45;">Receba <strong>PIX instantâneo (QR Code com baixa automática)</strong>, <strong>Checkout Pro</strong> e <strong>Cartão</strong> direto na sua conta Mercado Pago. Seu <strong>Access Token</strong> e <strong>Webhook Secret</strong> ficam criptografados no servidor e nunca são expostos aos clientes.</p>
-                <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px;"><input type="checkbox" id="chk-mp-ativo"> Ativar pagamento online pelo Mercado Pago no checkout</label>
-                <div class="grade-admin">
-                    <div class="form-group-admin">
-                        <label for="sel-mp-modo">Conta Mercado Pago usada</label>
-                        <select id="sel-mp-modo">
-                            <option value="proprio">Minha conta Mercado Pago (direto na loja)</option>
-                            <option value="plataforma">Conta da Plataforma AcheIAki (se habilitada)</option>
-                        </select>
-                    </div>
-                    <div class="form-group-admin">
-                        <label for="sel-mp-parcelas">Parcelamento máximo no cartão</label>
-                        <select id="sel-mp-parcelas">
-                            <option value="1">À vista (1x)</option>
-                            <option value="3">Até 3x</option>
-                            <option value="6" selected>Até 6x</option>
-                            <option value="12">Até 12x</option>
-                        </select>
-                    </div>
-                </div>
-                <div style="display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 12px;">
-                    <label><input type="checkbox" id="chk-mp-pix" checked> PIX Instantâneo (QR Code + Copia e Cola)</label>
-                    <label><input type="checkbox" id="chk-mp-pro" checked> Checkout Pro (PIX, Cartão e Saldo MP)</label>
-                    <label><input type="checkbox" id="chk-mp-cartao"> Checkout Transparente (Cartão sem sair da loja)</label>
-                </div>
-                <div id="mp-credenciais-proprias" style="display:grid;gap:10px;">
-                    <div class="form-group-admin" style="margin:0;"><label for="input-mp-public-key">Public Key (chave pública para Checkout Transparente)</label><input type="text" id="input-mp-public-key" autocomplete="off" placeholder="APP_USR-... ou TEST-..."></div>
-                    <div class="form-group-admin" style="margin:0;"><label for="input-mp-access-token">Access Token (privado · criptografado no servidor)</label><input type="password" id="input-mp-access-token" autocomplete="off" placeholder="APP_USR-... ou TEST-..."></div>
-                    <div class="form-group-admin" style="margin:0;"><label for="input-mp-webhook-secret">Assinatura Secreta do Webhook (opcional · recomendada)</label><input type="password" id="input-mp-webhook-secret" autocomplete="off" placeholder="Cole a chave secreta gerada em Webhooks no painel MP"></div>
-                </div>
-                <div style="margin:10px 0;padding:10px 12px;border-radius:10px;background:#FFFFFF;border:1px solid #E2E8F0;font-size:0.86rem;color:#334155;">
-                    <strong>URL do Webhook desta loja</strong> (cole em Mercado Pago &gt; Suas integrações &gt; Webhooks, evento <em>Pagamentos</em>):<br>
-                    <code id="mp-loja-webhook-url" style="word-break:break-all;">carregando...</code>
-                </div>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-                    <button type="button" id="btn-mp-salvar" class="btn-save-file" style="width:auto;background:#4F46E5;">Salvar Mercado Pago</button>
-                    <button type="button" id="btn-mp-testar" class="btn-save-file" style="width:auto;background:#0F766E;">Testar conexão</button>
-                    <button type="button" id="btn-mp-oauth" class="btn-save-file" style="width:auto;background:#0284C7;" hidden>Conectar com Mercado Pago (OAuth)</button>
-                    <button type="button" id="btn-mp-remover" class="btn-save-file" style="width:auto;background:#B91C1C;">Remover chaves</button>
-                </div>
-                <p id="mp-admin-msg" style="margin:8px 0 0;font-size:0.9rem;font-weight:700;"></p>
-            </div>
-
             <div class="grade-admin">
                 <div class="form-group-admin"><label for="input-agenda-ini">Agendamento a partir de</label><input type="time" id="input-agenda-ini"></div>
                 <div class="form-group-admin"><label for="input-agenda-fim">Agendamento até</label><input type="time" id="input-agenda-fim"></div>
@@ -1404,10 +1356,10 @@
                     </div>
                     <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-                            <strong style="font-size:0.9rem;color:#1e293b;">PIX &amp; Cartão Mercado Pago</strong>
-                            <span style="font-size:0.7rem;background:#DCFCE7;color:#166534;border:1px solid #86EFAC;padding:2px 7px;border-radius:999px;font-weight:700;">Disponível</span>
+                            <strong style="font-size:0.9rem;color:#1e293b;">Split Automático Pix</strong>
+                            <span style="font-size:0.7rem;background:#EEF2FF;color:#4338CA;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-weight:700;">Em breve</span>
                         </div>
-                        <small style="color:#475569;line-height:1.4;display:block;">Pagamento online direto na conta da loja com baixa automática na aba Como Receber.</small>
+                        <small style="color:#475569;line-height:1.4;display:block;">Pagamento online direto na conta da loja com baixa automática.</small>
                     </div>
                     <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">

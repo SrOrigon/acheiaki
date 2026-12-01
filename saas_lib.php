@@ -929,7 +929,7 @@ function pedidozap_mp_criar_pagamento_avulso($slug, $email, $planoSlug = null, $
     }
 
     $retornoBase = pedidozap_base_url() . '/admin.html?assinatura=retorno' . ($slug !== 'default' ? '&tenant=' . rawurlencode($slug) : '');
-    [$codigo, $dados] = pedidozap_mp_request('POST', '/checkout/preferences', [
+    $prefPayload = [
         'items' => $itensMp,
         'payer' => ['email' => $email],
         'external_reference' => $extRef,
@@ -951,7 +951,13 @@ function pedidozap_mp_criar_pagamento_avulso($slug, $email, $planoSlug = null, $
             'valor_encargo' => $valorEncargo,
             'valor_total' => $valorTotal,
         ],
-    ]);
+    ];
+    if (is_file(__DIR__ . '/mercadopago_lib.php')) {
+        require_once __DIR__ . '/mercadopago_lib.php';
+    }
+    [$codigo, $dados] = function_exists('pz_mp_sdk_criar_preferencia')
+        ? pz_mp_sdk_criar_preferencia($prefPayload, $token)
+        : pedidozap_mp_request('POST', '/checkout/preferences', $prefPayload);
 
     $urlCheckout = (strpos($token, 'TEST-') === 0 && !empty($dados['sandbox_init_point']))
         ? (string) $dados['sandbox_init_point']

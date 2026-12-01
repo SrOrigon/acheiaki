@@ -1,4 +1,4 @@
-// --- ADMIN LOGIC ---
+﻿// --- ADMIN LOGIC ---
 
 function adminPreviewKey(name) {
     return (typeof TENANT !== 'undefined') ? TENANT.storageKey(name) : name;
@@ -37,24 +37,24 @@ async function chamarAssinatura(corpo) {
 function textoAssinatura(assinatura) {
     const rotulos = {
         ativo: 'Mensalidade em dia',
-        atrasado: 'Pagamento em atraso (tolerância máx. 2 dias)',
+        atrasado: 'Pagamento em atraso (tolerÃ¢ncia mÃ¡x. 2 dias)',
         bloqueado: assinatura.motivo === 'teste_encerrado'
             ? 'Teste de 7 dias encerrado (Shadowban)'
             : 'Loja bloqueada / Shadowban ativo',
         pendente: 'Pagamento pendente',
-        teste: 'Teste grátis (máx. 7 dias)'
+        teste: 'Teste grÃ¡tis (mÃ¡x. 7 dias)'
     };
     let extra = '';
     if (assinatura.status === 'atrasado') {
-        extra = ' Você está no dia ' + (assinatura.dias_atraso || 1) + ' de 2 da tolerância máxima antes do shadowban + 10%.';
+        extra = ' VocÃª estÃ¡ no dia ' + (assinatura.dias_atraso || 1) + ' de 2 da tolerÃ¢ncia mÃ¡xima antes do shadowban + 10%.';
     } else if (assinatura.status === 'bloqueado') {
         extra = assinatura.encargo_reativacao_ativo
-            ? ' Sua página desapareceu para os compradores (dados 100% salvos). Para reativar incide +10% sobre o plano.'
-            : ' Sua página está oculta para compradores (dados 100% salvos) até a regularização.';
+            ? ' Sua pÃ¡gina desapareceu para os compradores (dados 100% salvos). Para reativar incide +10% sobre o plano.'
+            : ' Sua pÃ¡gina estÃ¡ oculta para compradores (dados 100% salvos) atÃ© a regularizaÃ§Ã£o.';
     }
-    return 'Plano ' + (assinatura.plano || 'Essencial') + (assinatura.vencimento ? ' até ' + assinatura.vencimento.split('-').reverse().join('/') : '')
-        + ' — ' + (rotulos[assinatura.status] || assinatura.status) + extra
-        + (assinatura.assinatura_status === 'authorized' ? ' Renovação automática ativa.' : '');
+    return 'Plano ' + (assinatura.plano || 'Essencial') + (assinatura.vencimento ? ' atÃ© ' + assinatura.vencimento.split('-').reverse().join('/') : '')
+        + ' â€” ' + (rotulos[assinatura.status] || assinatura.status) + extra
+        + (assinatura.assinatura_status === 'authorized' ? ' RenovaÃ§Ã£o automÃ¡tica ativa.' : '');
 }
 
 function mostrarFaixaCobranca(assinatura) {
@@ -64,7 +64,7 @@ function mostrarFaixaCobranca(assinatura) {
     let cor = '#d97706';
 
     if (avisoSrv && avisoSrv.titulo) {
-        texto = avisoSrv.titulo + (assinatura.status === 'bloqueado' || assinatura.status === 'atrasado' ? ' — ' + (avisoSrv.cta_texto || 'Regularizar agora') : '');
+        texto = avisoSrv.titulo + (assinatura.status === 'bloqueado' || assinatura.status === 'atrasado' ? ' â€” ' + (avisoSrv.cta_texto || 'Regularizar agora') : '');
         if (assinatura.status === 'bloqueado') cor = '#991b1b';
         else if (assinatura.status === 'atrasado') cor = '#dc2626';
         else if (avisoSrv.nivel === 'info') cor = '#c2410c';
@@ -77,7 +77,7 @@ function mostrarFaixaCobranca(assinatura) {
             cor = '#991b1b';
             texto = 'Loja em shadowban para compradores (dados salvos). Regularize para voltar ao ar.';
         } else if (!automatica && (assinatura.status === 'teste' || assinatura.em_teste) && dias !== null) {
-            texto = dias > 0 ? 'Teste grátis: faltam ' + dias + ' dia(s). Escolha seu plano.' : 'Seu teste grátis de 7 dias termina hoje.';
+            texto = dias > 0 ? 'Teste grÃ¡tis: faltam ' + dias + ' dia(s). Escolha seu plano.' : 'Seu teste grÃ¡tis de 7 dias termina hoje.';
         } else if (!automatica && dias !== null && dias <= 5) {
             texto = 'Sua mensalidade vence em ' + Math.max(dias, 0) + ' dia(s).';
         }
@@ -99,7 +99,7 @@ function mostrarFaixaCobranca(assinatura) {
         document.body.prepend(faixa);
     }
     faixa.style.background = cor;
-    faixa.textContent = texto + (assinatura.pagamento_online ? ' · Clique aqui para resolver' : '');
+    faixa.textContent = texto + (assinatura.pagamento_online ? ' Â· Clique aqui para resolver' : '');
 }
 
 function iniciarCobrancaOnline(assinatura) {
@@ -167,7 +167,7 @@ function iniciarCobrancaOnline(assinatura) {
             const hist = Array.isArray(dadosAtual.cobranca_notificacoes) ? dadosAtual.cobranca_notificacoes : [];
             if (hist.length) {
                 notifBox.style.display = 'block';
-                notifLista.innerHTML = hist.slice(0, 6).map((n) => '<li><strong>' + (n.data_br || '') + '</strong> — ' + (n.titulo || '') + '</li>').join('');
+                notifLista.innerHTML = hist.slice(0, 6).map((n) => '<li><strong>' + (n.data_br || '') + '</strong> â€” ' + (n.titulo || '') + '</li>').join('');
             } else {
                 notifBox.style.display = 'none';
             }
@@ -193,7 +193,7 @@ function iniciarCobrancaOnline(assinatura) {
                 const precoExib = cicloSelecionado === 'anual' ? p.preco_anual_mensal : p.preco_mensal;
                 const subPreco = cicloSelecionado === 'anual'
                     ? 'Cobrado ' + fmtBrl(p.preco_anual) + '/ano'
-                    : 'Sem fidelidade · 0% comissão';
+                    : 'Sem fidelidade Â· 0% comissÃ£o';
                 return '<div data-escolher-plano="' + p.slug + '" style="cursor:pointer;border-radius:14px;padding:14px;background:' + (sel ? '#fff7ed' : '#fff')
                     + ';border:' + (sel ? '2px solid #e85d04' : '1px solid #e2e8f0') + ';display:flex;flex-direction:column;gap:8px;position:relative;">'
                     + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">'
@@ -202,7 +202,7 @@ function iniciarCobrancaOnline(assinatura) {
                         ? '<span style="font-size:0.72rem;background:#15803d;color:#fff;padding:3px 8px;border-radius:999px;font-weight:700;">Plano Atual</span>'
                         : (p.badge ? '<span style="font-size:0.72rem;background:#ea580c;color:#fff;padding:3px 8px;border-radius:999px;font-weight:700;">' + p.badge + '</span>' : ''))
                     + '</div>'
-                    + '<div style="font-size:1.45rem;font-weight:800;color:#e85d04;">' + fmtBrl(precoExib) + '<span style="font-size:0.78rem;font-weight:600;color:#64748b;">/mês</span></div>'
+                    + '<div style="font-size:1.45rem;font-weight:800;color:#e85d04;">' + fmtBrl(precoExib) + '<span style="font-size:0.78rem;font-weight:600;color:#64748b;">/mÃªs</span></div>'
                     + '<div style="font-size:0.78rem;color:#64748b;margin-top:-4px;">' + subPreco + '</div>'
                     + '<ul style="margin:4px 0 0;padding-left:16px;font-size:0.82rem;color:#334155;line-height:1.45;">'
                     + (p.itens_destaque || []).map((it) => '<li>' + it + '</li>').join('')
@@ -227,14 +227,14 @@ function iniciarCobrancaOnline(assinatura) {
 
             if (document.getElementById('conta-valor')) {
                 document.getElementById('conta-valor').textContent = comMulta
-                    ? 'Reativação Plano ' + escolhido.nome + ': ' + fmtBrl(valNormal) + ' + ' + pctMulta + '% (' + fmtBrl(encargoVal) + ') = ' + fmtBrl(valTotal)
+                    ? 'ReativaÃ§Ã£o Plano ' + escolhido.nome + ': ' + fmtBrl(valNormal) + ' + ' + pctMulta + '% (' + fmtBrl(encargoVal) + ') = ' + fmtBrl(valTotal)
                     : 'Plano ' + escolhido.nome + ': ' + fmtBrl(valNormal)
-                    + (cicloSelecionado === 'anual' ? ' / ano (' + fmtBrl(escolhido.preco_anual_mensal) + '/mês)' : ' / mês');
+                    + (cicloSelecionado === 'anual' ? ' / ano (' + fmtBrl(escolhido.preco_anual_mensal) + '/mÃªs)' : ' / mÃªs');
             }
             if (reativBox) {
                 if (comMulta) {
                     reativBox.style.display = 'block';
-                    reativBox.innerHTML = '<strong>Reativação de Shadowban (+' + pctMulta + '% após 2 dias de atraso):</strong> primeiro você quita a reativação única (' + fmtBrl(valTotal) + ' via PIX ou Cartão) para tirar sua loja do shadowban na hora. Depois, se desejar, poderá ativar a renovação automática pelo valor normal.';
+                    reativBox.innerHTML = '<strong>ReativaÃ§Ã£o de Shadowban (+' + pctMulta + '% apÃ³s 2 dias de atraso):</strong> primeiro vocÃª quita a reativaÃ§Ã£o Ãºnica (' + fmtBrl(valTotal) + ' via PIX ou CartÃ£o) para tirar sua loja do shadowban na hora. Depois, se desejar, poderÃ¡ ativar a renovaÃ§Ã£o automÃ¡tica pelo valor normal.';
                 } else {
                     reativBox.style.display = 'none';
                 }
@@ -250,8 +250,8 @@ function iniciarCobrancaOnline(assinatura) {
                 } else {
                     botaoAssinar.style.background = '';
                     botaoAssinar.textContent = modoSelecionado === 'recorrente'
-                        ? 'Ativar Pagamento Automático (' + escolhido.nome + ')'
-                        : 'Pagar Avulso por PIX / Cartão (' + fmtBrl(valNormal) + ')';
+                        ? 'Ativar Pagamento AutomÃ¡tico (' + escolhido.nome + ')'
+                        : 'Pagar Avulso por PIX / CartÃ£o (' + fmtBrl(valNormal) + ')';
                 }
             }
         }
@@ -283,10 +283,10 @@ function iniciarCobrancaOnline(assinatura) {
             boxRede.style.display = 'block';
             const c = d.consolidado || {};
             boxRede.innerHTML = '<h4 style="margin:0 0 8px;color:#14532d;"><i class="fa-solid fa-building-flag"></i> Painel Consolidado da Rede' + (d.grupo_rede ? ' (' + d.grupo_rede + ')' : '') + '</h4>'
-                + '<p style="margin:0 0 10px;font-size:0.9rem;color:#166534;"><strong>' + (c.total_unidades || 0) + ' unidade(s)</strong> · Pedidos hoje: <strong>' + (c.pedidos_hoje || 0) + '</strong> · Faturamento hoje: <strong>' + fmtBrl(c.faturamento_hoje) + '</strong> · Faturamento mês: <strong>' + fmtBrl(c.faturamento_mes) + '</strong></p>'
+                + '<p style="margin:0 0 10px;font-size:0.9rem;color:#166534;"><strong>' + (c.total_unidades || 0) + ' unidade(s)</strong> Â· Pedidos hoje: <strong>' + (c.pedidos_hoje || 0) + '</strong> Â· Faturamento hoje: <strong>' + fmtBrl(c.faturamento_hoje) + '</strong> Â· Faturamento mÃªs: <strong>' + fmtBrl(c.faturamento_mes) + '</strong></p>'
                 + '<div style="display:grid;gap:8px;">'
                 + d.unidades.map((u) => '<div style="background:#fff;border:1px solid #dcfce7;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">'
-                    + '<div><strong>' + u.nome + '</strong> <small style="color:#64748b;">(' + (u.cidade || u.slug) + ')</small><br><small>Hoje: ' + u.pedidos_hoje + ' ped. · ' + fmtBrl(u.faturamento_hoje) + ' | Mês: ' + fmtBrl(u.faturamento_mes) + '</small></div>'
+                    + '<div><strong>' + u.nome + '</strong> <small style="color:#64748b;">(' + (u.cidade || u.slug) + ')</small><br><small>Hoje: ' + u.pedidos_hoje + ' ped. Â· ' + fmtBrl(u.faturamento_hoje) + ' | MÃªs: ' + fmtBrl(u.faturamento_mes) + '</small></div>'
                     + '<a href="' + u.url_painel + '" style="background:#231915;color:#fff;padding:6px 12px;border-radius:8px;text-decoration:none;font-size:0.82rem;font-weight:700;">Abrir unidade</a></div>').join('')
                 + '</div>';
         } catch (e) { /* silencioso */ }
@@ -322,7 +322,7 @@ function iniciarCobrancaOnline(assinatura) {
     botaoAssinar.addEventListener('click', async () => {
         const email = campoEmail.value.trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            alert('Informe um e-mail válido para a cobrança.');
+            alert('Informe um e-mail vÃ¡lido para a cobranÃ§a.');
             campoEmail.focus();
             return;
         }
@@ -335,9 +335,9 @@ function iniciarCobrancaOnline(assinatura) {
                 window.location.href = data.url;
                 return;
             }
-            alert(data.message || 'Não foi possível iniciar o pagamento.');
+            alert(data.message || 'NÃ£o foi possÃ­vel iniciar o pagamento.');
         } catch (e) {
-            alert('Sem conexão com o servidor.');
+            alert('Sem conexÃ£o com o servidor.');
         }
         botaoAssinar.disabled = false;
         aplicar(PedidoZapStore && PedidoZapStore.assinatura);
@@ -345,14 +345,14 @@ function iniciarCobrancaOnline(assinatura) {
 
     if (botaoCancelarRec) {
         botaoCancelarRec.addEventListener('click', async () => {
-            if (!confirm('Deseja cancelar a renovação automática? Sua loja continua funcionando normalmente até o fim do período já pago.')) return;
+            if (!confirm('Deseja cancelar a renovaÃ§Ã£o automÃ¡tica? Sua loja continua funcionando normalmente atÃ© o fim do perÃ­odo jÃ¡ pago.')) return;
             botaoCancelarRec.disabled = true;
             try {
                 const data = await chamarAssinatura({ acao: 'cancelar_recorrencia' });
                 if (data.assinatura) aplicar(data.assinatura);
-                alert(data.message || 'Renovação automática encerrada.');
+                alert(data.message || 'RenovaÃ§Ã£o automÃ¡tica encerrada.');
             } catch (e) {
-                alert('Sem conexão com o servidor.');
+                alert('Sem conexÃ£o com o servidor.');
             }
             botaoCancelarRec.disabled = false;
         });
@@ -369,15 +369,15 @@ function iniciarCobrancaOnline(assinatura) {
             if (data.email && !campoEmail.value) campoEmail.value = data.email;
             if (data.assinatura) aplicar(data.assinatura);
             if (!silencioso) {
-                if (data.pago) alert('Pagamento confirmado! Sua loja está ativa e visível no Marketplace.');
+                if (data.pago) alert('Pagamento confirmado! Sua loja estÃ¡ ativa e visÃ­vel no Marketplace.');
                 else if (data.status === 'authorized' || data.status === 'pending' || data.status === 'in_process') {
-                    alert('Pagamento/assinatura registrado. Assim que o Mercado Pago compensar, a loja é liberada automaticamente.');
+                    alert('Pagamento/assinatura registrado. Assim que o Mercado Pago compensar, a loja Ã© liberada automaticamente.');
                 } else {
-                    alert(data.message || 'Ainda não encontramos pagamento aprovado.');
+                    alert(data.message || 'Ainda nÃ£o encontramos pagamento aprovado.');
                 }
             }
         } catch (e) {
-            if (!silencioso) alert('Sem conexão com o servidor.');
+            if (!silencioso) alert('Sem conexÃ£o com o servidor.');
         }
         botaoSync.disabled = false;
     };
@@ -405,7 +405,7 @@ function adminPageUrl(page) {
 
 async function iniciarAdmin() {
 
-    // 1. Verificação de Segurança (Client-Side)
+    // 1. VerificaÃ§Ã£o de SeguranÃ§a (Client-Side)
     if (!sessionStorage.getItem('admin_logado')) {
         window.location.href = (typeof TENANT !== 'undefined' && TENANT.slug !== 'default')
             ? adminPageUrl('index.html')
@@ -419,7 +419,7 @@ async function iniciarAdmin() {
         }
     } catch (err) {
         console.error('Admin: falha ao carregar dados da loja', err);
-        alert('Não foi possível carregar os dados deste estabelecimento. Verifique o slug (?tenant=) e o servidor PHP.');
+        alert('NÃ£o foi possÃ­vel carregar os dados deste estabelecimento. Verifique o slug (?tenant=) e o servidor PHP.');
         return;
     }
 
@@ -436,12 +436,12 @@ async function iniciarAdmin() {
         guiaDemo.id = 'aki-demo-admin-guia';
         guiaDemo.style.cssText = 'margin:0 0 14px;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,#ecfdf5,#fff7ed);border:1px solid #86efac;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;';
         guiaDemo.innerHTML = '<div style="flex:1;min-width:240px;">'
-            + '<strong style="color:#14532d;font-size:0.98rem;">🎯 Loja Demonstração Interativa (Painel do Dono)</strong><br>'
-            + '<span style="font-size:0.86rem;color:#334155;">Teste à vontade: suba fotos de produtos em <strong>Meus Produtos</strong>, mude cores/logo em <strong>Nome e Foto</strong> ou simule clientes em <strong>WhatsApp e Horário</strong>.</span>'
+            + '<strong style="color:#14532d;font-size:0.98rem;">ðŸŽ¯ Loja DemonstraÃ§Ã£o Interativa (Painel do Dono)</strong><br>'
+            + '<span style="font-size:0.86rem;color:#334155;">Teste Ã  vontade: suba fotos de produtos em <strong>Meus Produtos</strong>, mude cores/logo em <strong>Nome e Foto</strong> ou simule clientes em <strong>WhatsApp e HorÃ¡rio</strong>.</span>'
             + '</div>'
             + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
-            + '<button type="button" onclick="var t=document.querySelector(\'#admin-tabs [data-tab=cardapio]\');if(t)t.click();" style="background:#ea580c;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:0.84rem;">📸 Cadastrar Produto c/ Foto</button>'
-            + '<a href="' + (window.location.pathname.indexOf('/loja/') !== -1 ? '../../cadastro.html?modo=cadastrar' : 'cadastro.html?modo=cadastrar') + '" style="background:#15803d;color:#fff;border-radius:9px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:0.84rem;display:inline-flex;align-items:center;">🚀 Criar Minha Loja Oficial</a>'
+            + '<button type="button" onclick="var t=document.querySelector(\'#admin-tabs [data-tab=cardapio]\');if(t)t.click();" style="background:#ea580c;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:0.84rem;">ðŸ“¸ Cadastrar Produto c/ Foto</button>'
+            + '<a href="' + (window.location.pathname.indexOf('/loja/') !== -1 ? '../../cadastro.html?modo=cadastrar' : 'cadastro.html?modo=cadastrar') + '" style="background:#15803d;color:#fff;border-radius:9px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:0.84rem;display:inline-flex;align-items:center;">ðŸš€ Criar Minha Loja Oficial</a>'
             + '</div>';
         const headerEl = document.querySelector('.admin-header');
         if (headerEl && headerEl.parentNode) headerEl.parentNode.insertBefore(guiaDemo, headerEl.nextSibling);
@@ -513,7 +513,7 @@ async function iniciarAdmin() {
     if (inputWhatsApp) {
         inputWhatsApp.value = configLocais.WHATSAPP_NUMBER || "";
         inputWhatsApp.addEventListener('input', (e) => {
-            // Trava: Apenas números
+            // Trava: Apenas nÃºmeros
             let val = e.target.value.replace(/\D/g, '');
             if (val.length > 13) val = val.slice(0, 13);
             e.target.value = val;
@@ -522,7 +522,7 @@ async function iniciarAdmin() {
         });
     }
 
-    // --- DIAS FECHADO E HORÁRIOS ---
+    // --- DIAS FECHADO E HORÃRIOS ---
     if (!configLocais.HORARIOS) configLocais.HORARIOS = {};
     if (!configLocais.HORARIOS.FECHADO) configLocais.HORARIOS.FECHADO = [];
     if (!configLocais.HORARIOS.SEMANA) configLocais.HORARIOS.SEMANA = { inicio: "18:00", fim: "23:30" };
@@ -572,7 +572,7 @@ async function iniciarAdmin() {
     if (chksDiasFechado.length > 0) {
         chksDiasFechado.forEach(chk => {
             const dia = parseInt(chk.value);
-            // Marca se já estiver na config
+            // Marca se jÃ¡ estiver na config
             if (configLocais.HORARIOS.FECHADO.includes(dia)) {
                 chk.checked = true;
                 chk.parentElement.style.background = '#fee2e2'; // Vermelho claro p/ fechado
@@ -617,13 +617,13 @@ async function iniciarAdmin() {
         });
     }
 
-    // Botão Resetar Preview (Novo)
+    // BotÃ£o Resetar Preview (Novo)
     const btnResetPreview = document.createElement('button');
-    btnResetPreview.innerText = "Desfazer o que ainda não foi salvo";
+    btnResetPreview.innerText = "Desfazer o que ainda nÃ£o foi salvo";
     btnResetPreview.className = "btn-mini btn-delete";
     btnResetPreview.style.marginTop = "10px";
     btnResetPreview.onclick = () => {
-        if (confirm("Isso apagará suas edições temporárias e voltará ao que está no arquivo original. Confirmar?")) {
+        if (confirm("Isso apagarÃ¡ suas ediÃ§Ãµes temporÃ¡rias e voltarÃ¡ ao que estÃ¡ no arquivo original. Confirmar?")) {
             localStorage.removeItem(adminPreviewKey('dados_cardapio_preview'));
             localStorage.removeItem(adminPreviewKey('config_preview'));
             gravarEstadoAdminUi();
@@ -728,7 +728,7 @@ async function iniciarAdmin() {
         localStorage.setItem(adminPreviewKey('dados_cardapio_preview'), JSON.stringify(dadosLocais));
         localStorage.setItem(adminPreviewKey('config_preview'), JSON.stringify(configLocais));
 
-        // Atualiza campos de exportação manual
+        // Atualiza campos de exportaÃ§Ã£o manual
         const rawCardapio = document.getElementById('raw-cardapio');
         const rawConfig = document.getElementById('raw-config');
         if (rawCardapio) rawCardapio.value = `const CARDAPIO_DADOS = ${JSON.stringify(dadosLocais, null, 4)};`;
@@ -748,11 +748,11 @@ async function iniciarAdmin() {
         if (!listaEditor) return;
         listaEditor.innerHTML = '';
 
-        // 1. Promoções (Combos do Dia)
+        // 1. PromoÃ§Ãµes (Combos do Dia)
         const sectionPromos = document.createElement('div');
         sectionPromos.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;">
-            <h4 style="margin: 20px 0 10px; color: #f97136; text-transform: uppercase; font-size: 0.9em;">Promoções / Combos do Dia</h4>
-            <button onclick="adicionarPromocao()" class="btn-mini btn-edit" style="height:fit-content;">+ Nova Promoção</button>
+            <h4 style="margin: 20px 0 10px; color: #f97136; text-transform: uppercase; font-size: 0.9em;">PromoÃ§Ãµes / Combos do Dia</h4>
+            <button onclick="adicionarPromocao()" class="btn-mini btn-edit" style="height:fit-content;">+ Nova PromoÃ§Ã£o</button>
         </div>`;
         listaEditor.appendChild(sectionPromos);
 
@@ -769,11 +769,11 @@ async function iniciarAdmin() {
 
         // 2. Outras Categorias
         const labelsCategorias = {
-            'hamburgueres': '🍔 Hambúrgueres',
-            'porcoes': '🍟 Porções',
-            'bebidas': '🥤 Bebidas',
-            'acai': '🫐 Açaís',
-            'combos': '📦 Combos'
+            'hamburgueres': 'ðŸ” HambÃºrgueres',
+            'porcoes': 'ðŸŸ PorÃ§Ãµes',
+            'bebidas': 'ðŸ¥¤ Bebidas',
+            'acai': 'ðŸ« AÃ§aÃ­s',
+            'combos': 'ðŸ“¦ Combos'
         };
 
         const chavesCategorias = Object.keys((configLocais && configLocais.CATEGORIAS) || {}).filter((cat) => cat !== 'promocoes');
@@ -822,20 +822,20 @@ async function iniciarAdmin() {
 
         if (isPromo) {
             extraFieldsHtml = `
-                <textarea placeholder="Descrição da Promoção" style="width:100%; margin-bottom:5px; font-size:0.85em; resize:vertical; height:60px;" onchange="window.atualizarItem('${category}', ${index}, 'descricao', this.value)">${safeVal(item.descricao)}</textarea>
+                <textarea placeholder="DescriÃ§Ã£o da PromoÃ§Ã£o" style="width:100%; margin-bottom:5px; font-size:0.85em; resize:vertical; height:60px;" onchange="window.atualizarItem('${category}', ${index}, 'descricao', this.value)">${safeVal(item.descricao)}</textarea>
                 <div style="display:flex; gap:10px;">
-                     <input type="number" step="0.50" placeholder="Preço Original (R$)" value="${item.precoOriginal || ''}" style="width: 120px; padding: 5px; border: 1px solid #ddd; border-radius: 4px; font-size:0.8em;" onchange="window.atualizarItem('${category}', ${index}, 'precoOriginal', this.value)" title="Preço 'De'">
+                     <input type="number" step="0.50" placeholder="PreÃ§o Original (R$)" value="${item.precoOriginal || ''}" style="width: 120px; padding: 5px; border: 1px solid #ddd; border-radius: 4px; font-size:0.8em;" onchange="window.atualizarItem('${category}', ${index}, 'precoOriginal', this.value)" title="PreÃ§o 'De'">
                 </div>
                 <div style="margin-top:5px;">
                     <label style="font-size:0.8em;"><input type="checkbox" ${item.ativo !== false ? 'checked' : ''} onchange="window.atualizarItem('${category}', ${index}, 'ativo', this.checked)"> Ativo no Site</label>
                 </div>
             `;
         } else {
-            // Descrição simples para itens comuns + botão 1-clique Otimizador IA
+            // DescriÃ§Ã£o simples para itens comuns + botÃ£o 1-clique Otimizador IA
             extraFieldsHtml = `
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:5px;">
-                    <input type="text" data-desc-input="${category}:${index}" value="${safeVal(item.descricao)}" placeholder="Descrição do item (detalhes, cor, marca ou ingredientes)" style="flex:1 1 200px; min-width:0; border:1px solid #eee; padding:6px; color:#666; font-size:0.9em;" onchange="window.atualizarItem('${category}', ${index}, 'descricao', this.value)">
-                    <button type="button" class="btn-mini" style="background:#f5f3ff;color:#5b21b6;border:1px solid #ddd6fe;font-weight:700;min-height:36px;padding:6px 10px;" onclick="window.melhorarDescricaoIA && window.melhorarDescricaoIA('${category}', ${index}, this)">✨ Melhorar descrição (IA)</button>
+                    <input type="text" data-desc-input="${category}:${index}" value="${safeVal(item.descricao)}" placeholder="DescriÃ§Ã£o do item (detalhes, cor, marca ou ingredientes)" style="flex:1 1 200px; min-width:0; border:1px solid #eee; padding:6px; color:#666; font-size:0.9em;" onchange="window.atualizarItem('${category}', ${index}, 'descricao', this.value)">
+                    <button type="button" class="btn-mini" style="background:#f5f3ff;color:#5b21b6;border:1px solid #ddd6fe;font-weight:700;min-height:36px;padding:6px 10px;" onclick="window.melhorarDescricaoIA && window.melhorarDescricaoIA('${category}', ${index}, this)">âœ¨ Melhorar descriÃ§Ã£o (IA)</button>
                 </div>
             `;
         }
@@ -847,10 +847,10 @@ async function iniciarAdmin() {
         const temAvancado = Boolean(gruposTexto || tamanhosTexto || Number(item.peso || 0) > 0);
         extraFieldsHtml += `
             <details ${temAvancado ? 'open' : ''} style="margin-top:6px; border:1px dashed #cbd5e1; border-radius:8px; padding:6px 10px; background:#f8fafc;">
-                <summary style="cursor:pointer; font-size:0.84em; font-weight:700; color:#475569;">⚙️ Variações, tamanhos, cores ou opcionais</summary>
+                <summary style="cursor:pointer; font-size:0.84em; font-weight:700; color:#475569;">âš™ï¸ VariaÃ§Ãµes, tamanhos, cores ou opcionais</summary>
                 <div style="margin-top:6px;">
                     <textarea placeholder="Ex.: # Cor ou Sabor|1|1&#10;Preto|0&#10;# Adicionais|0|2&#10;Garantia Estendida|15" style="width:100%; font-size:0.8em; height:68px;" onchange="window.atualizarGrupos('${category}', ${index}, this.value)">${gruposTexto}</textarea>
-                    <textarea placeholder="Tamanhos / variações de preço (ex.: P|69.90&#10;M|69.90)" style="width:100%; margin-top:6px; font-size:0.8em; height:48px;" onchange="window.atualizarTamanhos('${category}', ${index}, this.value)">${tamanhosTexto}</textarea>
+                    <textarea placeholder="Tamanhos / variaÃ§Ãµes de preÃ§o (ex.: P|69.90&#10;M|69.90)" style="width:100%; margin-top:6px; font-size:0.8em; height:48px;" onchange="window.atualizarTamanhos('${category}', ${index}, this.value)">${tamanhosTexto}</textarea>
                     <label style="display:inline-block; margin-top:6px; font-size:0.8em;">Peso para frete (g) <input type="number" value="${item.peso || 0}" style="width:80px;" onchange="window.atualizarItem('${category}', ${index}, 'peso', this.value)"></label>
                 </div>
             </details>
@@ -860,7 +860,7 @@ async function iniciarAdmin() {
                 <label style="font-size:0.82em;background:${item.esgotado ? '#fee2e2' : '#f1f5f9'};color:${item.esgotado ? '#991b1b' : '#334155'};padding:4px 9px;border-radius:999px;font-weight:700;cursor:pointer;"><input type="checkbox" ${item.esgotado ? 'checked' : ''} onchange="window.atualizarItem('${category}', ${index}, 'esgotado', this.checked); window.__pzToggleEsgotadoServidor && window.__pzToggleEsgotadoServidor('${String(item.id || '')}', this.checked);"> ${item.esgotado ? 'ESGOTADO HOJE' : 'Marcar Esgotado'}</label>
             </div>`;
 
-        // Botão de excluir para todos
+        // BotÃ£o de excluir para todos
         deleteBtnHtml = `<button class="btn-mini btn-delete" onclick="window.removerItem('${category}', ${index})" title="Apagar Item"><i class="fa-solid fa-trash"></i></button>`;
 
         row.innerHTML = `
@@ -900,7 +900,7 @@ async function iniciarAdmin() {
         });
         const result = await res.json().catch(() => ({}));
         if (!res.ok || !result.success) {
-            throw new Error(result.message || 'Não foi possível enviar a foto.');
+            throw new Error(result.message || 'NÃ£o foi possÃ­vel enviar a foto.');
         }
         return result.url;
     }
@@ -932,7 +932,7 @@ async function iniciarAdmin() {
             });
             const d = await r.json();
             if (d && d.codigo_erro === 'upgrade_plano') {
-                showToast(d.message || 'Recurso exclusivo do Plano Scale IA (R$ 150/mês).', 'error');
+                showToast(d.message || 'Recurso exclusivo do Plano Scale IA (R$ 150/mÃªs).', 'error');
                 const abaConta = document.querySelector('#admin-tabs [data-tab="conta"]');
                 if (abaConta) abaConta.click();
                 return;
@@ -942,12 +942,12 @@ async function iniciarAdmin() {
                 const inp = document.querySelector('[data-desc-input="' + cat + ':' + index + '"]');
                 if (inp) inp.value = d.descricao_sugerida;
                 salvarAlteracoesNoNavegador();
-                showToast('Descrição melhorada pela IA! Toque em Salvar para publicar.', 'success');
+                showToast('DescriÃ§Ã£o melhorada pela IA! Toque em Salvar para publicar.', 'success');
             } else {
-                showToast((d && d.message) || 'Não foi possível gerar descrição agora.', 'error');
+                showToast((d && d.message) || 'NÃ£o foi possÃ­vel gerar descriÃ§Ã£o agora.', 'error');
             }
         } catch (e) {
-            showToast('Erro de conexão com a IA.', 'error');
+            showToast('Erro de conexÃ£o com a IA.', 'error');
         } finally {
             if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = origHtml; }
         }
@@ -1112,7 +1112,7 @@ async function iniciarAdmin() {
         const novoItem = {
             id: Date.now(),
             nome: "Novo Item",
-            descricao: "Descrição do item",
+            descricao: "DescriÃ§Ã£o do item",
             preco: 0.00,
             imagem: "assets/images/placeholder-logo.svg"
         };
@@ -1126,12 +1126,12 @@ async function iniciarAdmin() {
 
     if (btnGerarArquivo) {
         btnGerarArquivo.addEventListener('click', async () => {
-            // --- TRAVA DE SEGURANÇA FINAL ---
+            // --- TRAVA DE SEGURANÃ‡A FINAL ---
             const adminUser = sessionStorage.getItem('admin_user');
             const adminPass = sessionStorage.getItem('admin_pass');
 
             if (!adminUser || !adminPass) {
-                showToast("Erro: Credenciais de autenticação não encontradas. Tente logar novamente.", "error");
+                showToast("Erro: Credenciais de autenticaÃ§Ã£o nÃ£o encontradas. Tente logar novamente.", "error");
                 return;
             }
 
@@ -1142,20 +1142,20 @@ async function iniciarAdmin() {
             const novaSenha = (inputAdminPass && inputAdminPass.value || '').trim();
             const novoUsuario = (inputAdminUser && inputAdminUser.value || '').trim();
             if (novoUsuario && novoUsuario !== credenciaisAtuais.user && !novaSenha) {
-                showToast('Informe a nova senha junto com o novo usuário.', 'error');
+                showToast('Informe a nova senha junto com o novo usuÃ¡rio.', 'error');
                 btnGerarArquivo.disabled = false;
                 btnGerarArquivo.innerHTML = '<i class="fa-solid fa-save"></i> Salvar';
                 return;
             }
             const payloadStr = JSON.stringify(dadosLocais);
             if (payloadStr.length > 4_500_000) {
-                showToast('O catálogo ficou muito pesado (fotos). Envie as fotos de novo pelo botão de foto ou use links de imagem.', 'error');
+                showToast('O catÃ¡logo ficou muito pesado (fotos). Envie as fotos de novo pelo botÃ£o de foto ou use links de imagem.', 'error');
                 btnGerarArquivo.disabled = false;
                 btnGerarArquivo.innerHTML = '<i class="fa-solid fa-save"></i> Salvar';
                 return;
             }
             if (payloadStr.indexOf('data:image') !== -1) {
-                showToast('Há foto que não foi para o servidor. Use "Enviar foto" em cada produto antes de Salvar.', 'error');
+                showToast('HÃ¡ foto que nÃ£o foi para o servidor. Use "Enviar foto" em cada produto antes de Salvar.', 'error');
                 btnGerarArquivo.disabled = false;
                 btnGerarArquivo.innerHTML = '<i class="fa-solid fa-save"></i> Salvar';
                 return;
@@ -1193,7 +1193,7 @@ async function iniciarAdmin() {
                     const destino = result.tenant && result.tenant !== 'default'
                         ? 'tenant: ' + result.tenant
                         : 'loja principal';
-                    showToast('✅ Salvo no servidor (' + destino + ')', 'success');
+                    showToast('âœ… Salvo no servidor (' + destino + ')', 'success');
                     if (window.PedidoZapCelulas && window.PedidoZapCelulas.emitir) {
                         window.PedidoZapCelulas.emitir('loja_atualizada', { tenant: tenantAtual });
                     }
@@ -1219,13 +1219,13 @@ async function iniciarAdmin() {
                     gravarEstadoAdminUi();
                     setTimeout(restaurarEstadoAdminUi, 50);
                 } else {
-                    showToast('❌ Erro: ' + result.message, 'error');
+                    showToast('âŒ Erro: ' + result.message, 'error');
                     btnGerarArquivo.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Tentar Novamente';
                     btnGerarArquivo.style.backgroundColor = '#ef4444';
                 }
             } catch (error) {
                 console.error(error);
-                showToast('❌ Erro de conexão com o servidor.', 'error');
+                showToast('âŒ Erro de conexÃ£o com o servidor.', 'error');
                 btnGerarArquivo.innerHTML = '<i class="fa-solid fa-wifi"></i> Erro de Rede';
             } finally {
                 btnGerarArquivo.disabled = false;
@@ -1241,7 +1241,7 @@ async function iniciarAdmin() {
         const select = document.getElementById('input-nicho');
         const preset = NICHOS_LOJA[select ? select.value : ''] || NICHOS_LOJA.lanchonete;
         const temItens = Object.keys(dadosLocais).some((chave) => chave !== 'promocoes' && (dadosLocais[chave] || []).length);
-        if (temItens && !confirm('A loja já tem produtos. As categorias sugeridas serão acrescentadas e os produtos atuais continuam.')) return;
+        if (temItens && !confirm('A loja jÃ¡ tem produtos. As categorias sugeridas serÃ£o acrescentadas e os produtos atuais continuam.')) return;
         if (!configLocais.CATEGORIAS) configLocais.CATEGORIAS = {};
         if (!temItens) {
             const promos = configLocais.CATEGORIAS.promocoes;
@@ -1276,7 +1276,7 @@ async function iniciarAdmin() {
         salvarAlteracoesNoNavegador();
         if (window.__pzMontarCategorias) window.__pzMontarCategorias();
         renderizarEditor();
-        showToast('Sugestões do segmento aplicadas. Salve para publicar.', 'success');
+        showToast('SugestÃµes do segmento aplicadas. Salve para publicar.', 'success');
     }
 
     renderizarEditor();
@@ -1310,10 +1310,10 @@ async function iniciarAdmin() {
             });
             const d = await r.json();
             if (d && d.success) {
-                showToast(esgotado ? 'Item marcado como ESGOTADO hoje no catálogo!' : 'Item reativado no catálogo!', 'success');
+                showToast(esgotado ? 'Item marcado como ESGOTADO hoje no catÃ¡logo!' : 'Item reativado no catÃ¡logo!', 'success');
                 renderizarEditor();
             }
-        } catch (e) { /* usuário ainda pode salvar completo */ }
+        } catch (e) { /* usuÃ¡rio ainda pode salvar completo */ }
     };
     ligarWhiteLabel();
     const btnNovaCat = document.getElementById('btn-nova-categoria');
@@ -1349,98 +1349,98 @@ if (document.readyState === 'loading') {
 
 const NICHOS_LOJA = {
     lanchonete: { id: 'lanchonete', categorias: [
-        { slug: 'lanches', nome: 'Lanches', subtitulo: 'Os mais pedidos', emoji: '🍔', cor: '#f97136' },
-        { slug: 'porcoes', nome: 'Porções', subtitulo: 'Para acompanhar', emoji: '🍟', cor: '#f59e0b' },
-        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Geladas', emoji: '🥤', cor: '#2563eb' },
-        { slug: 'sobremesas', nome: 'Sobremesas', subtitulo: 'Para fechar', emoji: '🍰', cor: '#db2777' }
+        { slug: 'lanches', nome: 'Lanches', subtitulo: 'Os mais pedidos', emoji: 'ðŸ”', cor: '#f97136' },
+        { slug: 'porcoes', nome: 'PorÃ§Ãµes', subtitulo: 'Para acompanhar', emoji: 'ðŸŸ', cor: '#f59e0b' },
+        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Geladas', emoji: 'ðŸ¥¤', cor: '#2563eb' },
+        { slug: 'sobremesas', nome: 'Sobremesas', subtitulo: 'Para fechar', emoji: 'ðŸ°', cor: '#db2777' }
     ]},
     pensao: { id: 'pensao', categorias: [
-        { slug: 'pratos', nome: 'Pratos feitos', subtitulo: 'Almoço do dia', emoji: '🍽️', cor: '#b45309' },
-        { slug: 'marmitas', nome: 'Marmitas', subtitulo: 'P, M e G', emoji: '🍱', cor: '#ea580c' },
-        { slug: 'guarnicoes', nome: 'Guarnições', subtitulo: 'Acompanhamentos', emoji: '🥗', cor: '#16a34a' },
-        { slug: 'sopas', nome: 'Sopas e caldos', subtitulo: 'Quentinhas', emoji: '🥣', cor: '#d97706' },
-        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Geladas', emoji: '🥤', cor: '#2563eb' }
+        { slug: 'pratos', nome: 'Pratos feitos', subtitulo: 'AlmoÃ§o do dia', emoji: 'ðŸ½ï¸', cor: '#b45309' },
+        { slug: 'marmitas', nome: 'Marmitas', subtitulo: 'P, M e G', emoji: 'ðŸ±', cor: '#ea580c' },
+        { slug: 'guarnicoes', nome: 'GuarniÃ§Ãµes', subtitulo: 'Acompanhamentos', emoji: 'ðŸ¥—', cor: '#16a34a' },
+        { slug: 'sopas', nome: 'Sopas e caldos', subtitulo: 'Quentinhas', emoji: 'ðŸ¥£', cor: '#d97706' },
+        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Geladas', emoji: 'ðŸ¥¤', cor: '#2563eb' }
     ]},
     marmitaria: { id: 'marmitaria', categorias: [
-        { slug: 'marmitas', nome: 'Marmitas', subtitulo: 'Monte a sua', emoji: '🍱', cor: '#ea580c' },
-        { slug: 'executivos', nome: 'Executivos', subtitulo: 'Pratos leves', emoji: '🥗', cor: '#15803d' },
-        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Geladas', emoji: '🥤', cor: '#2563eb' }
+        { slug: 'marmitas', nome: 'Marmitas', subtitulo: 'Monte a sua', emoji: 'ðŸ±', cor: '#ea580c' },
+        { slug: 'executivos', nome: 'Executivos', subtitulo: 'Pratos leves', emoji: 'ðŸ¥—', cor: '#15803d' },
+        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Geladas', emoji: 'ðŸ¥¤', cor: '#2563eb' }
     ]},
     pizzaria: { id: 'pizzaria', categorias: [
-        { slug: 'pizzas', nome: 'Pizzas', subtitulo: 'Tradicionais e especiais', emoji: '🍕', cor: '#dc2626' },
-        { slug: 'bordas', nome: 'Bordas e adicionais', subtitulo: 'Para incrementar', emoji: '🧀', cor: '#d97706' },
-        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Geladas', emoji: '🥤', cor: '#2563eb' }
+        { slug: 'pizzas', nome: 'Pizzas', subtitulo: 'Tradicionais e especiais', emoji: 'ðŸ•', cor: '#dc2626' },
+        { slug: 'bordas', nome: 'Bordas e adicionais', subtitulo: 'Para incrementar', emoji: 'ðŸ§€', cor: '#d97706' },
+        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Geladas', emoji: 'ðŸ¥¤', cor: '#2563eb' }
     ]},
     acai: { id: 'acai', categorias: [
-        { slug: 'acai', nome: 'Açaí', subtitulo: 'Tigelas', emoji: '🫐', cor: '#7e22ce' },
-        { slug: 'complementos', nome: 'Complementos', subtitulo: 'Monte do seu jeito', emoji: '🍓', cor: '#db2777' },
-        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Geladas', emoji: '🥤', cor: '#2563eb' }
+        { slug: 'acai', nome: 'AÃ§aÃ­', subtitulo: 'Tigelas', emoji: 'ðŸ«', cor: '#7e22ce' },
+        { slug: 'complementos', nome: 'Complementos', subtitulo: 'Monte do seu jeito', emoji: 'ðŸ“', cor: '#db2777' },
+        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Geladas', emoji: 'ðŸ¥¤', cor: '#2563eb' }
     ]},
     confeitaria: { id: 'confeitaria', categorias: [
-        { slug: 'bolos', nome: 'Bolos e fatias', subtitulo: 'Encomendas', emoji: '🎂', cor: '#db2777' },
-        { slug: 'doces', nome: 'Doces', subtitulo: 'Para presentear', emoji: '🍬', cor: '#f59e0b' },
-        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Para acompanhar', emoji: '☕', cor: '#78350f' }
+        { slug: 'bolos', nome: 'Bolos e fatias', subtitulo: 'Encomendas', emoji: 'ðŸŽ‚', cor: '#db2777' },
+        { slug: 'doces', nome: 'Doces', subtitulo: 'Para presentear', emoji: 'ðŸ¬', cor: '#f59e0b' },
+        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Para acompanhar', emoji: 'â˜•', cor: '#78350f' }
     ]},
     bebidas: { id: 'bebidas', categorias: [
-        { slug: 'cervejas', nome: 'Cervejas & Chopp', subtitulo: 'Bem geladas', emoji: '🍺', cor: '#d97706' },
-        { slug: 'refrigerantes', nome: 'Refrigerantes & Sucos', subtitulo: '2L, latas e fardos', emoji: '🥤', cor: '#ea580c' },
-        { slug: 'destilados', nome: 'Vinhos & Destilados', subtitulo: 'Seleção especial', emoji: '🍷', cor: '#991b1b' },
-        { slug: 'conveniencia', nome: 'Água, Gelo & Carvão', subtitulo: 'Para seu churrasco', emoji: '🧊', cor: '#0284c7' }
+        { slug: 'cervejas', nome: 'Cervejas & Chopp', subtitulo: 'Bem geladas', emoji: 'ðŸº', cor: '#d97706' },
+        { slug: 'refrigerantes', nome: 'Refrigerantes & Sucos', subtitulo: '2L, latas e fardos', emoji: 'ðŸ¥¤', cor: '#ea580c' },
+        { slug: 'destilados', nome: 'Vinhos & Destilados', subtitulo: 'SeleÃ§Ã£o especial', emoji: 'ðŸ·', cor: '#991b1b' },
+        { slug: 'conveniencia', nome: 'Ãgua, Gelo & CarvÃ£o', subtitulo: 'Para seu churrasco', emoji: 'ðŸ§Š', cor: '#0284c7' }
     ]},
     mercado: { id: 'mercado', categorias: [
-        { slug: 'hortifruti', nome: 'Hortifruti Fresco', subtitulo: 'Frutas e verduras', emoji: '🥬', cor: '#15803d' },
-        { slug: 'mercearia', nome: 'Mercearia & Despensa', subtitulo: 'Arroz, feijão e básicos', emoji: '🛒', cor: '#ea580c' },
-        { slug: 'acougue', nome: 'Carnes & Frios', subtitulo: 'Cortes e queijos', emoji: '🥩', cor: '#b91c1c' },
-        { slug: 'limpeza', nome: 'Limpeza & Higiene', subtitulo: 'Para casa toda', emoji: '🧼', cor: '#0f766e' },
-        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Água, sucos e refri', emoji: '🥤', cor: '#2563eb' }
+        { slug: 'hortifruti', nome: 'Hortifruti Fresco', subtitulo: 'Frutas e verduras', emoji: 'ðŸ¥¬', cor: '#15803d' },
+        { slug: 'mercearia', nome: 'Mercearia & Despensa', subtitulo: 'Arroz, feijÃ£o e bÃ¡sicos', emoji: 'ðŸ›’', cor: '#ea580c' },
+        { slug: 'acougue', nome: 'Carnes & Frios', subtitulo: 'Cortes e queijos', emoji: 'ðŸ¥©', cor: '#b91c1c' },
+        { slug: 'limpeza', nome: 'Limpeza & Higiene', subtitulo: 'Para casa toda', emoji: 'ðŸ§¼', cor: '#0f766e' },
+        { slug: 'bebidas', nome: 'Bebidas', subtitulo: 'Ãgua, sucos e refri', emoji: 'ðŸ¥¤', cor: '#2563eb' }
     ]},
     farmacia: { id: 'farmacia', categorias: [
-        { slug: 'medicamentos', nome: 'Saúde & Bem-Estar', subtitulo: 'Uso diário', emoji: '💊', cor: '#dc2626' },
-        { slug: 'higiene', nome: 'Higiene Pessoal', subtitulo: 'Cuidados diários', emoji: '🧴', cor: '#15803d' },
-        { slug: 'bebe', nome: 'Mamãe & Bebê', subtitulo: 'Fraldas e cuidados', emoji: '🍼', cor: '#d97706' },
-        { slug: 'suplementos', nome: 'Vitaminas & Suplementos', subtitulo: 'Energia e imunidade', emoji: '💪', cor: '#ea580c' }
+        { slug: 'medicamentos', nome: 'SaÃºde & Bem-Estar', subtitulo: 'Uso diÃ¡rio', emoji: 'ðŸ’Š', cor: '#dc2626' },
+        { slug: 'higiene', nome: 'Higiene Pessoal', subtitulo: 'Cuidados diÃ¡rios', emoji: 'ðŸ§´', cor: '#15803d' },
+        { slug: 'bebe', nome: 'MamÃ£e & BebÃª', subtitulo: 'Fraldas e cuidados', emoji: 'ðŸ¼', cor: '#d97706' },
+        { slug: 'suplementos', nome: 'Vitaminas & Suplementos', subtitulo: 'Energia e imunidade', emoji: 'ðŸ’ª', cor: '#ea580c' }
     ]},
     petshop: { id: 'petshop', categorias: [
-        { slug: 'caes', nome: 'Rações para Cães', subtitulo: 'Filhotes e adultos', emoji: '🐶', cor: '#ea580c' },
-        { slug: 'gatos', nome: 'Rações & Areia Gatos', subtitulo: 'Sabores variados', emoji: '🐱', cor: '#b45309' },
-        { slug: 'petiscos', nome: 'Petiscos & Brinquedos', subtitulo: 'Para alegrar o pet', emoji: '🦴', cor: '#15803d' },
-        { slug: 'higiene_pet', nome: 'Higiene & Cuidados', subtitulo: 'Shampoo e antipulgas', emoji: '🛁', cor: '#0f766e' }
+        { slug: 'caes', nome: 'RaÃ§Ãµes para CÃ£es', subtitulo: 'Filhotes e adultos', emoji: 'ðŸ¶', cor: '#ea580c' },
+        { slug: 'gatos', nome: 'RaÃ§Ãµes & Areia Gatos', subtitulo: 'Sabores variados', emoji: 'ðŸ±', cor: '#b45309' },
+        { slug: 'petiscos', nome: 'Petiscos & Brinquedos', subtitulo: 'Para alegrar o pet', emoji: 'ðŸ¦´', cor: '#15803d' },
+        { slug: 'higiene_pet', nome: 'Higiene & Cuidados', subtitulo: 'Shampoo e antipulgas', emoji: 'ðŸ›', cor: '#0f766e' }
     ]},
     moda: { id: 'moda', categorias: [
-        { slug: 'feminino', nome: 'Moda Feminina', subtitulo: 'Lançamentos e looks', emoji: '👗', cor: '#db2777' },
-        { slug: 'masculino', nome: 'Moda Masculina', subtitulo: 'Camisetas, calças e kits', emoji: '👕', cor: '#231915' },
-        { slug: 'calcados', nome: 'Calçados & Tênis', subtitulo: 'Conforto e estilo', emoji: '👟', cor: '#ea580c' },
-        { slug: 'acessorios', nome: 'Bolsas & Acessórios', subtitulo: 'Para completar o visual', emoji: '👜', cor: '#b45309' }
+        { slug: 'feminino', nome: 'Moda Feminina', subtitulo: 'LanÃ§amentos e looks', emoji: 'ðŸ‘—', cor: '#db2777' },
+        { slug: 'masculino', nome: 'Moda Masculina', subtitulo: 'Camisetas, calÃ§as e kits', emoji: 'ðŸ‘•', cor: '#231915' },
+        { slug: 'calcados', nome: 'CalÃ§ados & TÃªnis', subtitulo: 'Conforto e estilo', emoji: 'ðŸ‘Ÿ', cor: '#ea580c' },
+        { slug: 'acessorios', nome: 'Bolsas & AcessÃ³rios', subtitulo: 'Para completar o visual', emoji: 'ðŸ‘œ', cor: '#b45309' }
     ]},
     eletronicos: { id: 'eletronicos', categorias: [
-        { slug: 'celulares', nome: 'Acessórios de Celular', subtitulo: 'Capinhas, películas e cabos', emoji: '📱', cor: '#ea580c' },
-        { slug: 'audio', nome: 'Fones & Caixas de Som', subtitulo: 'Bluetooth e áudio', emoji: '🎧', cor: '#231915' },
-        { slug: 'informatica', nome: 'Informática & Gamer', subtitulo: 'Mouses, teclados e hubs', emoji: '💻', cor: '#b45309' },
-        { slug: 'energia', nome: 'Carregadores & Baterias', subtitulo: 'Turbo e portáteis', emoji: '🔋', cor: '#15803d' }
+        { slug: 'celulares', nome: 'AcessÃ³rios de Celular', subtitulo: 'Capinhas, pelÃ­culas e cabos', emoji: 'ðŸ“±', cor: '#ea580c' },
+        { slug: 'audio', nome: 'Fones & Caixas de Som', subtitulo: 'Bluetooth e Ã¡udio', emoji: 'ðŸŽ§', cor: '#231915' },
+        { slug: 'informatica', nome: 'InformÃ¡tica & Gamer', subtitulo: 'Mouses, teclados e hubs', emoji: 'ðŸ’»', cor: '#b45309' },
+        { slug: 'energia', nome: 'Carregadores & Baterias', subtitulo: 'Turbo e portÃ¡teis', emoji: 'ðŸ”‹', cor: '#15803d' }
     ]},
     beleza: { id: 'beleza', categorias: [
-        { slug: 'maquiagem', nome: 'Maquiagem', subtitulo: 'Bases, batons e paletas', emoji: '💄', cor: '#db2777' },
-        { slug: 'skincare', nome: 'Skincare & Rosto', subtitulo: 'Séruns e hidratantes', emoji: '✨', cor: '#ea580c' },
-        { slug: 'cabelos', nome: 'Cabelos & Finalizadores', subtitulo: 'Hidratação e brilho', emoji: '💆', cor: '#b45309' },
-        { slug: 'perfumes', nome: 'Perfumes & Kits', subtitulo: 'Presentes prontos', emoji: '🎁', cor: '#7e22ce' }
+        { slug: 'maquiagem', nome: 'Maquiagem', subtitulo: 'Bases, batons e paletas', emoji: 'ðŸ’„', cor: '#db2777' },
+        { slug: 'skincare', nome: 'Skincare & Rosto', subtitulo: 'SÃ©runs e hidratantes', emoji: 'âœ¨', cor: '#ea580c' },
+        { slug: 'cabelos', nome: 'Cabelos & Finalizadores', subtitulo: 'HidrataÃ§Ã£o e brilho', emoji: 'ðŸ’†', cor: '#b45309' },
+        { slug: 'perfumes', nome: 'Perfumes & Kits', subtitulo: 'Presentes prontos', emoji: 'ðŸŽ', cor: '#7e22ce' }
     ]},
     papelaria: { id: 'papelaria', categorias: [
-        { slug: 'presentes', nome: 'Presentes & Cestas', subtitulo: 'Prontos para surpreender', emoji: '🎁', cor: '#ea580c' },
-        { slug: 'flores', nome: 'Flores & Plantas', subtitulo: 'Buquês e vasos', emoji: '💐', cor: '#15803d' },
-        { slug: 'escolar', nome: 'Escolar & Escritório', subtitulo: 'Cadernos, canetas e kits', emoji: '✏️', cor: '#b45309' },
-        { slug: 'brinquedos', nome: 'Brinquedos & Jogos', subtitulo: 'Diversão para crianças', emoji: '🧸', cor: '#dc2626' }
+        { slug: 'presentes', nome: 'Presentes & Cestas', subtitulo: 'Prontos para surpreender', emoji: 'ðŸŽ', cor: '#ea580c' },
+        { slug: 'flores', nome: 'Flores & Plantas', subtitulo: 'BuquÃªs e vasos', emoji: 'ðŸ’', cor: '#15803d' },
+        { slug: 'escolar', nome: 'Escolar & EscritÃ³rio', subtitulo: 'Cadernos, canetas e kits', emoji: 'âœï¸', cor: '#b45309' },
+        { slug: 'brinquedos', nome: 'Brinquedos & Jogos', subtitulo: 'DiversÃ£o para crianÃ§as', emoji: 'ðŸ§¸', cor: '#dc2626' }
     ]},
     ferragens: { id: 'ferragens', categorias: [
-        { slug: 'ferramentas', nome: 'Ferramentas', subtitulo: 'Manuais e elétricas', emoji: '🔧', cor: '#b45309' },
-        { slug: 'eletrica', nome: 'Elétrica & Iluminação', subtitulo: 'Lâmpadas, fios e tomadas', emoji: '💡', cor: '#f59e0b' },
-        { slug: 'hidraulica', nome: 'Hidráulica & Reparos', subtitulo: 'Torneiras e conexões', emoji: '🚿', cor: '#0f766e' },
-        { slug: 'utilidades', nome: 'Casa & Jardim', subtitulo: 'Utilidades do dia a dia', emoji: '🏡', cor: '#15803d' }
+        { slug: 'ferramentas', nome: 'Ferramentas', subtitulo: 'Manuais e elÃ©tricas', emoji: 'ðŸ”§', cor: '#b45309' },
+        { slug: 'eletrica', nome: 'ElÃ©trica & IluminaÃ§Ã£o', subtitulo: 'LÃ¢mpadas, fios e tomadas', emoji: 'ðŸ’¡', cor: '#f59e0b' },
+        { slug: 'hidraulica', nome: 'HidrÃ¡ulica & Reparos', subtitulo: 'Torneiras e conexÃµes', emoji: 'ðŸš¿', cor: '#0f766e' },
+        { slug: 'utilidades', nome: 'Casa & Jardim', subtitulo: 'Utilidades do dia a dia', emoji: 'ðŸ¡', cor: '#15803d' }
     ]},
     comercio: { id: 'comercio', categorias: [
-        { slug: 'destaques', nome: 'Ofertas & Destaques', subtitulo: 'Melhores preços da loja', emoji: '🏷️', cor: '#ea580c' },
-        { slug: 'catalogo', nome: 'Produtos Principais', subtitulo: 'Escolha e peça direto', emoji: '🛍️', cor: '#231915' },
-        { slug: 'novidades', nome: 'Novidades', subtitulo: 'Recém-chegados', emoji: '✨', cor: '#b45309' },
-        { slug: 'combos', nome: 'Kits & Combos', subtitulo: 'Mais economia juntos', emoji: '📦', cor: '#15803d' }
+        { slug: 'destaques', nome: 'Ofertas & Destaques', subtitulo: 'Melhores preÃ§os da loja', emoji: 'ðŸ·ï¸', cor: '#ea580c' },
+        { slug: 'catalogo', nome: 'Produtos Principais', subtitulo: 'Escolha e peÃ§a direto', emoji: 'ðŸ›ï¸', cor: '#231915' },
+        { slug: 'novidades', nome: 'Novidades', subtitulo: 'RecÃ©m-chegados', emoji: 'âœ¨', cor: '#b45309' },
+        { slug: 'combos', nome: 'Kits & Combos', subtitulo: 'Mais economia juntos', emoji: 'ðŸ“¦', cor: '#15803d' }
     ]}
 };
 
@@ -1471,7 +1471,7 @@ function ligarWhiteLabel() {
         ENDERECO: { rua: '', numero: '', bairro: '', cidade: '', estado: '', cep: '', lat: '', lng: '' },
         REDES: { instagram: '', facebook: '', whatsapp: '' },
         HORARIOS: { TEXTO: '', TEXTO_FOLGA: '' },
-        RODAPE: { titulo_horario: 'Horário', titulo_contato: 'Fale com a gente', frase: '' },
+        RODAPE: { titulo_horario: 'HorÃ¡rio', titulo_contato: 'Fale com a gente', frase: '' },
         FRETE: { modo: 'gratis', faixas: [], bairros: [], usar_faixas: false },
         PAGAMENTOS: { pix: true, debito: true, credito: true, dinheiro: true, chave_pix: '' },
         CATEGORIAS: {},
@@ -1480,82 +1480,82 @@ function ligarWhiteLabel() {
         ATENDIMENTO: {
             ativo: true,
             titulo_pagina: 'Pedido manual',
-            instrucao: 'Informe o cliente e abra o catálogo para montar o pedido.',
+            instrucao: 'Informe o cliente e abra o catÃ¡logo para montar o pedido.',
             label_nome: 'Nome do cliente',
             label_telefone: 'Telefone (com DDD)',
-            btn_abrir_cardapio: 'Abrir catálogo',
-            banner_cardapio: 'Modo atendente — pedido manual',
+            btn_abrir_cardapio: 'Abrir catÃ¡logo',
+            banner_cardapio: 'Modo atendente â€” pedido manual',
             texto_sucesso: 'Pedido registrado. Confira no painel de pedidos.',
             abrir_whatsapp: false,
             modo_padrao: 'retirada',
-            rotulo_entrega_manual: 'Pedido pelo balcão / telefone',
-            rotulo_badge_painel: 'Balcão',
+            rotulo_entrega_manual: 'Pedido pelo balcÃ£o / telefone',
+            rotulo_badge_painel: 'BalcÃ£o',
             link_voltar_painel: 'Voltar ao painel de pedidos',
             link_novo_pedido: 'Fazer outro pedido',
             btn_confirmar_pedido: 'Registrar pedido',
             btn_confirmar_whatsapp: 'Enviar pedido pelo WhatsApp',
-            texto_loja_fechada: 'Loja fechada — agende o pedido'
+            texto_loja_fechada: 'Loja fechada â€” agende o pedido'
         },
         COMANDA: {
-            titulo_via_cozinha: 'PREPARO / EXPEDIÇÃO',
-            texto_canal_balcao: 'Balcão',
+            titulo_via_cozinha: 'PREPARO / EXPEDIÃ‡ÃƒO',
+            texto_canal_balcao: 'BalcÃ£o',
             rodape_cozinha: 'Confira os itens antes de enviar.',
-            rodape_completa: 'Obrigado pela preferência!',
+            rodape_completa: 'Obrigado pela preferÃªncia!',
             cozinha_instrucao: 'Mantenha esta tela aberta na impressora 80 mm. Ao aceitar no painel, a comanda imprime aqui.',
-            cozinha_btn_pronto: 'Pronto — sai para entrega',
+            cozinha_btn_pronto: 'Pronto â€” sai para entrega',
             cozinha_btn_imprimir: 'Reimprimir comanda',
-            cozinha_vazio: 'Nenhum pedido em preparo ou separação no momento.',
+            cozinha_vazio: 'Nenhum pedido em preparo ou separaÃ§Ã£o no momento.',
             painel_imprimir_ligado: 'Imprimir ao mandar para preparo',
-            painel_imprimir_desligado: 'Só imprime na tela de preparo',
+            painel_imprimir_desligado: 'SÃ³ imprime na tela de preparo',
             mostrar_telefone_cozinha: true,
             mostrar_pagamento_cozinha: false,
             painel_imprimir_auto: true,
             erro_popup: 'Libere pop-ups neste site para imprimir a comanda.'
         },
         RELATORIO: {
-            titulo: 'Relatório mensal',
-            subtitulo: 'Quantidade pedida de cada item no período.',
+            titulo: 'RelatÃ³rio mensal',
+            subtitulo: 'Quantidade pedida de cada item no perÃ­odo.',
             rotulo_mais_vendidos: 'O que mais saiu',
             rotulo_menos_vendidos: 'O que menos saiu',
-            rotulo_tabela: 'Todos os itens do mês',
+            rotulo_tabela: 'Todos os itens do mÃªs',
             coluna_item: 'Item',
             coluna_qtd: 'Quantidade',
             coluna_valor: 'Valor (R$)',
-            vazio: 'Nenhum pedido neste mês.'
+            vazio: 'Nenhum pedido neste mÃªs.'
         },
         TUTORIAL: {
             ativo: true,
             titulo: 'Primeiros passos',
             subtitulo: 'Siga esta ordem na primeira semana com a sua loja.',
-            intro: 'Cada etapa leva poucos minutos. Você pode marcar como feito e voltar quando quiser.',
+            intro: 'Cada etapa leva poucos minutos. VocÃª pode marcar como feito e voltar quando quiser.',
             btn_abrir: 'Abrir tutorial passo a passo',
             btn_ir_passo: 'Ir fazer agora',
             btn_marcar: 'Marcar como feito',
             btn_desmarcar: 'Desmarcar',
-            texto_progresso: 'concluídos',
-            rotulo_video: 'Vídeo de ajuda (opcional)',
+            texto_progresso: 'concluÃ­dos',
+            rotulo_video: 'VÃ­deo de ajuda (opcional)',
             video_url: '',
             passos: [],
             primeiro_acesso_ativo: true,
-            primeiro_acesso_titulo: 'Bem-vindo! Quer um tour rápido?',
-            primeiro_acesso_texto: 'Montamos um passo a passo bem simples. Em uns 15 minutos você deixa a loja pronta — sem precisar ligar para ninguém.',
+            primeiro_acesso_titulo: 'Bem-vindo! Quer um tour rÃ¡pido?',
+            primeiro_acesso_texto: 'Montamos um passo a passo bem simples. Em uns 15 minutos vocÃª deixa a loja pronta â€” sem precisar ligar para ninguÃ©m.',
             primeiro_acesso_btn_tutorial: 'Sim, me mostre o passo a passo',
-            primeiro_acesso_btn_depois: 'Agora não, quero explorar'
+            primeiro_acesso_btn_depois: 'Agora nÃ£o, quero explorar'
         },
         SIMPLICIDADE: {
             titulo_painel: 'Painel da sua loja',
-            subtitulo_painel: 'Toque na parte que quer mudar. Quando terminar, toque no botão verde Salvar lá em cima.',
-            dica_abas: 'Escolha um tema abaixo. Não precisa mudar tudo hoje — vá por partes.',
+            subtitulo_painel: 'Toque na parte que quer mudar. Quando terminar, toque no botÃ£o verde Salvar lÃ¡ em cima.',
+            dica_abas: 'Escolha um tema abaixo. NÃ£o precisa mudar tudo hoje â€” vÃ¡ por partes.',
             regra_1: 'Sempre toque em Salvar depois de mudar algo.',
-            regra_2: 'Em dúvida? Abra o passo a passo em Primeiros passos.',
-            regra_3: 'Pedidos do cliente ficam no botão laranja Ver pedidos.',
-            lembrete_salvar_titulo: 'Não esqueça de Salvar',
-            lembrete_salvar: 'O cliente só vê as mudanças depois que você tocar em Salvar no topo.',
+            regra_2: 'Em dÃºvida? Abra o passo a passo em Primeiros passos.',
+            regra_3: 'Pedidos do cliente ficam no botÃ£o laranja Ver pedidos.',
+            lembrete_salvar_titulo: 'NÃ£o esqueÃ§a de Salvar',
+            lembrete_salvar: 'O cliente sÃ³ vÃª as mudanÃ§as depois que vocÃª tocar em Salvar no topo.',
             painel_instrucao: '',
             login_titulo: 'Entrar no painel da loja',
-            login_dica: 'Digite o usuário e a senha que você criou no cadastro.',
+            login_dica: 'Digite o usuÃ¡rio e a senha que vocÃª criou no cadastro.',
             login_btn: 'Entrar no painel',
-            login_erro: 'Usuário ou senha incorretos. Confira e tente de novo.'
+            login_erro: 'UsuÃ¡rio ou senha incorretos. Confira e tente de novo.'
         }
     });
     if (!cfg.ATENDIMENTO) cfg.ATENDIMENTO = {};
@@ -1677,7 +1677,6 @@ function ligarWhiteLabel() {
         if (volta) volta.style.display = 'block';
     }
     iniciarCobrancaOnline(assinatura);
-    iniciarMercadoPagoAdmin(ctx);
 
     const faixas = document.getElementById('input-faixas');
     if (faixas) {
@@ -1743,12 +1742,12 @@ function ligarWhiteLabel() {
                 + '<strong>' + chave + '</strong>'
                 + '<div class="grade-admin" style="margin-top:8px;">'
                 + '<input data-c="' + chave + '" data-f="nome" value="' + String(cat.nome || '').replace(/"/g, '&quot;') + '" placeholder="Nome">'
-                + '<input data-c="' + chave + '" data-f="subtitulo" value="' + String(cat.subtitulo || '').replace(/"/g, '&quot;') + '" placeholder="Subtítulo do card">'
+                + '<input data-c="' + chave + '" data-f="subtitulo" value="' + String(cat.subtitulo || '').replace(/"/g, '&quot;') + '" placeholder="SubtÃ­tulo do card">'
                 + '<input data-c="' + chave + '" data-f="emoji" value="' + String(cat.emoji || '').replace(/"/g, '&quot;') + '" placeholder="Emoji">'
                 + '<input data-c="' + chave + '" data-f="cor" type="color" value="' + (cat.cor || '#f97136') + '">'
-                + '<label><input data-c="' + chave + '" data-f="ativo" type="checkbox" ' + (cat.ativo !== false ? 'checked' : '') + '> Visível</label>'
-                + '<input data-c="' + chave + '" data-f="pagina-titulo" value="' + String(pagina.titulo || '').replace(/"/g, '&quot;') + '" placeholder="Título da página">'
-                + '<input data-c="' + chave + '" data-f="pagina-sub" value="' + String(pagina.subtitulo || '').replace(/"/g, '&quot;') + '" placeholder="Subtítulo da página">'
+                + '<label><input data-c="' + chave + '" data-f="ativo" type="checkbox" ' + (cat.ativo !== false ? 'checked' : '') + '> VisÃ­vel</label>'
+                + '<input data-c="' + chave + '" data-f="pagina-titulo" value="' + String(pagina.titulo || '').replace(/"/g, '&quot;') + '" placeholder="TÃ­tulo da pÃ¡gina">'
+                + '<input data-c="' + chave + '" data-f="pagina-sub" value="' + String(pagina.subtitulo || '').replace(/"/g, '&quot;') + '" placeholder="SubtÃ­tulo da pÃ¡gina">'
                 + '</div></div>';
         }).join('');
     }
@@ -1852,18 +1851,18 @@ function ligarWhiteLabel() {
     if (linkAtdTopo) linkAtdTopo.href = adminPageUrl('atendimento.html');
 
     const ABAS_TUTORIAL = [
-        { id: '', rotulo: '— usar só o link —' },
+        { id: '', rotulo: 'â€” usar sÃ³ o link â€”' },
         { id: 'identidade', rotulo: 'Minha loja' },
         { id: 'textos', rotulo: 'Frases' },
-        { id: 'contato', rotulo: 'Endereço / WhatsApp' },
+        { id: 'contato', rotulo: 'EndereÃ§o / WhatsApp' },
         { id: 'frete', rotulo: 'Entrega' },
         { id: 'pagamentos', rotulo: 'Pagamento' },
-        { id: 'cardapio', rotulo: 'Cardápio' },
+        { id: 'cardapio', rotulo: 'CardÃ¡pio' },
         { id: 'segmento', rotulo: 'Tipo de comida' },
-        { id: 'relatorios', rotulo: 'Relatórios' },
+        { id: 'relatorios', rotulo: 'RelatÃ³rios' },
         { id: 'comandas', rotulo: 'Comandas' },
         { id: 'atendimento', rotulo: 'Atendimento' },
-        { id: 'tutorial', rotulo: 'Primeiros passos (edição)' },
+        { id: 'tutorial', rotulo: 'Primeiros passos (ediÃ§Ã£o)' },
         { id: 'conta', rotulo: 'Mensalidade' },
         { id: 'seguranca', rotulo: 'Senha' }
     ];
@@ -1922,7 +1921,7 @@ function ligarWhiteLabel() {
             const id = p.id || slugPassoTutorial(p.titulo, 'p' + i);
             if (prog[id]) feitos += 1;
         });
-        const rotulo = tut.texto_progresso || 'concluídos';
+        const rotulo = tut.texto_progresso || 'concluÃ­dos';
         if (elProg) {
             elProg.textContent = passos.length
                 ? (feitos + ' de ' + passos.length + ' ' + rotulo)
@@ -1930,7 +1929,7 @@ function ligarWhiteLabel() {
         }
         if (elLista) {
             elLista.innerHTML = passos.map((p) =>
-                '<li><strong>' + String(p.titulo || 'Passo').replace(/</g, '&lt;') + '</strong> — '
+                '<li><strong>' + String(p.titulo || 'Passo').replace(/</g, '&lt;') + '</strong> â€” '
                 + String(p.texto || '').replace(/</g, '&lt;') + '</li>'
             ).join('');
         }
@@ -1946,9 +1945,9 @@ function ligarWhiteLabel() {
                 return '<option value="' + a.id + '"' + sel + '>' + a.rotulo + '</option>';
             }).join('');
             return '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:10px;background:#f9fafb;">'
-                + '<p style="margin:0 0 8px;font-size:0.85rem;color:#6b7280;">Passo ' + (i + 1) + ' · id: ' + String(p.id || '').replace(/</g, '&lt;') + '</p>'
-                + '<input data-pt="' + i + '" data-f="titulo" value="' + String(p.titulo || '').replace(/"/g, '&quot;') + '" placeholder="Título" style="width:100%;margin-bottom:6px;padding:10px;border-radius:8px;border:1px solid #d1d5db;">'
-                + '<textarea data-pt="' + i + '" data-f="texto" rows="2" placeholder="Explicação" style="width:100%;margin-bottom:6px;padding:10px;border-radius:8px;border:1px solid #d1d5db;">' + String(p.texto || '') + '</textarea>'
+                + '<p style="margin:0 0 8px;font-size:0.85rem;color:#6b7280;">Passo ' + (i + 1) + ' Â· id: ' + String(p.id || '').replace(/</g, '&lt;') + '</p>'
+                + '<input data-pt="' + i + '" data-f="titulo" value="' + String(p.titulo || '').replace(/"/g, '&quot;') + '" placeholder="TÃ­tulo" style="width:100%;margin-bottom:6px;padding:10px;border-radius:8px;border:1px solid #d1d5db;">'
+                + '<textarea data-pt="' + i + '" data-f="texto" rows="2" placeholder="ExplicaÃ§Ã£o" style="width:100%;margin-bottom:6px;padding:10px;border-radius:8px;border:1px solid #d1d5db;">' + String(p.texto || '') + '</textarea>'
                 + '<label style="display:block;margin-bottom:4px;font-weight:600;">Aba do painel</label>'
                 + '<select data-pt="' + i + '" data-f="aba" style="width:100%;margin-bottom:6px;padding:10px;border-radius:8px;border:1px solid #d1d5db;">' + opts + '</select>'
                 + '<input data-pt="' + i + '" data-f="link" value="' + String(p.link || '').replace(/"/g, '&quot;') + '" placeholder="Link (ex.: painel.html)" style="width:100%;margin-bottom:8px;padding:10px;border-radius:8px;border:1px solid #d1d5db;">'
@@ -2046,7 +2045,7 @@ function ligarWhiteLabel() {
             elBvBtnT.textContent = tut.primeiro_acesso_btn_tutorial || 'Abrir passo a passo';
             elBvBtnT.href = adminPageUrl('tutorial.html');
         }
-        if (elBvBtnD) elBvBtnD.textContent = tut.primeiro_acesso_btn_depois || 'Agora não';
+        if (elBvBtnD) elBvBtnD.textContent = tut.primeiro_acesso_btn_depois || 'Agora nÃ£o';
     }
 
     function chaveBoasVindas() {
@@ -2139,8 +2138,8 @@ function ligarWhiteLabel() {
         if (boxAjudaFerr) {
             boxAjudaFerr.innerHTML = ferr.map((f, i) =>
                 '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:8px;background:#f9fafb;">'
-                + '<input data-af="' + i + '" data-f="titulo" value="' + String(f.titulo || '').replace(/"/g, '&quot;') + '" placeholder="Nome do botão" style="width:100%;margin-bottom:6px;padding:10px;">'
-                + '<textarea data-af="' + i + '" data-f="texto" rows="2" placeholder="Explicação simples" style="width:100%;padding:10px;">' + String(f.texto || '') + '</textarea>'
+                + '<input data-af="' + i + '" data-f="titulo" value="' + String(f.titulo || '').replace(/"/g, '&quot;') + '" placeholder="Nome do botÃ£o" style="width:100%;margin-bottom:6px;padding:10px;">'
+                + '<textarea data-af="' + i + '" data-f="texto" rows="2" placeholder="ExplicaÃ§Ã£o simples" style="width:100%;padding:10px;">' + String(f.texto || '') + '</textarea>'
                 + '<p style="margin:6px 0 0;font-size:0.85rem;color:#6b7280;">id: ' + String(f.id || '') + '</p></div>'
             ).join('');
         }
@@ -2276,11 +2275,11 @@ function ligarWhiteLabel() {
         const el = document.getElementById(id);
         if (!el) return;
         if (!lista || !lista.length) {
-            el.innerHTML = '<p style="color:#6b7280;margin:0;">—</p>';
+            el.innerHTML = '<p style="color:#6b7280;margin:0;">â€”</p>';
             return;
         }
         el.innerHTML = '<ol style="margin:0;padding-left:1.2rem;">' + lista.map((item) =>
-            '<li style="margin-bottom:6px;"><strong>' + escaparRel(String(item.nome)) + '</strong> — ' + item.quantidade + ' un.</li>'
+            '<li style="margin-bottom:6px;"><strong>' + escaparRel(String(item.nome)) + '</strong> â€” ' + item.quantidade + ' un.</li>'
         ).join('') + '</ol>';
     }
 
@@ -2299,7 +2298,7 @@ function ligarWhiteLabel() {
             const res = await fetch(url);
             const data = await res.json();
             if (!data.success) {
-                ctx.toast(data.message || 'Não foi possível carregar o relatório.', 'error');
+                ctx.toast(data.message || 'NÃ£o foi possÃ­vel carregar o relatÃ³rio.', 'error');
                 return;
             }
             const resumo = document.getElementById('rel-resumo');
@@ -2329,7 +2328,7 @@ function ligarWhiteLabel() {
                 ).join('');
             }
         } catch (e) {
-            ctx.toast('Erro de conexão ao carregar relatório.', 'error');
+            ctx.toast('Erro de conexÃ£o ao carregar relatÃ³rio.', 'error');
         }
     }
 
@@ -2349,12 +2348,12 @@ function ligarWhiteLabel() {
         const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
         const items = [
             { k: 'Tenant Slug', v: slug },
-            { k: 'Nome da Empresa', v: c.NOME_LOJA || '—' },
-            { k: 'CNPJ / Razão Social', v: (c.CNPJ || 'Não informado') + (c.RAZAO_SOCIAL ? ' · ' + c.RAZAO_SOCIAL : '') },
-            { k: 'WhatsApp / Segmento', v: (c.WHATSAPP_NUMBER || '—') + ' · ' + (c.NICHO || 'lanchonete') },
-            { k: 'Endereço Completo', v: [end.rua, end.numero, end.bairro, end.cidade, end.estado, end.cep].filter(Boolean).join(', ') || 'Não cadastrado' },
-            { k: 'Coordenadas GPS & Raio', v: (end.lat != null ? end.lat : '0') + ', ' + (end.lng != null ? end.lng : '0') + ' · Raio: ' + (f.raio_max_km || 10) + ' km' },
-            { k: 'Vitrine Pública', v: slug === 'default' ? base + 'index.html' : base + 'loja/' + encodeURIComponent(slug) + '/' },
+            { k: 'Nome da Empresa', v: c.NOME_LOJA || 'â€”' },
+            { k: 'CNPJ / RazÃ£o Social', v: (c.CNPJ || 'NÃ£o informado') + (c.RAZAO_SOCIAL ? ' Â· ' + c.RAZAO_SOCIAL : '') },
+            { k: 'WhatsApp / Segmento', v: (c.WHATSAPP_NUMBER || 'â€”') + ' Â· ' + (c.NICHO || 'lanchonete') },
+            { k: 'EndereÃ§o Completo', v: [end.rua, end.numero, end.bairro, end.cidade, end.estado, end.cep].filter(Boolean).join(', ') || 'NÃ£o cadastrado' },
+            { k: 'Coordenadas GPS & Raio', v: (end.lat != null ? end.lat : '0') + ', ' + (end.lng != null ? end.lng : '0') + ' Â· Raio: ' + (f.raio_max_km || 10) + ' km' },
+            { k: 'Vitrine PÃºblica', v: slug === 'default' ? base + 'index.html' : base + 'loja/' + encodeURIComponent(slug) + '/' },
             { k: 'Endpoints Principais', v: 'get_public_store.php?tenant=' + slug + ' | save_data.php?tenant=' + slug + ' | agente_api.php?tenant=' + slug }
         ];
         if (grid) {
@@ -2380,14 +2379,14 @@ function ligarWhiteLabel() {
                 if (txtCfg && txtCfg.value.trim()) {
                     const parsedCfg = JSON.parse(txtCfg.value);
                     if (!parsedCfg || typeof parsedCfg !== 'object' || Array.isArray(parsedCfg)) {
-                        throw new Error('config.json precisa ser um objeto JSON válido.');
+                        throw new Error('config.json precisa ser um objeto JSON vÃ¡lido.');
                     }
                     ctx.config = parsedCfg;
                 }
                 if (txtCard && txtCard.value.trim()) {
                     const parsedCard = JSON.parse(txtCard.value);
                     if (!parsedCard || typeof parsedCard !== 'object' || Array.isArray(parsedCard)) {
-                        throw new Error('cardapio.json precisa ser um objeto JSON válido.');
+                        throw new Error('cardapio.json precisa ser um objeto JSON vÃ¡lido.');
                     }
                     ctx.setCardapio(parsedCard);
                 }
@@ -2395,9 +2394,9 @@ function ligarWhiteLabel() {
                 if (typeof window.__pzRenderEditor === 'function') window.__pzRenderEditor();
                 if (typeof window.__pzMontarCategorias === 'function') window.__pzMontarCategorias();
                 renderizarPainelExpert();
-                ctx.toast('JSON aplicado! Clique no botão verde Salvar no topo para gravar no servidor.', 'success');
+                ctx.toast('JSON aplicado! Clique no botÃ£o verde Salvar no topo para gravar no servidor.', 'success');
             } catch (err) {
-                ctx.toast('Erro no JSON: ' + (err.message || 'sintaxe inválida.'), 'error');
+                ctx.toast('Erro no JSON: ' + (err.message || 'sintaxe invÃ¡lida.'), 'error');
             }
         });
         document.getElementById('btn-expert-baixar')?.addEventListener('click', () => {
@@ -2419,8 +2418,8 @@ function ligarWhiteLabel() {
             const slug = encodeURIComponent(ctx.tenant || 'default');
             const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
             const texto = [
-                'Loja Pública: ' + base + 'loja/' + slug + '/',
-                'GET Config/Cardápio: ' + base + 'get_public_store.php?tenant=' + slug,
+                'Loja PÃºblica: ' + base + 'loja/' + slug + '/',
+                'GET Config/CardÃ¡pio: ' + base + 'get_public_store.php?tenant=' + slug,
                 'POST Salvar Dados: ' + base + 'save_data.php?tenant=' + slug,
                 'POST Agente IA: ' + base + 'agente_api.php?tenant=' + slug
             ].join('\n');
@@ -2477,7 +2476,7 @@ function ligarWhiteLabel() {
         const tabUrl = new URLSearchParams(window.location.search).get('tab');
         if (tabUrl) ativarAbaAdmin(tabUrl);
         else if (typeof window.restaurarEstadoAdminUi === 'function') window.restaurarEstadoAdminUi();
-    } catch (e) { /* URL inválida */ }
+    } catch (e) { /* URL invÃ¡lida */ }
 
     (function tentarEscolhaNivelInicial() {
         const slug = ctx.tenant || 'default';
@@ -2511,7 +2510,7 @@ function ligarWhiteLabel() {
             })
         });
         const result = await response.json();
-        ctx.toast(result.success ? 'Restauração concluída.' : (result.message || 'Falha ao restaurar.'), result.success ? 'success' : 'error');
+        ctx.toast(result.success ? 'RestauraÃ§Ã£o concluÃ­da.' : (result.message || 'Falha ao restaurar.'), result.success ? 'success' : 'error');
         if (result.success) setTimeout(() => location.reload(), 700);
     }
     const mapReset = { 'btn-reset-cardapio': 'cardapio', 'btn-reset-pedidos': 'pedidos', 'btn-reset-config': 'config' };
@@ -2521,186 +2520,3 @@ function ligarWhiteLabel() {
     });
 }
 
-function iniciarMercadoPagoAdmin(ctx) {
-    const card = document.getElementById('mp-admin-card');
-    if (!card || card.dataset.mpBound) return;
-    card.dataset.mpBound = '1';
-
-    const urlApi = (acao) => {
-        const p = 'mercadopago_api.php?action=' + encodeURIComponent(acao);
-        return (typeof TENANT !== 'undefined' && TENANT.apiUrl) ? TENANT.apiUrl(p) : p;
-    };
-    const msgEl = document.getElementById('mp-admin-msg');
-    const badgeEl = document.getElementById('mp-admin-badge');
-    const chkAtivo = document.getElementById('chk-mp-ativo');
-    const selModo = document.getElementById('sel-mp-modo');
-    const selParcelas = document.getElementById('sel-mp-parcelas');
-    const chkPix = document.getElementById('chk-mp-pix');
-    const chkPro = document.getElementById('chk-mp-pro');
-    const chkCartao = document.getElementById('chk-mp-cartao');
-    const inpPk = document.getElementById('input-mp-public-key');
-    const inpTok = document.getElementById('input-mp-access-token');
-    const inpWh = document.getElementById('input-mp-webhook-secret');
-    const wrapProp = document.getElementById('mp-credenciais-proprias');
-    const whUrlEl = document.getElementById('mp-loja-webhook-url');
-    const btnSalvar = document.getElementById('btn-mp-salvar');
-    const btnTestar = document.getElementById('btn-mp-testar');
-    const btnOauth = document.getElementById('btn-mp-oauth');
-    const btnRemover = document.getElementById('btn-mp-remover');
-
-    function setMsg(texto, tipo) {
-        if (!msgEl) return;
-        msgEl.style.color = tipo === 'err' ? '#b91c1c' : (tipo === 'ok' ? '#15803d' : '#475569');
-        msgEl.textContent = texto || '';
-    }
-
-    function aplicarConfigNaTela(c) {
-        if (!c) return;
-        if (chkAtivo) chkAtivo.checked = !!c.ativo;
-        if (selModo) {
-            selModo.value = c.modo_credencial || 'proprio';
-            const optPlat = selModo.querySelector('option[value="plataforma"]');
-            if (optPlat) {
-                optPlat.disabled = !c.plataforma_disponivel;
-                optPlat.textContent = c.plataforma_disponivel
-                    ? 'Conta da Plataforma AcheIAki (pronta)'
-                    : 'Conta da Plataforma AcheIAki (não configurada no SuperAdmin)';
-            }
-        }
-        if (selParcelas && c.parcelas_max) selParcelas.value = String(c.parcelas_max);
-        if (chkPix) chkPix.checked = c.aceita_pix_online !== false;
-        if (chkPro) chkPro.checked = c.aceita_checkout_pro !== false;
-        if (chkCartao) chkCartao.checked = !!c.aceita_cartao_transparente;
-        if (inpPk) inpPk.value = c.public_key || '';
-        if (inpTok) {
-            inpTok.value = '';
-            inpTok.placeholder = c.token_configurado
-                ? 'Access Token salvo (final ' + c.token_final + '). Deixe vazio para manter.'
-                : 'APP_USR-... ou TEST-...';
-        }
-        if (inpWh) {
-            inpWh.value = '';
-            inpWh.placeholder = c.webhook_secret_configurado
-                ? 'Segredo HMAC salvo com segurança. Deixe vazio para manter.'
-                : 'Cole a chave secreta gerada em Webhooks no painel MP';
-        }
-        if (wrapProp && selModo) {
-            wrapProp.style.display = selModo.value === 'plataforma' ? 'none' : 'grid';
-        }
-        if (whUrlEl) whUrlEl.textContent = c.webhook_url || '';
-        if (btnOauth) btnOauth.hidden = !c.oauth_habilitado;
-        if (badgeEl) {
-            if (c.ativo && c.credenciais_prontas) {
-                badgeEl.style.background = '#DCFCE7';
-                badgeEl.style.color = '#166534';
-                badgeEl.textContent = c.modo_teste ? 'Ativo (Modo Teste)' : 'Ativo · Online';
-            } else if (c.credenciais_prontas) {
-                badgeEl.style.background = '#FEF3C7';
-                badgeEl.style.color = '#92400E';
-                badgeEl.textContent = 'Chaves prontas (desativado)';
-            } else {
-                badgeEl.style.background = '#E2E8F0';
-                badgeEl.style.color = '#334155';
-                badgeEl.textContent = 'Aguardando chaves';
-            }
-        }
-    }
-
-    async function callMp(acao, extra) {
-        const res = await fetch(urlApi(acao), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(Object.assign({
-                auth: { user: ctx.credenciais.user, pass: ctx.credenciais.pass },
-                tenant: ctx.tenant
-            }, extra || {}))
-        });
-        return res.json();
-    }
-
-    if (selModo) {
-        selModo.addEventListener('change', () => {
-            if (wrapProp) wrapProp.style.display = selModo.value === 'plataforma' ? 'none' : 'grid';
-        });
-    }
-
-    if (btnSalvar) {
-        btnSalvar.addEventListener('click', async () => {
-            setMsg('Salvando com criptografia no servidor...', 'info');
-            try {
-                const payload = {
-                    ativo: !!(chkAtivo && chkAtivo.checked),
-                    modo_credencial: selModo ? selModo.value : 'proprio',
-                    parcelas_max: selParcelas ? Number(selParcelas.value || 6) : 6,
-                    aceita_pix_online: !!(chkPix && chkPix.checked),
-                    aceita_checkout_pro: !!(chkPro && chkPro.checked),
-                    aceita_cartao_transparente: !!(chkCartao && chkCartao.checked),
-                    public_key: inpPk ? inpPk.value.trim() : ''
-                };
-                const tok = inpTok ? inpTok.value.trim() : '';
-                const wh = inpWh ? inpWh.value.trim() : '';
-                if (tok) payload.access_token = tok;
-                if (wh) payload.webhook_secret = wh;
-
-                const d = await callMp('salvar_config', { config: payload });
-                if (d.config) aplicarConfigNaTela(d.config);
-                setMsg(d.message || (d.success ? 'Configurações salvas.' : 'Erro ao salvar.'), d.success ? 'ok' : 'err');
-                if (d.success && ctx.toast) ctx.toast('Mercado Pago salvo com segurança!', 'success');
-            } catch (e) {
-                setMsg('Falha de rede ao salvar Mercado Pago.', 'err');
-            }
-        });
-    }
-
-    if (btnTestar) {
-        btnTestar.addEventListener('click', async () => {
-            setMsg('Testando credenciais em api.mercadopago.com...', 'info');
-            try {
-                const tok = inpTok ? inpTok.value.trim() : '';
-                const d = await callMp('testar_conexao', tok ? { access_token: tok } : {});
-                setMsg(d.message || (d.success ? 'Conectado!' : 'Falha na conexão.'), d.success ? 'ok' : 'err');
-            } catch (e) {
-                setMsg('Erro de comunicação ao testar conexão.', 'err');
-            }
-        });
-    }
-
-    if (btnOauth) {
-        btnOauth.addEventListener('click', async () => {
-            try {
-                const d = await callMp('oauth_url');
-                if (d.success && d.url) {
-                    window.location.href = d.url;
-                } else {
-                    setMsg(d.message || 'OAuth indisponível.', 'err');
-                }
-            } catch (e) {
-                setMsg('Erro ao iniciar autorização OAuth.', 'err');
-            }
-        });
-    }
-
-    if (btnRemover) {
-        btnRemover.addEventListener('click', async () => {
-            if (!confirm('Deseja remover as chaves do Mercado Pago desta loja e desativar o pagamento online?')) return;
-            try {
-                const d = await callMp('remover_credenciais');
-                if (d.config) aplicarConfigNaTela(d.config);
-                setMsg(d.message || 'Credenciais removidas.', d.success ? 'ok' : 'err');
-            } catch (e) {
-                setMsg('Erro ao remover credenciais.', 'err');
-            }
-        });
-    }
-
-    callMp('obter_config').then((d) => {
-        if (d && d.success && d.config) {
-            aplicarConfigNaTela(d.config);
-        }
-        try {
-            if (new URLSearchParams(window.location.search).get('mp_oauth') === 'ok') {
-                setMsg('Conta Mercado Pago conectada via OAuth com sucesso!', 'ok');
-            }
-        } catch (e) {}
-    }).catch(() => {});
-}

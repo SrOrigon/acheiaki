@@ -606,13 +606,11 @@ function iniciarVitrine() {
         }
     }
 
-    async function enviarPedidoWhatsApp() {
+    function enviarPedidoWhatsApp() {
         if (carrinho.length === 0) return;
 
         const tipoEntrega = document.querySelector('input[name="tipo-entrega"]:checked').value;
-        const radioPag = document.querySelector('input[name="forma-pagamento"]:checked');
-        const formaPagamento = radioPag?.value;
-        const mpMetodo = (radioPag && radioPag.dataset && radioPag.dataset.mpMetodo) ? radioPag.dataset.mpMetodo : '';
+        const formaPagamento = document.querySelector('input[name="forma-pagamento"]:checked')?.value;
         const observacao = inputObservacao.value.trim();
         const troco = inputTroco.value.trim();
 
@@ -831,8 +829,6 @@ function iniciarVitrine() {
             entrega: infoEntrega,
             endereco: enderecoCliente,
             pagamento: formaPagamento,
-            pagamento_online: Boolean(mpMetodo),
-            pagamento_metodo: mpMetodo,
             troco: troco,
             observacao: observacao,
             cupom: cupomAplicado.codigo || '',
@@ -908,23 +904,9 @@ function iniciarVitrine() {
         enviandoPedido = true;
         if (btnEnviarPedidoFinal) btnEnviarPedidoFinal.disabled = true;
 
-        let cardPayloadMp = null;
-        if (mpMetodo === 'cartao_transparente' && window.AcheIAkiMpCheckout && typeof window.AcheIAkiMpCheckout.tokenizarCartaoSeNecessario === 'function') {
-            try {
-                cardPayloadMp = await window.AcheIAkiMpCheckout.tokenizarCartaoSeNecessario(mpMetodo);
-            } catch (cardErr) {
-                enviandoPedido = false;
-                if (btnEnviarPedidoFinal) btnEnviarPedidoFinal.disabled = false;
-                showToast((cardErr && cardErr.message) || 'Confira os dados do cartão.', 'erro');
-                return;
-            }
-        }
-
         let pedidoSalvoNoServidor = false;
         let erroServidorMsg = '';
         let wppApiEnviadoResp = false;
-        let idSalvoMp = String(pedidoData.id);
-        let codSalvoMp = codigoRastreio;
 
         apiFetch('save_order.php', {
             method: 'POST',
@@ -944,8 +926,6 @@ function iniciarVitrine() {
             if (!pedidoSalvoNoServidor) return;
             const idFinal = (resp && resp.id) ? String(resp.id) : String(pedidoData.id);
             const codFinal = (resp && resp.codigo) ? String(resp.codigo) : codigoRastreio;
-            idSalvoMp = idFinal;
-            codSalvoMp = codFinal;
             const rastreioFinal = (typeof TENANT !== 'undefined')
                 ? TENANT.apiUrl(`rastreio.html?id=${idFinal}&c=${codFinal}`)
                 : `rastreio.html?id=${idFinal}&c=${codFinal}`;
@@ -1007,7 +987,7 @@ function iniciarVitrine() {
             checkoutTokenAtual = novoCheckoutToken();
             carrinho = [];
             salvarCarrinho();
-            const concluirFluxo = () => {
+            setTimeout(() => {
                 if (canalAtendente && !abrirWhatsapp) {
                     alert(atendimentoCfg.texto_sucesso || '');
                     window.location.href = destinoAposPedido;
@@ -1017,20 +997,7 @@ function iniciarVitrine() {
                     window.open(`https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`, '_blank');
                 }
                 window.location.href = destinoAposPedido;
-            };
-            if (!canalAtendente && mpMetodo && pedidoSalvoNoServidor && window.AcheIAkiMpCheckout && typeof window.AcheIAkiMpCheckout.iniciarPagamentoPedido === 'function') {
-                if (modalConfirmacao) modalConfirmacao.classList.add('escondido');
-                window.AcheIAkiMpCheckout.iniciarPagamentoPedido({
-                    orderId: idSalvoMp,
-                    codigo: codSalvoMp,
-                    metodo: mpMetodo,
-                    cardPayload: cardPayloadMp,
-                    rastreioUrl: destinoAposPedido,
-                    onFinalizado: concluirFluxo
-                }).catch(() => concluirFluxo());
-                return;
-            }
-            setTimeout(concluirFluxo, 600);
+            }, 600);
         });
     }
 
