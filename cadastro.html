@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="css/acheiaki-design.css?v=1">
     <style>
         html, body { max-width: 100%; overflow-x: clip; }
+        [hidden] { display: none !important; }
         body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--aki-canvas, #F8FAFC); color: var(--aki-ink, #0F172A); font-size: 16px; line-height: 1.55; }
         main { max-width: 780px; margin: 0 auto; padding: 24px 18px 56px; }
         .aki-top-brand { background: #0F172A; color: #fff; border-radius: 16px; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; border: 1px solid rgba(199, 210, 254,0.2); box-shadow: 0 10px 26px -10px rgba(35,25,21,0.28); }
@@ -110,86 +111,13 @@
         <p style="font-size:1rem;color:#475569;margin-top:0;"><strong>Primeiros Fundadores (Lote 1):</strong> 50% OFF no 1º mês de pagamento + isenção da taxa de montagem do cardápio para as primeiras 20 lojas do bairro. Tabela oficial a partir de R$ 49,90/mês.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;">
             <button type="button" onclick="document.getElementById('btn-entrar-demo-apresentacao') && document.getElementById('btn-entrar-demo-apresentacao').click()" style="margin-top:0;background:#F59E0B;color:#0F172A;border-radius:14px;min-height:48px;font-weight:800;">Testar Painel Demo (Sem Cadastro)</button>
-            <a href="#cad-planos-cards" class="btn" style="margin-top:0;background:#FFFFFF;color:#0F172A;border:2px solid #C7D2FE;border-radius:14px;min-height:48px;">Ver planos e preços</a>
+            <button type="button" id="btn-ver-planos-top" class="btn" style="margin-top:0;background:#FFFFFF;color:#0F172A;border:2px solid #C7D2FE;border-radius:14px;min-height:48px;">Ver planos e preços</button>
         </div>
         <div class="cadastro-toggle-modos">
             <button type="button" id="btn-modo-form" class="ativo" style="min-height:48px;font-size:0.9375rem;">Criar loja</button>
             <button type="button" id="btn-modo-entrar" style="min-height:48px;font-size:0.9375rem;">Já tenho loja</button>
             <button type="button" id="btn-modo-assistente" style="min-height:48px;font-size:0.9375rem;">Pedir ajuda</button>
         </div>
-
-        <section id="cad-pitch-vendas" class="aki-pitch" aria-label="Como sua empresa vende mais sem pagar comissão">
-            <div class="aki-roi-box">
-                <span class="aki-roi-kicker"><i class="fa-solid fa-calculator"></i> Calculadora: iFood / 99Food × AcheIAki</span>
-                <h2>Quanto você economiza com mensalidade fixa e preço travado por 12 meses?</h2>
-                <p style="margin:0;color:#cbd5e1;font-size:0.9rem;">No AcheIAki você paga <strong>0% de comissão</strong> por pedido (tabela oficial de R$ 49,90 a R$ 169,90/mês, <strong>com 50% OFF no 1º mês no Lote 1</strong>). Compare com apps que cobram até 25% por pedido:</p>
-                <div class="aki-roi-grid">
-                    <div>
-                        <label for="roi-pedidos">Pedidos/mês em apps com taxa (ex.: 25%)</label>
-                        <input id="roi-pedidos" type="number" min="1" max="5000" value="120" inputmode="numeric">
-                    </div>
-                    <div>
-                        <label for="roi-ticket">Valor médio de cada pedido (R$)</label>
-                        <input id="roi-ticket" type="number" min="10" max="500" value="55" inputmode="numeric">
-                    </div>
-                </div>
-                <div class="aki-roi-result">
-                    <div class="aki-roi-stat">
-                        <small>Taxa (~25%) perdida por mês</small>
-                        <strong id="roi-perda-mes" class="alerta">R$ 1.650,00</strong>
-                    </div>
-                    <div class="aki-roi-stat">
-                        <small>Economia em 12 meses com Taxa Zero</small>
-                        <strong id="roi-economia-ano">R$ 19.800,00</strong>
-                    </div>
-                    <div class="aki-roi-stat">
-                        <small>Vendas diretas que pagam o sistema</small>
-                        <strong id="roi-ponto-equilibrio">3 pedidos</strong>
-                    </div>
-                </div>
-            </div>
-
-            <div class="aki-engines-card">
-                <h2>De onde vêm as vendas no AcheIAki desde o Dia 1?</h2>
-                <p style="margin:0;font-size:0.88rem;color:#4b5563;">Você não depende só de tráfego futuro: o sistema já traz ferramentas prontas para faturar hoje e crescer no Google:</p>
-                <div class="aki-engines-grid">
-                    <div class="aki-engine-item">
-                        <span class="aki-engine-tag">Dia 1 • Seus clientes</span>
-                        <h3>1. Kit de Sacola &amp; WhatsApp</h3>
-                        <p>Painel gera pronto o link da sua loja, mensagem de status no WhatsApp e <strong>panfleto imprimível para colocar nas sacolas e balcão</strong> puxando quem já compra de você para o pedido sem taxa.</p>
-                    </div>
-                    <div class="aki-engine-item">
-                        <span class="aki-engine-tag">Semana 1–4 • Orgânico</span>
-                        <h3>2. Página no Google &amp; Maps</h3>
-                        <p>Sua empresa entra automaticamente no mapa de busca do AcheIAki indexado no <strong>Google</strong>, e você já copia o link pronto para colocar no Google Meu Negócio e na bio do Instagram.</p>
-                    </div>
-                    <div class="aki-engine-item">
-                        <span class="aki-engine-tag">Contínuo • Assistente</span>
-                        <h3>3. Catálogo por Foto &amp; Comparação Local</h3>
-                        <p>Importe seu cardápio ou catálogo por foto ou texto em minutos e apareça na comparação de preços do bairro para clientes próximos — sem leilão nem taxa.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="aki-engines-card" style="margin-top:0;">
-                <h2>Por que a loja fica com mais margem que em app de marketplace</h2>
-                <ul style="margin:10px 0 0;padding-left:1.15rem;color:#374151;font-size:0.92rem;">
-                    <li><strong>0% de comissão e preço travado por 12 meses</strong> — sem surpresas de reajuste repentino de taxa.</li>
-                    <li><strong>Sem exclusividade</strong> — venda aqui sem precisar sair do iFood ou de outros apps.</li>
-                    <li><strong>Dinheiro direto para a loja</strong> — PIX, cartão ou dinheiro direto na sua conta, sem intermediário retendo repasse.</li>
-                    <li><strong>3 modos de entrega</strong> — entrega própria, motoboys parceiros do bairro ou retirada na loja (com frete exibido antes do checkout).</li>
-                    <li><strong>Catálogo + cozinha/expedição + entregador + caixa</strong> no mesmo painel, para alimentação e comércio em geral, com suporte humano por WhatsApp em horário comercial.</li>
-                </ul>
-                <p style="margin:10px 0 0;font-size:0.84rem;color:#6b7280;">O AcheIAki é ideal para comércios de rua, mercados, farmácias e restaurantes que querem <strong>ficar com a margem</strong> e atender com autonomia.</p>
-            </div>
-
-            <div class="aki-garantia-box">
-                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-                <div>
-                    <strong>Oferta Primeiros Fundadores (Lote 1 · 20 primeiras lojas do bairro):</strong> <strong>50% OFF no 1º mês de pagamento</strong> sobre a tabela oficial (R$ 49,90 / R$ 99,90 / R$ 169,90) + <strong>isenção da taxa de montagem do cardápio</strong> — envie apenas a foto da sua tabela ou cardápio, <strong>sem fidelidade e sem multa de cancelamento</strong>.
-                </div>
-            </div>
-        </section>
 
         <form id="form-entrar-empresa" hidden>
             <h2 style="margin-top:0;font-size:1.3rem;color:#0F172A;">Entrar no painel da sua loja</h2>
@@ -406,6 +334,80 @@
             <p id="erro" class="erro" hidden></p>
             <button type="submit" style="width:100%;min-height:54px;font-size:1.06rem;background:#4F46E5;">Concluir cadastro e criar loja <i class="fa-solid fa-arrow-right"></i></button>
         </form>
+
+        <section id="cad-pitch-vendas" class="aki-pitch" style="margin-top:24px;" aria-label="Como sua empresa vende mais sem pagar comissão">
+            <div class="aki-roi-box">
+                <span class="aki-roi-kicker"><i class="fa-solid fa-calculator"></i> Calculadora: iFood / 99Food × AcheIAki</span>
+                <h2>Quanto você economiza com mensalidade fixa e preço travado por 12 meses?</h2>
+                <p style="margin:0;color:#cbd5e1;font-size:0.9rem;">No AcheIAki você paga <strong>0% de comissão</strong> por pedido (tabela oficial de R$ 49,90 a R$ 169,90/mês, <strong>com 50% OFF no 1º mês no Lote 1</strong>). Compare com apps que cobram até 25% por pedido:</p>
+                <div class="aki-roi-grid">
+                    <div>
+                        <label for="roi-pedidos">Pedidos/mês em apps com taxa (ex.: 25%)</label>
+                        <input id="roi-pedidos" type="number" min="1" max="5000" value="120" inputmode="numeric">
+                    </div>
+                    <div>
+                        <label for="roi-ticket">Valor médio de cada pedido (R$)</label>
+                        <input id="roi-ticket" type="number" min="10" max="500" value="55" inputmode="numeric">
+                    </div>
+                </div>
+                <div class="aki-roi-result">
+                    <div class="aki-roi-stat">
+                        <small>Taxa (~25%) perdida por mês</small>
+                        <strong id="roi-perda-mes" class="alerta">R$ 1.650,00</strong>
+                    </div>
+                    <div class="aki-roi-stat">
+                        <small>Economia em 12 meses com Taxa Zero</small>
+                        <strong id="roi-economia-ano">R$ 19.800,00</strong>
+                    </div>
+                    <div class="aki-roi-stat">
+                        <small>Vendas diretas que pagam o sistema</small>
+                        <strong id="roi-ponto-equilibrio">3 pedidos</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="aki-engines-card">
+                <h2>De onde vêm as vendas no AcheIAki desde o Dia 1?</h2>
+                <p style="margin:0;font-size:0.88rem;color:#4b5563;">Você não depende só de tráfego futuro: o sistema já traz ferramentas prontas para faturar hoje e crescer no Google:</p>
+                <div class="aki-engines-grid">
+                    <div class="aki-engine-item">
+                        <span class="aki-engine-tag">Dia 1 • Seus clientes</span>
+                        <h3>1. Kit de Sacola &amp; WhatsApp</h3>
+                        <p>Painel gera pronto o link da sua loja, mensagem de status no WhatsApp e <strong>panfleto imprimível para colocar nas sacolas e balcão</strong> puxando quem já compra de você para o pedido sem taxa.</p>
+                    </div>
+                    <div class="aki-engine-item">
+                        <span class="aki-engine-tag">Semana 1–4 • Orgânico</span>
+                        <h3>2. Página no Google &amp; Maps</h3>
+                        <p>Sua empresa entra automaticamente no mapa de busca do AcheIAki indexado no <strong>Google</strong>, e você já copia o link pronto para colocar no Google Meu Negócio e na bio do Instagram.</p>
+                    </div>
+                    <div class="aki-engine-item">
+                        <span class="aki-engine-tag">Contínuo • Assistente</span>
+                        <h3>3. Catálogo por Foto &amp; Comparação Local</h3>
+                        <p>Importe seu cardápio ou catálogo por foto ou texto em minutos e apareça na comparação de preços do bairro para clientes próximos — sem leilão nem taxa.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="aki-engines-card" style="margin-top:0;">
+                <h2>Por que a loja fica com mais margem que em app de marketplace</h2>
+                <ul style="margin:10px 0 0;padding-left:1.15rem;color:#374151;font-size:0.92rem;">
+                    <li><strong>0% de comissão e preço travado por 12 meses</strong> — sem surpresas de reajuste repentino de taxa.</li>
+                    <li><strong>Sem exclusividade</strong> — venda aqui sem precisar sair do iFood ou de outros apps.</li>
+                    <li><strong>Dinheiro direto para a loja</strong> — PIX, cartão ou dinheiro direto na sua conta, sem intermediário retendo repasse.</li>
+                    <li><strong>3 modos de entrega</strong> — entrega própria, motoboys parceiros do bairro ou retirada na loja (com frete exibido antes do checkout).</li>
+                    <li><strong>Catálogo + cozinha/expedição + entregador + caixa</strong> no mesmo painel, para alimentação e comércio em geral, com suporte humano por WhatsApp em horário comercial.</li>
+                </ul>
+                <p style="margin:10px 0 0;font-size:0.84rem;color:#6b7280;">O AcheIAki é ideal para comércios de rua, mercados, farmácias e restaurantes que querem <strong>ficar com a margem</strong> e atender com autonomia.</p>
+            </div>
+
+            <div class="aki-garantia-box">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                <div>
+                    <strong>Oferta Primeiros Fundadores (Lote 1 · 20 primeiras lojas do bairro):</strong> <strong>50% OFF no 1º mês de pagamento</strong> sobre a tabela oficial (R$ 49,90 / R$ 99,90 / R$ 169,90) + <strong>isenção da taxa de montagem do cardápio</strong> — envie apenas a foto da sua tabela ou cardápio, <strong>sem fidelidade e sem multa de cancelamento</strong>.
+                </div>
+            </div>
+        </section>
+
         <section id="pronto" class="pronto" hidden style="text-align:center;">
             <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;">
                 <img src="assets/images/acheiaki-logo.svg" alt="AcheIAki" style="width:28px;height:28px;">
@@ -444,8 +446,9 @@
             const btnForm = document.getElementById('btn-modo-form');
             const btnAss = document.getElementById('btn-modo-assistente');
             const btnEntrar = document.getElementById('btn-modo-entrar');
+            const btnVerPlanosTop = document.getElementById('btn-ver-planos-top');
             const perfil = document.getElementById('pz-perfil-root');
-            function modoForm() {
+            function modoForm(comFoco) {
                 form.hidden = false;
                 secAss.hidden = true;
                 if (formEntrar) formEntrar.hidden = true;
@@ -455,8 +458,13 @@
                 btnForm.classList.add('ativo');
                 btnAss.classList.remove('ativo');
                 if (btnEntrar) btnEntrar.classList.remove('ativo');
+                if (comFoco === true) {
+                    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    const inpNome = document.getElementById('nome');
+                    if (inpNome) setTimeout(() => inpNome.focus({ preventScroll: true }), 180);
+                }
             }
-            function modoAss() {
+            function modoAss(comFoco) {
                 form.hidden = true;
                 secAss.hidden = false;
                 if (formEntrar) formEntrar.hidden = true;
@@ -466,8 +474,11 @@
                 btnAss.classList.add('ativo');
                 btnForm.classList.remove('ativo');
                 if (btnEntrar) btnEntrar.classList.remove('ativo');
+                if (comFoco === true) {
+                    secAss.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             }
-            function modoEntrar() {
+            function modoEntrar(comFoco) {
                 form.hidden = true;
                 secAss.hidden = true;
                 if (formEntrar) formEntrar.hidden = false;
@@ -477,10 +488,22 @@
                 btnForm.classList.remove('ativo');
                 btnAss.classList.remove('ativo');
                 if (btnEntrar) btnEntrar.classList.add('ativo');
+                if (comFoco === true && formEntrar) {
+                    formEntrar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    const inpU = document.getElementById('entrar-empresa-user');
+                    if (inpU) setTimeout(() => inpU.focus({ preventScroll: true }), 180);
+                }
             }
-            btnForm.addEventListener('click', modoForm);
-            btnAss.addEventListener('click', modoAss);
-            if (btnEntrar) btnEntrar.addEventListener('click', modoEntrar);
+            btnForm.addEventListener('click', () => modoForm(true));
+            btnAss.addEventListener('click', () => modoAss(true));
+            if (btnEntrar) btnEntrar.addEventListener('click', () => modoEntrar(true));
+            if (btnVerPlanosTop) {
+                btnVerPlanosTop.addEventListener('click', () => {
+                    modoForm(false);
+                    const planosEl = document.getElementById('cad-planos-cards');
+                    if (planosEl) planosEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+            }
 
             // Calculadora Anti-Comissão (Taxa Zero vs ~25%)
             (function iniciarCalculadoraRoi() {
