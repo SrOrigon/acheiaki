@@ -642,9 +642,10 @@ function pedidozap_cobranca_detalhes(array $loja, ?array $saas = null, ?string $
     $tolRestante = ($status === 'atrasado') ? max(0, $toleranciaMax - $diasAtraso) : 0;
 
     $automaticaAtiva = (($loja['assinatura_status'] ?? '') === 'authorized');
+    $modoSalvo = (string) ($loja['modo_cobranca_preferido'] ?? 'avulso');
     $modoPreferido = $automaticaAtiva
         ? 'recorrente'
-        : (((string) ($loja['modo_cobranca_preferido'] ?? 'avulso')) === 'recorrente' ? 'recorrente' : 'avulso');
+        : (in_array($modoSalvo, ['avulso', 'cartao', 'recorrente'], true) ? $modoSalvo : 'avulso');
 
     $aviso = null;
     if ($status === 'bloqueado') {
@@ -793,6 +794,7 @@ function pedidozap_assinatura_publica($slug)
         'nome_plataforma' => $saas['nome_plataforma'] ?? 'AcheIAki',
         'mensalidade_valor' => $precoAtual,
         'pagamento_online' => !empty($saas['mp_access_token']) && $precoAtual > 0,
+        'mp_public_key' => (string) ($saas['mp_public_key'] ?? ''),
         'assinatura_status' => $loja['assinatura_status'] ?? '',
         'ultimo_pagamento' => $loja['ultimo_pagamento'] ?? '',
     ];
@@ -1041,7 +1043,6 @@ function pedidozap_mp_criar_assinatura($slug, $email, $planoSlug = null, $ciclo 
         'assinatura_email' => $email,
         'plano_escolhido' => $planoFinal,
         'ciclo_cobranca' => $cicloFinal,
-        'modo_cobranca_preferido' => 'recorrente',
     ]);
     $nome = $loja['nome_empresa'] ?? $slug;
 
@@ -1112,6 +1113,213 @@ function pedidozap_mp_cancelar_assinatura($slug)
         'cobranca_notificacoes' => $notifs,
     ]);
     return ['success' => true, 'message' => 'Renovação automática cancelada. Sua loja continua ativa até o vencimento já pago.'];
+}
+
+function pedidozap_mp_aplicar_aprovacao_loja(string $slug, string $paymentId, string $planoFinal, string $cicloFinal, int $pagoTs, float $valorPago, array $det): bool
+{
+    $jaProcessado = false;
+    $anterior = Database::getTenant();
+    try {
+        Database::setTenant('default');
+        Database::mutate('tenants_registry.json', function (&$reg) use (
+            $slug,
+            $paymentId,
+            $planoFinal,
+            $cicloFinal,
+            $pagoTs,
+            $valorPago,
+            $det,
+            &$jaProcessado
+        ) {
+            if (!is_array($reg)) {
+                $reg = [];
+            }
+            $cur = is_array($reg[$slug] ?? null) ? $reg[$slug] : [];
+            $procAtual = is_array($cur['mp_pagamentos_processados'] ?? null) ? $cur['mp_pagamentos_processados'] : [];
+            if (in_array((string) $paymentId, $procAtual, true)) {
+                $jaProcessado = true;
+                return false;
+            }
+            $atualTs = pedidozap_parse_data_iso(trim((string) ($cur['vencimento'] ?? '')));
+            $hojeTs = strtotime(date('Y-m-d') . ' 00:00:00');
+            $baseRenov = ($atualTs !== null && $atualTs > $hojeTs) ? $atualTs : $pagoTs;
+            $novoVenc = date('Y-m-d', pedidozap_somar_ciclo($baseRenov, $cicloFinal));
+
+            $procAtual[] = (string) $paymentId;
+            $procAtual = array_slice($procAtual, -20);
+            $notifs = pedidozap_registrar_aviso_lista(
+                is_array($cur['cobranca_notificacoes'] ?? null) ? $cur['cobranca_notificacoes'] : [],
+                'pag_ok_' . $paymentId,
+                'ok',
+                !empty($det['encargo_reativacao_ativo']) ? 'Loja reativada e liberada do shadowban!' : 'Pagamento confirmado!',
+                'Pagamento #' . $paymentId . ' aprovado (' . pedidozap_fmt_brl($valorPago) . '). Novo vencimento: ' . date('d/m/Y', strtotime($novoVenc)) . '.'
+            );
+            $reg[$slug] = array_merge($cur, [
+                'slug' => $slug,
+                'status' => 'ativo',
+                'bloqueio_motivo' => '',
+                'em_teste' => false,
+                'shadowban_ativo' => false,
+                'taxa_reativacao_pendente' => false,
+                'desconto_primeiro_mes_usado' => !empty($cur['desconto_primeiro_mes_pct']) ? true : !empty($cur['desconto_primeiro_mes_usado']),
+                'plano' => $planoFinal,
+                'plano_escolhido' => $planoFinal,
+                'ciclo_cobranca' => $cicloFinal,
+                'vencimento' => $novoVenc,
+                'ultimo_pagamento' => date('Y-m-d', $pagoTs),
+                'ultimo_mp_payment_id' => (string) $paymentId,
+                'ultimo_mp_payment_status' => 'approved',
+                'mp_pagamentos_processados' => $procAtual,
+                'cobranca_notificacoes' => $notifs,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+            return true;
+        });
+    } finally {
+        Database::setTenant($anterior);
+    }
+    if (!$jaProcessado && function_exists('pz_cache_del')) {
+        pz_cache_del('pub_store_json_' . $slug);
+        pz_cache_del('mkt_lojas_all');
+    }
+    return $jaProcessado;
+}
+
+function pedidozap_mp_pagar_cartao(string $slug, array $cardData): array
+{
+    $slug = strtolower(trim($slug));
+    $payerData = is_array($cardData['payer'] ?? null) ? $cardData['payer'] : [];
+    $email = trim((string) ($payerData['email'] ?? $cardData['email'] ?? ''));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['success' => false, 'message' => 'Informe um e-mail válido para o pagamento no cartão.'];
+    }
+    $tokenCartao = trim((string) ($cardData['token'] ?? ''));
+    $paymentMethodId = preg_replace('/[^a-zA-Z0-9_-]/', '', trim((string) ($cardData['payment_method_id'] ?? '')));
+    if ($tokenCartao === '' || $paymentMethodId === '') {
+        return ['success' => false, 'message' => 'Dados do cartão não puderam ser tokenizados. Confira número, validade e CVV.'];
+    }
+
+    $saas = pedidozap_saas_config();
+    $tokenAccess = (string) ($saas['mp_access_token'] ?? '');
+    if ($tokenAccess === '') {
+        return ['success' => false, 'message' => 'O pagamento online ainda não foi ativado pela plataforma.'];
+    }
+    $registro = pedidozap_ler_registro();
+    if ($slug === '' || (!isset($registro[$slug]) && !Database::tenantDataExists($slug))) {
+        return ['success' => false, 'message' => 'Loja não encontrada para cobrar a assinatura.'];
+    }
+    $loja = is_array($registro[$slug] ?? null) ? $registro[$slug] : [];
+    $planoFinal = pz_plano_normalizar($cardData['plano'] ?? ($loja['plano_escolhido'] ?? $loja['plano'] ?? 'pro'));
+    $cicloFinal = strtolower(trim((string) ($cardData['ciclo'] ?? 'mensal'))) === 'anual' ? 'anual' : 'mensal';
+    $cat = pz_planos_catalogo($saas);
+    $planoDef = $cat[$planoFinal] ?? $cat['pro'];
+
+    $det = pedidozap_cobranca_detalhes($loja, $saas, $planoFinal, $cicloFinal);
+    $comEncargo = !empty($det['encargo_reativacao_ativo']);
+    $comDesconto1Mes = !$comEncargo && !empty($det['desconto_primeiro_mes_ativo']);
+    $valorTotal = (float) ($comEncargo ? $det['valor_total_cobrar'] : ($comDesconto1Mes ? $det['valor_primeiro_mes'] : $det['valor_normal']));
+    if ($valorTotal <= 0) {
+        return ['success' => false, 'message' => 'Valor da assinatura inválido.'];
+    }
+
+    $maxParc = $cicloFinal === 'anual' ? 12 : 1;
+    $installments = max(1, min($maxParc, (int) ($cardData['installments'] ?? 1)));
+    $issuerId = trim((string) ($cardData['issuer_id'] ?? ''));
+    $nonce = substr(bin2hex(random_bytes(4)), 0, 8);
+    $extRef = 'pay|' . $slug . '|' . $planoFinal . '|' . $cicloFinal . '|' . $nonce . '|' . ($comEncargo ? (string) ($det['encargo_reativacao_pct'] ?? 10) : '0');
+
+    $payerPayload = ['email' => $email];
+    if (!empty($payerData['identification']) && is_array($payerData['identification'])) {
+        $idTipo = preg_replace('/[^a-zA-Z0-9]/', '', (string) ($payerData['identification']['type'] ?? 'CPF')) ?: 'CPF';
+        $idNum = preg_replace('/[^a-zA-Z0-9]/', '', (string) ($payerData['identification']['number'] ?? ''));
+        if ($idNum !== '') {
+            $payerPayload['identification'] = ['type' => $idTipo, 'number' => $idNum];
+        }
+    }
+
+    $payBody = [
+        'transaction_amount' => round($valorTotal, 2),
+        'token' => $tokenCartao,
+        'description' => ($saas['nome_plataforma'] ?: 'AcheIAki') . ' - Plano ' . $planoDef['nome'] . ' (' . ($cicloFinal === 'anual' ? 'Anual' : 'Mensal') . ') - ' . ($loja['nome_empresa'] ?? $slug),
+        'installments' => $installments,
+        'payment_method_id' => $paymentMethodId,
+        'payer' => $payerPayload,
+        'external_reference' => $extRef,
+        'statement_descriptor' => 'ACHEIAKI SAAS',
+        'notification_url' => pedidozap_base_url() . '/mp_webhook.php',
+        'metadata' => [
+            'slug' => $slug,
+            'plano' => $planoFinal,
+            'ciclo' => $cicloFinal,
+            'tipo' => $comEncargo ? 'reativacao' : ($comDesconto1Mes ? 'lote1_1mes' : 'cartao_transparente'),
+            'valor_total' => round($valorTotal, 2),
+        ],
+    ];
+    if ($issuerId !== '' && is_numeric($issuerId)) {
+        $payBody['issuer_id'] = (int) $issuerId;
+    }
+
+    if (is_file(__DIR__ . '/mercadopago_lib.php')) {
+        require_once __DIR__ . '/mercadopago_lib.php';
+    }
+    $idem = 'card-' . $slug . '-' . $nonce;
+    [$codigo, $pag] = function_exists('pz_mp_sdk_criar_pagamento')
+        ? pz_mp_sdk_criar_pagamento($payBody, $tokenAccess, $idem)
+        : pedidozap_mp_request('POST', '/v1/payments', $payBody);
+
+    if ($codigo < 200 || $codigo >= 300 || empty($pag['id'])) {
+        $msgErr = (string) ($pag['message'] ?? 'Não foi possível processar o cartão no Mercado Pago.');
+        return ['success' => false, 'message' => 'Mercado Pago: ' . $msgErr];
+    }
+
+    $paymentId = (string) $pag['id'];
+    $status = (string) ($pag['status'] ?? 'pending');
+    $detail = (string) ($pag['status_detail'] ?? '');
+
+    pedidozap_salvar_registro_loja($slug, [
+        'assinatura_email' => $email,
+        'plano_pendente' => $planoFinal,
+        'ciclo_pendente' => $cicloFinal,
+        'plano_escolhido' => $planoFinal,
+        'mp_ext_ref_pendente' => $extRef,
+        'ultimo_mp_payment_status' => $status,
+        'modo_cobranca_preferido' => 'cartao',
+    ]);
+
+    if ($status === 'approved') {
+        $dataAprov = (string) ($pag['date_approved'] ?? $pag['date_last_updated'] ?? date('c'));
+        $pagoTs = strtotime($dataAprov) ?: time();
+        pedidozap_mp_aplicar_aprovacao_loja($slug, $paymentId, $planoFinal, $cicloFinal, $pagoTs, (float) ($pag['transaction_amount'] ?? $valorTotal), $det);
+        return [
+            'success' => true,
+            'pago' => true,
+            'status' => 'approved',
+            'payment_id' => $paymentId,
+            'message' => 'Pagamento no cartão aprovado! Sua loja está ativa.',
+        ];
+    }
+
+    if (in_array($status, ['in_process', 'pending', 'authorized'], true)) {
+        return [
+            'success' => true,
+            'pago' => false,
+            'status' => $status,
+            'payment_id' => $paymentId,
+            'message' => 'Pagamento recebido (' . $status . '). Assim que o emissor confirmar, sua loja é liberada automaticamente.',
+        ];
+    }
+
+    $detalhes = [
+        'cc_rejected_insufficient_amount' => 'Saldo ou limite insuficiente no cartão.',
+        'cc_rejected_bad_filled_security_code' => 'Código de segurança (CVV) inválido.',
+        'cc_rejected_bad_filled_date' => 'Data de validade do cartão inválida.',
+        'cc_rejected_bad_filled_card_number' => 'Número do cartão inválido.',
+        'cc_rejected_call_for_authorize' => 'O banco pediu autorização pelo app/telefone antes de aprovar.',
+        'cc_rejected_high_risk' => 'Pagamento recusado por verificação antifraude. Tente outro cartão ou use PIX.',
+        'cc_rejected_card_disabled' => 'Cartão desabilitado para compras online.',
+    ];
+    $motivoHumano = $detalhes[$detail] ?? ('Pagamento recusado pelo cartão (' . ($detail !== '' ? $detail : $status) . '). Tente outro cartão ou use PIX no Checkout Pro.');
+    return ['success' => false, 'pago' => false, 'status' => $status, 'status_detail' => $detail, 'message' => $motivoHumano];
 }
 
 /**
@@ -1200,73 +1408,9 @@ function pedidozap_mp_sincronizar_pagamento($paymentId, $slugEsperado = null)
         return ['success' => false, 'message' => 'Valor pago (' . pedidozap_fmt_brl($valorPago) . ') inferior ao devido (' . pedidozap_fmt_brl($valorEsperado) . ').'];
     }
 
-    $jaProcessado = false;
-    $anterior = Database::getTenant();
-    try {
-        Database::setTenant('default');
-        Database::mutate('tenants_registry.json', function (&$reg) use (
-            $slug,
-            $paymentId,
-            $planoFinal,
-            $cicloFinal,
-            $pagoTs,
-            $valorPago,
-            $det,
-            &$jaProcessado
-        ) {
-            if (!is_array($reg)) {
-                $reg = [];
-            }
-            $cur = is_array($reg[$slug] ?? null) ? $reg[$slug] : [];
-            $procAtual = is_array($cur['mp_pagamentos_processados'] ?? null) ? $cur['mp_pagamentos_processados'] : [];
-            if (in_array((string) $paymentId, $procAtual, true)) {
-                $jaProcessado = true;
-                return false;
-            }
-            $atualTs = pedidozap_parse_data_iso(trim((string) ($cur['vencimento'] ?? '')));
-            $hojeTs = strtotime(date('Y-m-d') . ' 00:00:00');
-            $baseRenov = ($atualTs !== null && $atualTs > $hojeTs) ? $atualTs : $pagoTs;
-            $novoVenc = date('Y-m-d', pedidozap_somar_ciclo($baseRenov, $cicloFinal));
-
-            $procAtual[] = (string) $paymentId;
-            $procAtual = array_slice($procAtual, -20);
-            $notifs = pedidozap_registrar_aviso_lista(
-                is_array($cur['cobranca_notificacoes'] ?? null) ? $cur['cobranca_notificacoes'] : [],
-                'pag_ok_' . $paymentId,
-                'ok',
-                !empty($det['encargo_reativacao_ativo']) ? 'Loja reativada e liberada do shadowban!' : 'Pagamento confirmado!',
-                'Pagamento #' . $paymentId . ' aprovado (' . pedidozap_fmt_brl($valorPago) . '). Novo vencimento: ' . date('d/m/Y', strtotime($novoVenc)) . '.'
-            );
-            $reg[$slug] = array_merge($cur, [
-                'slug' => $slug,
-                'status' => 'ativo',
-                'bloqueio_motivo' => '',
-                'em_teste' => false,
-                'shadowban_ativo' => false,
-                'taxa_reativacao_pendente' => false,
-                'desconto_primeiro_mes_usado' => !empty($cur['desconto_primeiro_mes_pct']) ? true : !empty($cur['desconto_primeiro_mes_usado']),
-                'plano' => $planoFinal,
-                'plano_escolhido' => $planoFinal,
-                'ciclo_cobranca' => $cicloFinal,
-                'vencimento' => $novoVenc,
-                'ultimo_pagamento' => date('Y-m-d', $pagoTs),
-                'ultimo_mp_payment_id' => (string) $paymentId,
-                'ultimo_mp_payment_status' => 'approved',
-                'mp_pagamentos_processados' => $procAtual,
-                'cobranca_notificacoes' => $notifs,
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]);
-            return true;
-        });
-    } finally {
-        Database::setTenant($anterior);
-    }
+    $jaProcessado = pedidozap_mp_aplicar_aprovacao_loja($slug, (string) $paymentId, $planoFinal, $cicloFinal, $pagoTs, $valorPago, $det);
     if ($jaProcessado) {
         return ['success' => true, 'slug' => $slug, 'status' => 'approved', 'pago' => true, 'ja_processado' => true];
-    }
-    if (function_exists('pz_cache_del')) {
-        pz_cache_del('pub_store_json_' . $slug);
-        pz_cache_del('mkt_lojas_all');
     }
 
     return ['success' => true, 'slug' => $slug, 'status' => 'approved', 'pago' => true];

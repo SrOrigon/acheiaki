@@ -1378,20 +1378,27 @@
 
             <div id="conta-pagamento" style="display:none;margin:14px 0;padding:16px;border-radius:14px;background:#faf7f2;border:1px solid #e7e5e4;">
                 <p id="conta-valor" style="font-size:1.08em;font-weight:800;margin:0 0 10px;color:#0F172A;"></p>
-                <div id="conta-modo-cobranca" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:10px 0 14px;">
+                <div id="conta-modo-cobranca" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:10px 0 14px;">
                     <label data-modo-card="avulso" style="cursor:pointer;border:2px solid #e85d04;background:#fff7ed;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;">
                         <span style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#0F172A;">
-                            <span>⚡ PIX / Cartão / Saldo (Checkout Pro)</span>
+                            <span>⚡ PIX / Cartão (Checkout Pro)</span>
                             <input type="radio" name="conta_modo_pag" value="avulso" checked style="width:auto;min-height:auto;">
                         </span>
-                        <small style="color:#475569;line-height:1.4;">Pagamento rápido em 1 clique no Mercado Pago (PIX, Cartão de Crédito, Débito ou Saldo) sem assinatura presa. Ideal para pagar agora.</small>
+                        <small style="color:#475569;line-height:1.4;">Pagamento rápido no ambiente oficial Mercado Pago (PIX, Cartão, Débito ou Saldo).</small>
+                    </label>
+                    <label data-modo-card="cartao" style="cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;">
+                        <span style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#0F172A;">
+                            <span>💳 Cartão aqui na página</span>
+                            <input type="radio" name="conta_modo_pag" value="cartao" style="width:auto;min-height:auto;">
+                        </span>
+                        <small style="color:#475569;line-height:1.4;">Digite o cartão direto nesta tela (Checkout Transparente Mercado Pago) e libere na hora.</small>
                     </label>
                     <label data-modo-card="recorrente" style="cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;">
                         <span style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#0F172A;">
-                            <span>💳 Pagamento Automático</span>
+                            <span>🔄 Assinatura Automática</span>
                             <input type="radio" name="conta_modo_pag" value="recorrente" style="width:auto;min-height:auto;">
                         </span>
-                        <small style="color:#475569;line-height:1.4;">Renovação automática mensal no Cartão de Crédito. Evita atraso e shadowban. Cancele quando quiser.</small>
+                        <small style="color:#475569;line-height:1.4;">Renovação automática no Cartão (Mercado Pago Produção). Cancele quando quiser.</small>
                     </label>
                 </div>
                 <div id="conta-reativacao-aviso" style="display:none;margin:0 0 12px;padding:12px;border-radius:10px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:0.9rem;line-height:1.45;"></div>
@@ -1400,6 +1407,10 @@
                     <input id="conta-email" type="email" placeholder="seuemail@exemplo.com" style="flex:1;min-width:220px;max-width:360px;padding:10px;border-radius:8px;border:1px solid #d1d5db;">
                     <button type="button" id="btn-salvar-cobranca" class="btn-save-file" style="width:auto;background:#4F46E5;">Salvar dados de cobrança</button>
                     <span id="conta-salvar-status" style="font-size:0.86rem;font-weight:700;color:#15803d;"></span>
+                </div>
+                <div id="conta-cartao-brick-wrap" style="display:none;margin-top:14px;padding:14px;border-radius:12px;background:#fff;border:1px solid #cbd5e1;">
+                    <div id="conta-cartao-brick"></div>
+                    <p id="conta-cartao-msg" style="margin:8px 0 0;font-size:0.88rem;color:#475569;"></p>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
                     <button type="button" id="btn-assinar" class="btn-save-file" style="width:auto;">Pagar / Assinar plano selecionado</button>

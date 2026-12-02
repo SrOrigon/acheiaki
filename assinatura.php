@@ -62,7 +62,8 @@ if ($acao === 'salvar_cobranca') {
         $patch['ciclo_cobranca'] = strtolower(trim((string) $body['ciclo'])) === 'anual' ? 'anual' : 'mensal';
     }
     if (isset($body['modo'])) {
-        $patch['modo_cobranca_preferido'] = strtolower(trim((string) $body['modo'])) === 'recorrente' ? 'recorrente' : 'avulso';
+        $modoRaw = strtolower(trim((string) $body['modo']));
+        $patch['modo_cobranca_preferido'] = in_array($modoRaw, ['avulso', 'cartao', 'recorrente'], true) ? $modoRaw : 'avulso';
     }
     $ok = empty($patch) ? true : pedidozap_salvar_registro_loja($slug, $patch);
     $regAtual = pedidozap_ler_registro();
@@ -72,6 +73,17 @@ if ($acao === 'salvar_cobranca') {
         'assinatura' => pedidozap_assinatura_publica($slug),
         'message' => $ok ? 'Dados de cobrança salvos com sucesso!' : 'Não foi possível salvar os dados de cobrança.',
     ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($acao === 'pagar_cartao') {
+    $resultado = pedidozap_mp_pagar_cartao($slug, $body);
+    if (empty($resultado['success'])) {
+        http_response_code(400);
+    }
+    $resultado['assinatura'] = pedidozap_assinatura_publica($slug);
+    $resultado['email'] = (string) (pedidozap_ler_registro()[$slug]['assinatura_email'] ?? '');
+    echo json_encode($resultado, JSON_UNESCAPED_UNICODE);
     exit;
 }
 

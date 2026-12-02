@@ -162,8 +162,152 @@ function iniciarCobrancaOnline(assinatura) {
 
     let planoSelecionado = assinatura.plano_slug || 'pro';
     let cicloSelecionado = assinatura.ciclo === 'anual' ? 'anual' : 'mensal';
-    let modoSelecionado = assinatura.modo_cobranca_preferido === 'recorrente' ? 'recorrente' : 'avulso';
+    let modoSelecionado = ['avulso', 'cartao', 'recorrente'].includes(assinatura.modo_cobranca_preferido) ? assinatura.modo_cobranca_preferido : 'avulso';
     let dadosAtual = assinatura;
+    const brickWrap = document.getElementById('conta-cartao-brick-wrap');
+    const brickContainer = document.getElementById('conta-cartao-brick');
+    const brickMsg = document.getElementById('conta-cartao-msg');
+    let mpBrickController = null;
+    let mpBrickAmount = null;
+    let mpBrickNonce = 0;
+    let mpSdkPromise = null;
+
+    const carregarMpSdk = () => {
+        if (window.MercadoPago) return Promise.resolve(true);
+        if (mpSdkPromise) return mpSdkPromise;
+        mpSdkPromise = new Promise((resolve) => {
+            const sc = document.createElement('script');
+            sc.src = 'https://sdk.mercadopago.com/js/v2';
+            sc.async = true;
+            sc.onload = () => resolve(true);
+            sc.onerror = () => resolve(false);
+            document.head.appendChild(sc);
+        });
+        return mpSdkPromise;
+    };
+
+    const desmontarBrickCartao = async () => {
+        mpBrickNonce++;
+        if (mpBrickController && typeof mpBrickController.unmount === 'function') {
+            try { await mpBrickController.unmount(); } catch (e) { /* noop */ }
+        }
+        mpBrickController = null;
+        mpBrickAmount = null;
+        if (brickContainer) brickContainer.innerHTML = '';
+    };
+
+    const renderizarBrickCartao = async (valorCobrar) => {
+        if (!brickWrap || !brickContainer) return;
+        const pk = String(dadosAtual.mp_public_key || '').trim();
+        if (!pk) {
+            brickWrap.style.display = 'block';
+            if (brickMsg) brickMsg.textContent = 'Public Key do Mercado Pago não configurada. Use Checkout Pro ao lado.';
+            return;
+        }
+        brickWrap.style.display = 'block';
+        if ((mpBrickController || mpBrickAmount !== null) && Math.abs((mpBrickAmount || 0) - valorCobrar) < 0.01) {
+            return;
+        }
+        if (brickMsg) {
+            brickMsg.style.color = '#475569';
+            brickMsg.textContent = 'Carregando formulário seguro de cartão do Mercado Pago...';
+        }
+        await desmontarBrickCartao();
+        const myNonce = ++mpBrickNonce;
+        mpBrickAmount = valorCobrar;
+        const okSdk = await carregarMpSdk();
+        if (myNonce !== mpBrickNonce) return;
+        if (!okSdk || !window.MercadoPago) {
+            mpBrickAmount = null;
+            if (brickMsg) {
+                brickMsg.style.color = '#b91c1c';
+                brickMsg.textContent = 'Não foi possível carregar o SDK de cartão. Use PIX / Cartão (Checkout Pro) ao lado.';
+            }
+            return;
+        }
+        try {
+            const mpInst = new window.MercadoPago(pk, { locale: 'pt-BR' });
+            const bricksBuilder = mpInst.bricks();
+            const emailIni = campoEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(campoEmail.value.trim()) ? campoEmail.value.trim() : '';
+            const ctrl = await bricksBuilder.create('cardPayment', 'conta-cartao-brick', {
+                initialization: {
+                    amount: Number(valorCobrar),
+                    payer: emailIni ? { email: emailIni } : undefined
+                },
+                customization: {
+                    paymentMethods: { maxInstallments: cicloSelecionado === 'anual' ? 12 : 1 },
+                    visual: { style: { theme: 'default' } }
+                },
+                callbacks: {
+                    onReady: () => {
+                        if (brickMsg) brickMsg.textContent = '';
+                    },
+                    onError: (err) => {
+                        if (brickMsg) {
+                            brickMsg.style.color = '#b91c1c';
+                            brickMsg.textContent = (err && err.message) ? err.message : 'Verifique os dados do cartão.';
+                        }
+                    },
+                    onSubmit: (cardFormData) => new Promise((resolve, reject) => {
+                        const emailForm = (campoEmail && campoEmail.value.trim()) || (cardFormData && cardFormData.payer && cardFormData.payer.email) || '';
+                        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailForm)) {
+                            alert('Informe um e-mail válido no campo acima ou no formulário do cartão.');
+                            reject();
+                            return;
+                        }
+                        if (campoEmail && !campoEmail.value.trim()) campoEmail.value = emailForm;
+                        if (brickMsg) {
+                            brickMsg.style.color = '#475569';
+                            brickMsg.textContent = 'Processando pagamento seguro no Mercado Pago...';
+                        }
+                        chamarAssinatura(Object.assign({}, cardFormData, {
+                            acao: 'pagar_cartao',
+                            email: emailForm,
+                            plano: planoSelecionado,
+                            ciclo: cicloSelecionado
+                        })).then((res) => {
+                            if (tratarSessaoExpirada(res)) { reject(); return; }
+                            if (res && res.email && campoEmail) campoEmail.value = res.email;
+                            if (res && res.assinatura) aplicar(res.assinatura);
+                            if (res && res.success) {
+                                if (brickMsg) {
+                                    brickMsg.style.color = '#15803d';
+                                    brickMsg.textContent = res.message || 'Pagamento aprovado!';
+                                }
+                                resolve();
+                                alert(res.message || 'Pagamento no cartão confirmado!');
+                            } else {
+                                const msgErr = (res && res.message) || 'Não foi possível aprovar o cartão.';
+                                if (brickMsg) {
+                                    brickMsg.style.color = '#b91c1c';
+                                    brickMsg.textContent = msgErr;
+                                }
+                                reject();
+                            }
+                        }).catch(() => {
+                            if (brickMsg) {
+                                brickMsg.style.color = '#b91c1c';
+                                brickMsg.textContent = 'Erro de comunicação ao cobrar cartão.';
+                            }
+                            reject();
+                        });
+                    })
+                }
+            });
+            if (myNonce !== mpBrickNonce) {
+                if (ctrl && typeof ctrl.unmount === 'function') {
+                    try { await ctrl.unmount(); } catch (e) { /* noop */ }
+                }
+                return;
+            }
+            mpBrickController = ctrl;
+        } catch (errBrick) {
+            if (brickMsg) {
+                brickMsg.style.color = '#b91c1c';
+                brickMsg.textContent = 'Erro ao montar o formulário de cartão. Use o Checkout Pro ao lado.';
+            }
+        }
+    };
 
     const fmtBrl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -301,7 +445,17 @@ function iniciarCobrancaOnline(assinatura) {
                 modoWrap.style.display = (comMulta || comDesc1Mes) ? 'none' : 'grid';
                 atualizarEstiloModo();
             }
+            const usarBrick = !comMulta && !comDesc1Mes && modoSelecionado === 'cartao';
+            if (brickWrap) {
+                if (usarBrick) {
+                    renderizarBrickCartao(valTotal);
+                } else {
+                    brickWrap.style.display = 'none';
+                    desmontarBrickCartao();
+                }
+            }
             if (botaoAssinar) {
+                botaoAssinar.style.display = usarBrick ? 'none' : 'inline-flex';
                 if (comMulta) {
                     botaoAssinar.textContent = 'Pagar ' + fmtBrl(valTotal) + ' e Reativar Loja Agora';
                     botaoAssinar.style.background = '#b91c1c';
@@ -311,8 +465,8 @@ function iniciarCobrancaOnline(assinatura) {
                 } else {
                     botaoAssinar.style.background = '';
                     botaoAssinar.textContent = modoSelecionado === 'recorrente'
-                        ? 'Ativar Pagamento Automático (' + escolhido.nome + ')'
-                        : 'Pagar Avulso por PIX / Cartão (' + fmtBrl(valNormal) + ')';
+                        ? 'Ativar Assinatura Automática (' + escolhido.nome + ')'
+                        : 'Pagar via PIX / Cartão / Saldo (' + fmtBrl(valNormal) + ')';
                 }
             }
         }
@@ -367,7 +521,7 @@ function iniciarCobrancaOnline(assinatura) {
     if (modoWrap) {
         modoWrap.querySelectorAll('input[name="conta_modo_pag"]').forEach((inp) => {
             inp.addEventListener('change', () => {
-                modoSelecionado = inp.value === 'avulso' ? 'avulso' : 'recorrente';
+                modoSelecionado = ['avulso', 'cartao', 'recorrente'].includes(inp.value) ? inp.value : 'avulso';
                 renderPlanos();
             });
         });
