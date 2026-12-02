@@ -1408,7 +1408,7 @@ elseif (preg_match('/\b(o que e|como funciona|conceito|explica|significa|diferen
         $acoesUI[] = ['label' => 'Abrir Meus Produtos', 'aba' => 'cardapio'];
     } elseif (preg_match('/(shadowban|tolerancia|multa|10%|atraso)/', $n)) {
         $resposta = "🛡️ **Regra de Cobrança, Tolerância e Shadowban:**\n"
-            . "• Toda loja nova começa com **30 dias grátis** completos no Plano **Scale IA**.\n"
+            . "• Toda loja nova começa com **30 dias grátis** no plano básico **Start** (para liberar os planos **Pro** ou **Scale IA**, é necessário pagar e ativar o plano em **Meu Plano**).\n"
             . "• Após o vencimento, existe **tolerância máxima de 2 dias** com avisos no painel antes de bloquear.\n"
             . "• Passando de 2 dias, entra o **Shadowban**: sua vitrine some temporariamente para compradores, mas **100% dos produtos, pedidos e clientes continuam salvos**.\n"
             . "• Para reativar após os 2 dias incide o encargo contratual de **+10%** sobre o plano, ou você pode deixar o **pagamento automático recorrente** ligado para nunca atrasar.";

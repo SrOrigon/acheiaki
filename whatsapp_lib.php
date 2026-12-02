@@ -1498,7 +1498,7 @@ function pz_wpp_executar_automacoes_worker(): array
                     $econMes = number_format((float) ($resumo['economia_taxas']['mes'] ?? 0), 2, ',', '.');
                     $pedsMes = (int) ($resumo['mes']['pedidos'] ?? 0);
                     $linkAssinar = ($baseUrl !== '' ? $baseUrl : '') . '/assinatura.php?tenant=' . rawurlencode($slug);
-                    $msgD23 = "🚀 *Parabéns, {$nomeLoja}! Você chegou ao 23º dia de teste grátis no AcheIAki Scale IA.*\n"
+                    $msgD23 = "🚀 *Parabéns, {$nomeLoja}! Você chegou ao 23º dia de teste grátis no AcheIAki (plano Start).*\n"
                         . "• Pedidos registrados: {$pedsMes}\n"
                         . "• Economia estimada em taxas (~20%): *R$ {$econMes}*\n\n"
                         . "Para não perder sua vitrine, IA 24h e base de clientes após os 30 dias, ative seu plano agora:\n{$linkAssinar}";

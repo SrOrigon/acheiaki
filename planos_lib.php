@@ -33,7 +33,7 @@ function pz_plano_normalizar($slug): string
         'scale' => 'scale',
         'scale_ia' => 'scale',
         'scale-ia' => 'scale',
-        'teste' => 'scale',
+        'teste' => 'start',
         'enterprise' => 'scale',
         'empresarial' => 'scale',
         'rede' => 'scale',
@@ -284,11 +284,10 @@ function pz_plano_da_loja(?string $slugTenant = null, ?array $lojaMeta = null, ?
 
     if ($tenant === 'default' && $planoBruto === '') {
         $slugEfetivo = 'scale';
-    } elseif ($emTeste && ($planoBruto === '' || $planoBruto === 'teste')) {
-        // Trial de 30 dias libera sempre a experiência completa do Scale IA
-        $slugEfetivo = 'scale';
-    } elseif ($emTeste && !empty($loja['plano_escolhido'])) {
-        $slugEfetivo = 'scale';
+    } elseif ($emTeste) {
+        // Período de teste grátis usa exclusivamente o plano básico Start;
+        // para liberar recursos Pro ou Scale IA, é necessário pagamento.
+        $slugEfetivo = 'start';
     } else {
         $slugEfetivo = pz_plano_normalizar($planoBruto !== '' ? $planoBruto : 'start');
     }
@@ -297,6 +296,7 @@ function pz_plano_da_loja(?string $slugTenant = null, ?array $lojaMeta = null, ?
     $def = $catalogo[$slugEfetivo] ?? $catalogo['start'];
     $def['em_teste'] = $emTeste;
     $def['plano_bruto'] = $planoBruto;
+    $def['plano_escolhido'] = pz_plano_normalizar((string) ($loja['plano_escolhido'] ?? ($emTeste ? 'start' : $slugEfetivo)));
     $def['ciclo'] = strtolower((string) ($loja['ciclo_cobranca'] ?? 'mensal')) === 'anual' ? 'anual' : 'mensal';
     $def['grupo_rede'] = trim((string) ($loja['grupo_rede'] ?? ''));
     return $def;

@@ -780,14 +780,14 @@ function pedidozap_cobranca_detalhes(array $loja, ?array $saas = null, ?string $
     } elseif ($status === 'teste' || !empty($loja['em_teste'])) {
         if ($diasRestantes !== null) {
             $tituloT = $diasRestantes <= 0
-                ? 'Último dia do teste grátis de ' . $diasTrial . ' dias!'
-                : 'Teste grátis: faltam ' . $diasRestantes . ' dia(s) (até ' . $vencBr . ')';
+                ? 'Último dia do teste grátis no plano Start (' . $diasTrial . ' dias)!'
+                : 'Teste grátis ativo (plano Start básico · faltam ' . $diasRestantes . ' dia(s) até ' . $vencBr . ')';
             $aviso = [
-                'nivel' => $diasRestantes <= 2 ? 'aviso' : 'info',
+                'nivel' => $diasRestantes <= 5 ? 'aviso' : 'info',
                 'chave' => ($diasRestantes <= 0 ? 'teste_hoje_' : ($diasRestantes <= 2 ? 'teste_2d_' : 'teste_ativo_')) . $vencimento,
                 'titulo' => $tituloT,
-                'mensagem' => 'Ao final do teste de ' . $diasTrial . ' dias (' . $vencBr . '), a loja é ocultada para compradores até o pagamento (sem perder seus cadastros). Atenção: não há débito automático — pague pelo Mercado Pago (PIX ou Cartão) antes do prazo.',
-                'cta_texto' => 'Pagar pelo Mercado Pago (' . pedidozap_fmt_brl($valorTotal) . ')',
+                'mensagem' => 'Seu período de teste libera os recursos do plano básico Start (até 100 pedidos/mês e 30 produtos). Para liberar Cozinha, WhatsApp/IA ou recursos Pro/Scale IA — ou garantir sua loja ativa quando o teste terminar em ' . $vencBr . ' — pague pelo Mercado Pago (PIX ou Cartão).',
+                'cta_texto' => 'Pagar plano e liberar agora (' . pedidozap_fmt_brl($valorTotal) . ')',
             ];
         }
     } elseif (!$automaticaAtiva && $diasRestantes !== null && $diasRestantes <= 5) {
@@ -840,7 +840,8 @@ function pedidozap_assinatura_publica($slug)
     $saas = pedidozap_saas_config();
     $planoInfo = pz_plano_da_loja($slug, $loja, $saas);
     $catalogo = pz_planos_catalogo($saas);
-    $det = pedidozap_cobranca_detalhes($loja, $saas, $planoInfo['slug'], $planoInfo['ciclo']);
+    $planoCobranca = (string) ($planoInfo['plano_escolhido'] ?? $planoInfo['slug']);
+    $det = pedidozap_cobranca_detalhes($loja, $saas, $planoCobranca, $planoInfo['ciclo']);
     $precoAtual = (float) ($planoInfo['preco_mensal'] ?? 79.90);
     $notifs = is_array($loja['cobranca_notificacoes'] ?? null) ? array_slice($loja['cobranca_notificacoes'], 0, 10) : [];
 
@@ -871,6 +872,7 @@ function pedidozap_assinatura_publica($slug)
         'em_teste' => !empty($loja['em_teste']),
         'plano' => $planoInfo['nome'],
         'plano_slug' => $planoInfo['slug'],
+        'plano_escolhido' => $planoCobranca,
         'plano_nome' => $planoInfo['nome'],
         'plano_subtitulo' => $planoInfo['subtitulo'],
         'plano_badge' => $planoInfo['badge'],

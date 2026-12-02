@@ -75,7 +75,7 @@ function textoAssinatura(assinatura) {
             ? 'Teste de ' + diasTrial + ' dias encerrado (Shadowban)'
             : 'Loja bloqueada / Shadowban ativo',
         pendente: 'Pagamento pendente',
-        teste: 'Teste grátis (' + diasTrial + ' dias)'
+        teste: 'Teste grátis no plano Start (' + diasTrial + ' dias)'
     };
     let extra = '';
     if (assinatura.status === 'atrasado') {
@@ -175,7 +175,7 @@ function iniciarCobrancaOnline(assinatura) {
     const btnAnual = document.getElementById('conta-ciclo-anual');
     const boxRede = document.getElementById('conta-rede-box');
 
-    let planoSelecionado = assinatura.plano_slug || 'pro';
+    let planoSelecionado = assinatura.plano_escolhido || assinatura.plano_slug || 'start';
     let cicloSelecionado = assinatura.ciclo === 'anual' ? 'anual' : 'mensal';
     let modoSelecionado = 'avulso';
     let dadosAtual = assinatura;
