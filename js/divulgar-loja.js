@@ -25,6 +25,7 @@
     function obterNomeLoja() {
         const inp = document.getElementById('input-nome-loja');
         if (inp && inp.value && inp.value.trim()) return inp.value.trim();
+        if (window.APP_CONFIG && window.APP_CONFIG.NOME_LOJA) return String(window.APP_CONFIG.NOME_LOJA).trim();
         if (window.NOME_LOJA) return String(window.NOME_LOJA).trim();
         if (window.CONFIG && window.CONFIG.nomeLoja) return String(window.CONFIG.nomeLoja).trim();
         return 'Nossa Loja';
@@ -285,10 +286,12 @@
 
         const wppInp = document.getElementById('input-whatsapp');
         const wppVal = (wppInp && wppInp.value ? wppInp.value.replace(/\D/g, '') : '')
+            || (window.APP_CONFIG && String(window.APP_CONFIG.WHATSAPP_NUMBER || '').replace(/\D/g, ''))
             || (window.CONFIG && String(window.CONFIG.whatsapp || '').replace(/\D/g, ''))
             || '';
-        const logoInp = document.getElementById('input-logo-url');
+        const logoInp = document.getElementById('input-logo') || document.getElementById('input-logo-url');
         const logoVal = (logoInp && logoInp.value ? logoInp.value.trim() : '')
+            || (window.APP_CONFIG && window.APP_CONFIG.IDENTIDADE && window.APP_CONFIG.IDENTIDADE.logo)
             || (window.CONFIG && window.CONFIG.logoLoja)
             || window.LOGO_LOJA
             || '';
