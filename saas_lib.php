@@ -206,9 +206,9 @@ function pedidozap_saas_config()
         'nome_plataforma' => 'AcheIAki',
         'slogan_plataforma' => 'Lanches, Pizzarias e Comida perto de você',
         'suporte_whatsapp' => '',
-        'dpo_email' => 'privacidade@acheiaki.com.br',
+        'dpo_email' => 'privacidade@acheiakionline.com',
         'cnpj_plataforma' => '',
-        'dominio_base' => '',
+        'dominio_base' => 'acheiakionline.com',
         'google_site_verification' => '',
         'mensalidade_valor' => 49.90,
         'planos_precos' => pz_planos_precos_padrao(),
@@ -223,6 +223,9 @@ function pedidozap_saas_config()
         'mp_client_secret' => '',
         'mp_redirect_uri' => '',
     ], $data);
+    if (trim((string) ($cfg['dominio_base'] ?? '')) === '') {
+        $cfg['dominio_base'] = 'acheiakionline.com';
+    }
     $cfg['planos_precos'] = array_merge(pz_planos_precos_padrao(), is_array($cfg['planos_precos'] ?? null) ? $cfg['planos_precos'] : []);
     $cfg['dias_teste_gratis'] = max(1, min(30, (int) ($cfg['dias_teste_gratis'] ?? 30)));
     $cfg['tolerancia_atraso_dias'] = max(0, min(2, (int) ($cfg['tolerancia_atraso_dias'] ?? 2)));

@@ -12,12 +12,24 @@ if (function_exists('header_remove')) {
 }
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
-header("Content-Security-Policy: frame-ancestors 'self'");
+header("Content-Security-Policy: frame-ancestors 'self'; upgrade-insecure-requests; object-src 'none'; base-uri 'self'");
 header('Cross-Origin-Opener-Policy: same-origin-allow-popups');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: geolocation=(self), microphone=(self)');
+$akiRawHost = (string) ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? '');
+if (strpos($akiRawHost, ',') !== false) {
+    $akiRawHost = trim(explode(',', $akiRawHost)[0]);
+}
+$akiHostLimpo = preg_replace('/[^a-zA-Z0-9.\-:]/', '', trim($akiRawHost));
+$akiIsLocal = $akiHostLimpo === '' || preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/i', $akiHostLimpo) === 1;
+$akiForwardedProto = strtolower(trim((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')));
 $akiHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    || $akiForwardedProto === 'https';
+if (!$akiIsLocal && $decodedPath !== '/health.php' && $akiForwardedProto === 'http' && $akiHostLimpo !== '') {
+    $reqUriHttps = $_SERVER['REQUEST_URI'] ?? '/';
+    header('Location: https://' . $akiHostLimpo . $reqUriHttps, true, 301);
+    return true;
+}
 if ($akiHttps) {
     header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
 }
@@ -192,12 +204,12 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
     echo $html;
 };
 
-// Raiz redireciona para o Marketplace AcheIAki
+// Raiz abre o Marketplace AcheIAki com SEO e HTTPS canônico
 if ($decodedPath === '/' || $decodedPath === '') {
     $akiServeHtmlWithSeo(__DIR__ . '/marketplace.html');
     return true;
 }
-if ($decodedPath === '/marketplace.html' || $decodedPath === '/cadastro.html' || $decodedPath === '/vender.html' || $decodedPath === '/termos.html' || $decodedPath === '/privacidade.html') {
+if (preg_match('#^/[A-Za-z0-9_-]+\.html$#', $decodedPath) && stripos($decodedPath, '/google') !== 0 && is_file(__DIR__ . $decodedPath)) {
     $akiServeHtmlWithSeo(__DIR__ . $decodedPath);
     return true;
 }
@@ -220,13 +232,16 @@ if (preg_match('#^/cidade/([a-z0-9-]+)/?$#i', $decodedPath, $mCidade)) {
             $lojasCidade[] = $l;
         }
     }
+    $saasCidade = pedidozap_saas_config();
+    $domCid = trim((string) ($saasCidade['dominio_base'] ?? '')) ?: preg_replace('/[^a-zA-Z0-9.\-:]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'acheiakionline.com'));
+    $ogImgCid = 'https://' . $domCid . '/assets/images/acheiaki-hero.jpg';
     header('Content-Type: text/html; charset=utf-8');
     $cidEsc = htmlspecialchars($nomeCidade, ENT_QUOTES, 'UTF-8');
     echo "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">";
     echo "<title>Lojas, Serviços e Comida em {$cidEsc} | AcheIAki Taxa Zero</title>";
     echo "<meta name=\"description\" content=\"Peça direto de mercados, farmácias, pet shops, lojas e restaurantes em {$cidEsc}. Sem comissão para a loja, preço de balcão pra você.\">";
     echo "<meta property=\"og:title\" content=\"AcheIAki em {$cidEsc} — Lojas e Comida direto da loja\">";
-    echo "<meta property=\"og:image\" content=\"https://acheiaki-production.up.railway.app/assets/images/acheiaki-hero.jpg\">";
+    echo "<meta property=\"og:image\" content=\"" . htmlspecialchars($ogImgCid, ENT_QUOTES, 'UTF-8') . "\">";
     echo "<link rel=\"stylesheet\" href=\"/css/acheiaki-design.css\"><link rel=\"stylesheet\" href=\"/css/marketplace.css\"></head>";
     echo "<body class=\"mkt-body\"><main class=\"mkt-main\" style=\"padding:24px 16px;\">";
     echo "<a href=\"/marketplace.html\" style=\"color:#c2410c;font-weight:700;text-decoration:none;\">← Voltar para o AcheIAki</a>";
