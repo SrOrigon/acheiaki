@@ -35,14 +35,15 @@ async function chamarAssinatura(corpo) {
 }
 
 function textoAssinatura(assinatura) {
+    const diasTrial = Number(assinatura.dias_teste_gratis || 30);
     const rotulos = {
         ativo: 'Mensalidade em dia',
         atrasado: 'Pagamento em atraso (tolerância máx. 2 dias)',
         bloqueado: assinatura.motivo === 'teste_encerrado'
-            ? 'Teste de 7 dias encerrado (Shadowban)'
+            ? 'Teste de ' + diasTrial + ' dias encerrado (Shadowban)'
             : 'Loja bloqueada / Shadowban ativo',
         pendente: 'Pagamento pendente',
-        teste: 'Teste grátis (máx. 7 dias)'
+        teste: 'Teste grátis (' + diasTrial + ' dias)'
     };
     let extra = '';
     if (assinatura.status === 'atrasado') {
@@ -52,7 +53,7 @@ function textoAssinatura(assinatura) {
             ? ' Sua página desapareceu para os compradores (dados 100% salvos). Para reativar incide +10% sobre o plano.'
             : ' Sua página está oculta para compradores (dados 100% salvos) até a regularização.';
     }
-    return 'Plano ' + (assinatura.plano || 'Essencial') + (assinatura.vencimento ? ' até ' + assinatura.vencimento.split('-').reverse().join('/') : '')
+    return 'Plano ' + (assinatura.plano || 'Pro') + (assinatura.vencimento ? ' até ' + assinatura.vencimento.split('-').reverse().join('/') : '')
         + ' — ' + (rotulos[assinatura.status] || assinatura.status) + extra
         + (assinatura.assinatura_status === 'authorized' ? ' Renovação automática ativa.' : '');
 }
@@ -77,7 +78,8 @@ function mostrarFaixaCobranca(assinatura) {
             cor = '#991b1b';
             texto = 'Loja em shadowban para compradores (dados salvos). Regularize para voltar ao ar.';
         } else if (!automatica && (assinatura.status === 'teste' || assinatura.em_teste) && dias !== null) {
-            texto = dias > 0 ? 'Teste grátis: faltam ' + dias + ' dia(s). Escolha seu plano.' : 'Seu teste grátis de 7 dias termina hoje.';
+            const diasTrialFx = Number(assinatura.dias_teste_gratis || 30);
+            texto = dias > 0 ? 'Teste grátis: faltam ' + dias + ' dia(s). Escolha seu plano.' : 'Seu teste grátis de ' + diasTrialFx + ' dias termina hoje.';
         } else if (!automatica && dias !== null && dias <= 5) {
             texto = 'Sua mensalidade vence em ' + Math.max(dias, 0) + ' dia(s).';
         }
@@ -228,33 +230,50 @@ function iniciarCobrancaOnline(assinatura) {
         const escolhido = lista.find((p) => p.slug === planoSelecionado) || lista[1] || lista[0];
         const comMulta = !!dadosAtual.encargo_reativacao_ativo;
         const pctMulta = Number(dadosAtual.encargo_reativacao_pct || 10);
+        const desc1MesPct = !comMulta && dadosAtual.desconto_primeiro_mes_ativo ? Number(dadosAtual.desconto_primeiro_mes_pct || 0) : 0;
+        const comDesc1Mes = desc1MesPct > 0;
         if (escolhido) {
             const valNormal = Number(cicloSelecionado === 'anual' ? escolhido.preco_anual : escolhido.preco_mensal);
             const encargoVal = comMulta ? Math.round(valNormal * (pctMulta / 100) * 100) / 100 : 0;
-            const valTotal = Math.round((valNormal + encargoVal) * 100) / 100;
+            const valDesc1Mes = comDesc1Mes ? Math.max(1, Math.round(valNormal * (1 - desc1MesPct / 100) * 100) / 100) : valNormal;
+            const valTotal = comMulta ? Math.round((valNormal + encargoVal) * 100) / 100 : valDesc1Mes;
 
             if (document.getElementById('conta-valor')) {
                 document.getElementById('conta-valor').textContent = comMulta
                     ? 'Reativação Plano ' + escolhido.nome + ': ' + fmtBrl(valNormal) + ' + ' + pctMulta + '% (' + fmtBrl(encargoVal) + ') = ' + fmtBrl(valTotal)
-                    : 'Plano ' + escolhido.nome + ': ' + fmtBrl(valNormal)
-                    + (cicloSelecionado === 'anual' ? ' / ano (' + fmtBrl(escolhido.preco_anual_mensal) + '/mês)' : ' / mês');
+                    : (comDesc1Mes
+                        ? 'Plano ' + escolhido.nome + ' — Lote 1 (' + desc1MesPct + '% OFF no 1º pagamento): de ' + fmtBrl(valNormal) + ' por ' + fmtBrl(valTotal)
+                        : 'Plano ' + escolhido.nome + ': ' + fmtBrl(valNormal)
+                        + (cicloSelecionado === 'anual' ? ' / ano (' + fmtBrl(escolhido.preco_anual_mensal) + '/mês)' : ' / mês'));
             }
             if (reativBox) {
                 if (comMulta) {
                     reativBox.style.display = 'block';
+                    reativBox.style.background = '#fef2f2';
+                    reativBox.style.borderColor = '#fca5a5';
+                    reativBox.style.color = '#991b1b';
                     reativBox.innerHTML = '<strong>Reativação de Shadowban (+' + pctMulta + '% após 2 dias de atraso):</strong> primeiro você quita a reativação única (' + fmtBrl(valTotal) + ' via PIX ou Cartão) para tirar sua loja do shadowban na hora. Depois, se desejar, poderá ativar a renovação automática pelo valor normal.';
+                } else if (comDesc1Mes) {
+                    reativBox.style.display = 'block';
+                    reativBox.style.background = '#ecfdf5';
+                    reativBox.style.borderColor = '#6ee7b7';
+                    reativBox.style.color = '#065f46';
+                    reativBox.innerHTML = '<strong>Benefício Primeiros Fundadores (Lote 1) ativo:</strong> você paga <strong>' + desc1MesPct + '% OFF apenas neste 1º pagamento</strong> (' + fmtBrl(valTotal) + ' no PIX/Cartão via Mercado Pago). A partir do 2º ciclo retorna ao valor oficial (' + fmtBrl(valNormal) + ').';
                 } else {
                     reativBox.style.display = 'none';
                 }
             }
             if (modoWrap) {
-                modoWrap.style.display = comMulta ? 'none' : 'grid';
+                modoWrap.style.display = (comMulta || comDesc1Mes) ? 'none' : 'grid';
                 atualizarEstiloModo();
             }
             if (botaoAssinar) {
                 if (comMulta) {
                     botaoAssinar.textContent = 'Pagar ' + fmtBrl(valTotal) + ' e Reativar Loja Agora';
                     botaoAssinar.style.background = '#b91c1c';
+                } else if (comDesc1Mes) {
+                    botaoAssinar.style.background = '#15803d';
+                    botaoAssinar.textContent = 'Pagar 1º Mês com ' + desc1MesPct + '% OFF (' + fmtBrl(valTotal) + ')';
                 } else {
                     botaoAssinar.style.background = '';
                     botaoAssinar.textContent = modoSelecionado === 'recorrente'
@@ -270,7 +289,7 @@ function iniciarCobrancaOnline(assinatura) {
 
     const carregarPainelRede = async (dados) => {
         if (!boxRede) return;
-        const ehRede = dados.plano_slug === 'enterprise' || sessionStorage.getItem('admin_master') === '1';
+        const ehRede = dados.plano_slug === 'scale' || dados.plano_slug === 'enterprise' || sessionStorage.getItem('admin_master') === '1';
         if (!ehRede) {
             boxRede.style.display = 'none';
             return;
@@ -393,6 +412,8 @@ function iniciarCobrancaOnline(assinatura) {
 
     const params = new URLSearchParams(window.location.search);
     if (params.get('assinatura') === 'retorno') {
+        const abaConta = document.querySelector('[data-tab="conta"]');
+        if (abaConta) abaConta.click();
         const pId = params.get('payment_id') || params.get('collection_id') || '';
         const preId = params.get('preapproval_id') || '';
         sincronizar(preId, pId, false);
@@ -401,6 +422,11 @@ function iniciarCobrancaOnline(assinatura) {
         history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
     } else if (assinatura.pagamento_online) {
         sincronizar('', '', true);
+    } else {
+        chamarAssinatura({ acao: 'catalogo' }).then((cat) => {
+            if (cat && cat.email && campoEmail && !campoEmail.value) campoEmail.value = cat.email;
+            if (cat && cat.assinatura) aplicar(cat.assinatura);
+        }).catch(() => {});
     }
 }
 

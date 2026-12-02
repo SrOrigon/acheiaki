@@ -208,7 +208,7 @@
         },
         {
             chaves: ['comissao', 'taxa', 'mensalidade', 'plano', 'preco do sistema', 'quanto custa', 'gratis', 'teste', 'shadowban', 'atraso', 'tolerancia', '10%'],
-            resposta: 'O AcheIAki cobra mensalidade fixa — ZERO comissão por pedido! Novas lojas têm 7 dias grátis. Após o vencimento há tolerância máxima de 2 dias; passando disso a vitrine entra em shadowban (oculta para compradores, mantendo 100% dos seus dados salvos) com +10% na reativação. Você também pode ativar pagamento automático recorrente na aba "Meu Plano".'
+            resposta: 'O AcheIAki cobra mensalidade fixa — ZERO comissão por pedido! Novas lojas têm 30 dias grátis. Após o vencimento há tolerância máxima de 2 dias; passando disso a vitrine entra em shadowban (oculta para compradores, mantendo 100% dos seus dados salvos) com +10% na reativação. Você também pode ativar pagamento automático recorrente na aba "Meu Plano".'
         },
         {
             chaves: ['wpp', 'whatsapp', 'robo', 'qr code', 'ao vivo', 'conversa', 'responder cliente'],
@@ -763,7 +763,7 @@
             // Responde dúvidas sobre o sistema sem perder o progresso do cadastro!
             if (/\?|como funciona|tem comissao|quanto custa|o que vem|gratis|teste|acheiaki|marketplace/.test(n)) {
                 const resp = this.responderConhecimentoSistema(n) ||
-                    'O AcheIAki coloca sua empresa no Marketplace Inteligente da Região com algoritmo de preço e localização, catálogo digital, WhatsApp + IA ao vivo, painel de pedidos, preparo/expedição, entregador e IA de gestão — sem comissão por pedido e com 7 dias grátis.';
+                    'O AcheIAki coloca sua empresa no Marketplace Inteligente da Região com algoritmo de preço e localização, catálogo digital, WhatsApp + IA ao vivo, painel de pedidos, preparo/expedição, entregador e IA de gestão — sem comissão por pedido e com 30 dias grátis.';
                 this.falar(resp + '\n\n' + this.proximaPerguntaCadastro());
                 return;
             }

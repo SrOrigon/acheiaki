@@ -1339,6 +1339,14 @@ function iniciarVitrine() {
         pintarResumoFrete();
         const radioConfirmado = document.querySelector('input[name="modo-recebimento"][value="' + modoRecebimento + '"]');
         if (radioConfirmado) radioConfirmado.checked = true;
+        const radiosPagVisiveis = Array.from(radiosPagamento).filter((r) => {
+            const lbl = r.closest('.radio-pagamento');
+            return !lbl || lbl.style.display !== 'none';
+        });
+        if (radiosPagVisiveis.length === 1 && !radiosPagVisiveis[0].checked) {
+            radiosPagVisiveis[0].checked = true;
+            radiosPagVisiveis[0].dispatchEvent(new Event('change', { bubbles: true }));
+        }
         modalEndereco.classList.add('escondido');
         modalConfirmacao.classList.remove('escondido');
     });
@@ -1555,7 +1563,21 @@ function iniciarVitrine() {
         });
     });
 
-    // Lógica para Formas de Pagamento (Destaque e Troco)
+    // Lógica para Formas de Pagamento (Destaque, Chave PIX e Troco)
+    const boxChavePix = document.getElementById('box-chave-pix');
+    const spanChavePix = document.querySelector('[data-bind="chave-pix"]');
+    const btnCopiarChavePix = document.getElementById('btn-copiar-chave-pix');
+    if (btnCopiarChavePix && spanChavePix) {
+        btnCopiarChavePix.addEventListener('click', () => {
+            const rawKey = spanChavePix.dataset.chaveRaw || (config && config.PAGAMENTOS && config.PAGAMENTOS.chave_pix) || '';
+            if (!rawKey) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(rawKey).then(() => showToast('Chave PIX copiada!', 'sucesso')).catch(() => showToast('Chave PIX: ' + rawKey, 'info'));
+            } else {
+                showToast('Chave PIX: ' + rawKey, 'info');
+            }
+        });
+    }
     radiosPagamento.forEach(radio => {
         radio.addEventListener('change', (e) => {
             // Remove destaque de todos os labels
@@ -1566,6 +1588,15 @@ function iniciarVitrine() {
             // Adiciona destaque ao selecionado
             if (e.target.checked) {
                 e.target.closest('.radio-pagamento').classList.add('selecionado');
+            }
+
+            // Mostra/Oculta chave PIX quando configurada pela loja
+            if (boxChavePix) {
+                const rawKey = (spanChavePix && spanChavePix.dataset.chaveRaw) || (config && config.PAGAMENTOS && config.PAGAMENTOS.chave_pix) || '';
+                const mostrarPix = e.target.value === 'PIX' && rawKey !== '';
+                if (spanChavePix && rawKey) spanChavePix.textContent = 'Chave PIX: ' + rawKey;
+                boxChavePix.classList.toggle('escondido', !mostrarPix);
+                boxChavePix.style.display = mostrarPix ? 'flex' : 'none';
             }
 
             // Mostra/Oculta campo de troco

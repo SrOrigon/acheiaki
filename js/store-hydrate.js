@@ -672,10 +672,17 @@
             if (label) label.style.display = ativo ? '' : 'none';
             if (!ativo) input.checked = false;
         });
+        const boxPix = document.getElementById('box-chave-pix');
         const pix = document.querySelector('[data-bind="chave-pix"]');
         if (pix) {
+            pix.dataset.chaveRaw = pag.chave_pix || '';
             pix.textContent = pag.chave_pix ? 'Chave PIX: ' + pag.chave_pix : '';
-            pix.style.display = pag.pix !== false && pag.chave_pix ? '' : 'none';
+        }
+        if (boxPix) {
+            const pixRadio = document.getElementById('pagamento-pix');
+            const mostrarPix = !!(pag.pix !== false && pag.chave_pix && pixRadio && pixRadio.checked);
+            boxPix.classList.toggle('escondido', !mostrarPix);
+            boxPix.style.display = mostrarPix ? 'flex' : 'none';
         }
     }
 

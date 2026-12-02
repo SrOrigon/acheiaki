@@ -233,7 +233,7 @@ if (preg_match('#^/cidade/([a-z0-9-]+)/?$#i', $decodedPath, $mCidade)) {
     echo "<h1 style=\"margin:12px 0 6px;\">Lojas, Serviços e Comida em {$cidEsc}</h1>";
     echo "<p style=\"color:#4b5563;margin:0 0 20px;\">Sem comissão para a loja, preço de balcão pra você. A taxa de entrega é definida por cada loja.</p>";
     if (empty($lojasCidade)) {
-        echo "<div class=\"aki-empty-state\"><h3>Ainda não temos lojas cadastradas em {$cidEsc}</h3><p>Indique uma loja do seu bairro ou cadastre a sua empresa com 7 dias grátis.</p><a class=\"mkt-btn-prim\" href=\"/cadastro.html?modo=cadastrar\">Cadastrar empresa em {$cidEsc}</a></div>";
+        echo "<div class=\"aki-empty-state\"><h3>Ainda não temos lojas cadastradas em {$cidEsc}</h3><p>Indique uma loja do seu bairro ou cadastre a sua empresa com 30 dias grátis.</p><a class=\"mkt-btn-prim\" href=\"/cadastro.html?modo=cadastrar\">Cadastrar empresa em {$cidEsc}</a></div>";
     } else {
         echo "<div class=\"mkt-grid\">";
         foreach ($lojasCidade as $lc) {

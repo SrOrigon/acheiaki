@@ -34,8 +34,10 @@ $slug = Database::getTenant();
 $acao = (string) ($body['acao'] ?? '');
 
 if ($acao === 'catalogo') {
+    $regCat = pedidozap_ler_registro();
     echo json_encode([
         'success' => true,
+        'email' => (string) ($regCat[$slug]['assinatura_email'] ?? ''),
         'assinatura' => pedidozap_assinatura_publica($slug),
         'planos' => array_values(pz_planos_catalogo()),
     ], JSON_UNESCAPED_UNICODE);

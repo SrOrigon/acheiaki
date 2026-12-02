@@ -558,7 +558,7 @@ function pedidozap_status_efetivo(array $loja, ?array $saas = null)
         return ['status' => $status, 'motivo' => ''];
     }
 
-    // Período de teste gratuito sem pagamento prévio expira exatamente no fim dos 7 dias.
+    // Período de teste gratuito sem pagamento prévio expira exatamente no fim do trial.
     $ehTestePuro = (!empty($loja['em_teste']) || $status === 'teste') && empty($loja['ultimo_pagamento']);
     if ($ehTestePuro) {
         return ['status' => 'bloqueado', 'motivo' => 'teste_encerrado'];
@@ -590,6 +590,7 @@ function pedidozap_cobranca_detalhes(array $loja, ?array $saas = null, ?string $
         : (strtolower((string) ($loja['ciclo_cobranca'] ?? 'mensal')) === 'anual' ? 'anual' : 'mensal');
 
     $valorNormal = round((float) pz_plano_preco_ciclo($planoBase, $cicloBase, $saas), 2);
+    $diasTrial = max(1, min(30, (int) ($saas['dias_teste_gratis'] ?? 30)));
     $multaPctConfig = max(0.0, min(10.0, round((float) ($saas['multa_reativacao_pct'] ?? 10), 2)));
     $toleranciaMax = max(0, min(2, (int) ($saas['tolerancia_atraso_dias'] ?? 2)));
 
@@ -628,7 +629,13 @@ function pedidozap_cobranca_detalhes(array $loja, ?array $saas = null, ?string $
         || (!empty($loja['taxa_reativacao_pendente']) && $status === 'bloqueado' && $multaPctConfig > 0);
     $encargoPct = $encargoAtivo ? $multaPctConfig : 0.0;
     $encargoValor = $encargoAtivo ? round($valorNormal * ($encargoPct / 100.0), 2) : 0.0;
-    $valorTotal = round($valorNormal + $encargoValor, 2);
+    $desconto1MesPct = (!$encargoAtivo && empty($loja['desconto_primeiro_mes_usado']) && !empty($loja['desconto_primeiro_mes_pct']))
+        ? max(0.0, min(90.0, round((float) $loja['desconto_primeiro_mes_pct'], 2)))
+        : 0.0;
+    $valorPrimeiroMes = $desconto1MesPct > 0
+        ? max(1.0, round($valorNormal * (1.0 - ($desconto1MesPct / 100.0)), 2))
+        : $valorNormal;
+    $valorTotal = $encargoAtivo ? round($valorNormal + $encargoValor, 2) : $valorPrimeiroMes;
 
     $shadowban = ($status === 'bloqueado');
     $emAtraso = ($status === 'atrasado') || ($status === 'bloqueado' && $motivo === 'vencido');
@@ -653,8 +660,8 @@ function pedidozap_cobranca_detalhes(array $loja, ?array $saas = null, ?string $
             $aviso = [
                 'nivel' => 'bloqueado',
                 'chave' => 'teste_encerrado_' . $vencimento,
-                'titulo' => 'Período de teste grátis de 7 dias encerrado — Vitrine oculta (Shadowban)',
-                'mensagem' => 'Seus 7 dias de teste terminaram em ' . $vencBr . '. Sua página desapareceu para os compradores, mas TODO o seu cardápio, fotos, clientes e configurações permanecem 100% salvos. Escolha um plano e ative agora para voltar ao ar na hora.',
+                'titulo' => 'Período de teste grátis de ' . $diasTrial . ' dias encerrado — Vitrine oculta (Shadowban)',
+                'mensagem' => 'Seus ' . $diasTrial . ' dias de teste terminaram em ' . $vencBr . '. Sua página desapareceu para os compradores, mas TODO o seu cardápio, fotos, clientes e configurações permanecem 100% salvos. Escolha um plano e ative agora para voltar ao ar na hora.',
                 'cta_texto' => 'Ativar plano e voltar ao ar (' . pedidozap_fmt_brl($valorTotal) . ')',
             ];
         } else {
@@ -678,14 +685,14 @@ function pedidozap_cobranca_detalhes(array $loja, ?array $saas = null, ?string $
     } elseif ($status === 'teste' || !empty($loja['em_teste'])) {
         if ($diasRestantes !== null) {
             $tituloT = $diasRestantes <= 0
-                ? 'Último dia do teste grátis de 7 dias!'
+                ? 'Último dia do teste grátis de ' . $diasTrial . ' dias!'
                 : 'Teste grátis: faltam ' . $diasRestantes . ' dia(s) (até ' . $vencBr . ')';
             $aviso = [
                 'nivel' => $diasRestantes <= 2 ? 'aviso' : 'info',
                 'chave' => ($diasRestantes <= 0 ? 'teste_hoje_' : ($diasRestantes <= 2 ? 'teste_2d_' : 'teste_ativo_')) . $vencimento,
                 'titulo' => $tituloT,
-                'mensagem' => 'Ao final do teste de 7 dias (' . $vencBr . '), a loja é ocultada para compradores até a escolha do plano (sem perder seus cadastros). Ative pagamento automático recorrente ou PIX/Cartão avulso antes do prazo.',
-                'cta_texto' => 'Escolher plano agora (' . pedidozap_fmt_brl($valorNormal) . ')',
+                'mensagem' => 'Ao final do teste de ' . $diasTrial . ' dias (' . $vencBr . '), a loja é ocultada para compradores até a escolha do plano (sem perder seus cadastros). Ative pagamento automático recorrente ou PIX/Cartão avulso antes do prazo.',
+                'cta_texto' => 'Escolher plano agora (' . pedidozap_fmt_brl($valorTotal) . ')',
             ];
         }
     } elseif (!$automaticaAtiva && $diasRestantes !== null && $diasRestantes <= 5) {
@@ -715,6 +722,9 @@ function pedidozap_cobranca_detalhes(array $loja, ?array $saas = null, ?string $
         'encargo_reativacao_ativo' => $encargoAtivo,
         'encargo_reativacao_pct' => $encargoPct,
         'encargo_reativacao_valor' => $encargoValor,
+        'desconto_primeiro_mes_ativo' => $desconto1MesPct > 0,
+        'desconto_primeiro_mes_pct' => $desconto1MesPct,
+        'valor_primeiro_mes' => $valorPrimeiroMes,
         'valor_normal' => $valorNormal,
         'valor_total_cobrar' => $valorTotal,
         'modo_cobranca_preferido' => $modoPreferido,
@@ -753,6 +763,9 @@ function pedidozap_assinatura_publica($slug)
         'encargo_reativacao_ativo' => $det['encargo_reativacao_ativo'],
         'encargo_reativacao_pct' => $det['encargo_reativacao_pct'],
         'encargo_reativacao_valor' => $det['encargo_reativacao_valor'],
+        'desconto_primeiro_mes_ativo' => !empty($det['desconto_primeiro_mes_ativo']),
+        'desconto_primeiro_mes_pct' => (float) ($det['desconto_primeiro_mes_pct'] ?? 0),
+        'valor_primeiro_mes' => (float) ($det['valor_primeiro_mes'] ?? $det['valor_normal']),
         'valor_normal' => $det['valor_normal'],
         'valor_total_cobrar' => $det['valor_total_cobrar'],
         'modo_cobranca_preferido' => $det['modo_cobranca_preferido'],
@@ -866,7 +879,8 @@ function pedidozap_mp_criar_cobranca($slug, $email, $planoSlug = null, $ciclo = 
         // Após 2 dias de atraso (shadowban), a reativação exige pagamento único com os 10% sobre o plano.
         return pedidozap_mp_criar_pagamento_avulso($slug, $email, $planoFinal, $cicloFinal, true);
     }
-    if ($modoFinal === 'avulso') {
+    if (!empty($det['desconto_primeiro_mes_ativo']) || $modoFinal === 'avulso') {
+        // Promoção de 1º mês (ex: 50% OFF Lote 1) sempre cobra apenas o 1º ciclo no Checkout Pro para não travar desconto permanente na recorrência.
         return pedidozap_mp_criar_pagamento_avulso($slug, $email, $planoFinal, $cicloFinal, false);
     }
     return pedidozap_mp_criar_assinatura($slug, $email, $planoFinal, $cicloFinal);
@@ -892,7 +906,10 @@ function pedidozap_mp_criar_pagamento_avulso($slug, $email, $planoSlug = null, $
 
     $det = pedidozap_cobranca_detalhes($loja, $saas, $planoFinal, $cicloFinal);
     $comEncargo = $forcarReativacao === null ? !empty($det['encargo_reativacao_ativo']) : (bool) $forcarReativacao;
-    $valorBase = (float) $det['valor_normal'];
+    $comDesconto1Mes = !$comEncargo && !empty($det['desconto_primeiro_mes_ativo']);
+    $desconto1MesPct = $comDesconto1Mes ? (float) ($det['desconto_primeiro_mes_pct'] ?? 0) : 0.0;
+    $valorNormal = (float) $det['valor_normal'];
+    $valorBase = $comDesconto1Mes ? (float) $det['valor_primeiro_mes'] : $valorNormal;
     $multaPct = $comEncargo ? max(0.0, min(10.0, (float) ($saas['multa_reativacao_pct'] ?? 10))) : 0.0;
     $valorEncargo = $comEncargo ? round($valorBase * ($multaPct / 100.0), 2) : 0.0;
     $valorTotal = round($valorBase + $valorEncargo, 2);
@@ -945,8 +962,9 @@ function pedidozap_mp_criar_pagamento_avulso($slug, $email, $planoSlug = null, $
             'slug' => $slug,
             'plano' => $planoFinal,
             'ciclo' => $cicloFinal,
-            'tipo' => $comEncargo ? 'reativacao' : 'avulso',
+            'tipo' => $comEncargo ? 'reativacao' : ($comDesconto1Mes ? 'lote1_1mes' : 'avulso'),
             'valor_base' => $valorBase,
+            'desconto_1mes_pct' => $desconto1MesPct,
             'encargo_pct' => $multaPct,
             'valor_encargo' => $valorEncargo,
             'valor_total' => $valorTotal,
@@ -1016,6 +1034,9 @@ function pedidozap_mp_criar_assinatura($slug, $email, $planoSlug = null, $ciclo 
     if (!empty($det['encargo_reativacao_ativo'])) {
         return pedidozap_mp_criar_pagamento_avulso($slug, $email, $planoFinal, $cicloFinal, true);
     }
+    if (!empty($det['desconto_primeiro_mes_ativo'])) {
+        return pedidozap_mp_criar_pagamento_avulso($slug, $email, $planoFinal, $cicloFinal, false);
+    }
     $nome = $loja['nome_empresa'] ?? $slug;
 
     $retorno = pedidozap_base_url() . '/admin.html?assinatura=retorno' . ($slug !== 'default' ? '&tenant=' . rawurlencode($slug) : '');
@@ -1034,7 +1055,10 @@ function pedidozap_mp_criar_assinatura($slug, $email, $planoSlug = null, $ciclo 
         'status' => 'pending',
     ]);
     if ($codigo < 200 || $codigo >= 300 || empty($dados['init_point'])) {
-        $msg = $dados['message'] ?? 'O Mercado Pago recusou a criação da assinatura.';
+        $msg = (string) ($dados['message'] ?? 'O Mercado Pago recusou a criação da assinatura.');
+        if (stripos($msg, 'same user') !== false || stripos($msg, 'collector') !== false) {
+            $msg = 'Use um e-mail diferente da conta Mercado Pago recebedora da plataforma (ou escolha pagamento avulso PIX/Cartão).';
+        }
         return ['success' => false, 'message' => 'Mercado Pago: ' . $msg];
     }
     pedidozap_salvar_registro_loja($slug, [
@@ -1160,7 +1184,9 @@ function pedidozap_mp_sincronizar_pagamento($paymentId, $slugEsperado = null)
     $det = pedidozap_cobranca_detalhes($loja, $saas, $planoFinal, $cicloFinal);
     $limiteGraceTs = !empty($det['data_bloqueio_prevista']) ? strtotime($det['data_bloqueio_prevista'] . ' 23:59:59') : false;
     $exigirEncargo = !empty($det['encargo_reativacao_ativo']) && !($limiteGraceTs && $pagoTs <= $limiteGraceTs);
-    $valorEsperado = $exigirEncargo ? (float) $det['valor_total_cobrar'] : (float) $det['valor_normal'];
+    $valorEsperado = $exigirEncargo
+        ? (float) $det['valor_total_cobrar']
+        : (!empty($det['desconto_primeiro_mes_ativo']) ? (float) $det['valor_primeiro_mes'] : (float) $det['valor_normal']);
     $valorPago = (float) ($pag['transaction_amount'] ?? 0);
     if ($valorPago + 0.05 < $valorEsperado) {
         return ['success' => false, 'message' => 'Valor pago (' . pedidozap_fmt_brl($valorPago) . ') inferior ao devido (' . pedidozap_fmt_brl($valorEsperado) . ').'];
@@ -1210,6 +1236,7 @@ function pedidozap_mp_sincronizar_pagamento($paymentId, $slugEsperado = null)
                 'em_teste' => false,
                 'shadowban_ativo' => false,
                 'taxa_reativacao_pendente' => false,
+                'desconto_primeiro_mes_usado' => !empty($cur['desconto_primeiro_mes_pct']) ? true : !empty($cur['desconto_primeiro_mes_usado']),
                 'plano' => $planoFinal,
                 'plano_escolhido' => $planoFinal,
                 'ciclo_cobranca' => $cicloFinal,
@@ -1348,6 +1375,10 @@ function pedidozap_mp_sincronizar_assinatura($preapprovalId, $slugEsperado = nul
     }
 
     pedidozap_salvar_registro_loja($slug, $meta);
+    if (function_exists('pz_cache_del')) {
+        pz_cache_del('pub_store_json_' . $slug);
+        pz_cache_del('mkt_lojas_all');
+    }
     return ['success' => true, 'slug' => $slug, 'status' => $status, 'pago' => isset($meta['vencimento'])];
 }
 

@@ -89,11 +89,25 @@ $resultado = ['success' => true, 'ignorado' => true];
 
 if ($id !== '') {
     if ($tipo === 'subscription_preapproval' || $tipo === 'preapproval') {
-        $jobId = pz_queue_push('mp.sync_subscription', ['kind' => 'preapproval', 'id' => $id], 'default');
-        $resultado = ['success' => true, 'queued' => true, 'job_id' => $jobId];
+        $syncSub = pedidozap_mp_sincronizar_assinatura($id);
+        if (!empty($syncSub['success'])) {
+            $resultado = $syncSub;
+        } else {
+            $jobId = pz_queue_push('mp.sync_subscription', ['kind' => 'preapproval', 'id' => $id], 'default');
+            $resultado = ['success' => true, 'queued' => true, 'job_id' => $jobId];
+        }
     } elseif ($tipo === 'subscription_authorized_payment' || $tipo === 'authorized_payment') {
-        $jobId = pz_queue_push('mp.sync_subscription', ['kind' => 'authorized_payment', 'id' => $id], 'default');
-        $resultado = ['success' => true, 'queued' => true, 'job_id' => $jobId];
+        $syncAuth = null;
+        [$codAuth, $pagAuth] = pedidozap_mp_request('GET', '/authorized_payments/' . $id);
+        if ($codAuth === 200 && !empty($pagAuth['preapproval_id'])) {
+            $syncAuth = pedidozap_mp_sincronizar_assinatura($pagAuth['preapproval_id']);
+        }
+        if (is_array($syncAuth) && !empty($syncAuth['success'])) {
+            $resultado = $syncAuth;
+        } else {
+            $jobId = pz_queue_push('mp.sync_subscription', ['kind' => 'authorized_payment', 'id' => $id], 'default');
+            $resultado = ['success' => true, 'queued' => true, 'job_id' => $jobId];
+        }
     } elseif ($tipo === 'payment' || strpos($tipo, 'payment') !== false) {
         $syncDireto = $tenantHint !== ''
             ? pz_mp_sincronizar_pagamento_pedido($id, $tenantHint)

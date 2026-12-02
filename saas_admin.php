@@ -96,6 +96,12 @@ if ($acao === 'atualizar') {
             $meta[$campo] = is_string($body[$campo]) ? trim($body[$campo]) : $body[$campo];
         }
     }
+    if (array_key_exists('desconto_primeiro_mes_pct', $body)) {
+        $meta['desconto_primeiro_mes_pct'] = max(0.0, min(90.0, round((float) $body['desconto_primeiro_mes_pct'], 2)));
+        if ($meta['desconto_primeiro_mes_pct'] > 0 && array_key_exists('desconto_primeiro_mes_usado', $body)) {
+            $meta['desconto_primeiro_mes_usado'] = (bool) $body['desconto_primeiro_mes_usado'];
+        }
+    }
     if (isset($meta['plano']) && $meta['plano'] !== '') {
         $meta['plano'] = pz_plano_normalizar($meta['plano']);
         $meta['plano_escolhido'] = $meta['plano'];
