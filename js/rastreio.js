@@ -345,8 +345,21 @@ function fetchLocation(forcarFull) {
                 if (window.PedidoZapOfflineCache && typeof window.PedidoZapOfflineCache.atualizarStatusRastreio === 'function') {
                     window.PedidoZapOfflineCache.atualizarStatusRastreio(orderId, orderTenant || 'default', 'arquivado').catch(() => {});
                 }
-                showError("Pedido não encontrado.");
-                clearInterval(trackingInterval);
+                if (window.PedidoZapCelulas && typeof window.PedidoZapCelulas.removerPedidoLocal === 'function') {
+                    window.PedidoZapCelulas.removerPedidoLocal(orderId, orderTenant || 'default');
+                }
+                try {
+                    if (localStorage.getItem('ultimoPedidoId') === String(orderId)) {
+                        localStorage.removeItem('ultimoPedidoId');
+                        localStorage.removeItem('ultimoPedidoCodigo');
+                        localStorage.removeItem('ultimoPedidoTenant');
+                    }
+                } catch (e) { /* noop */ }
+                const tracker = document.querySelector('.status-tracker');
+                const cardStatus = document.querySelector('.aki-rastreio-dock .card');
+                if (tracker) tracker.style.display = 'none';
+                if (cardStatus) cardStatus.style.display = 'none';
+                showError('Este pedido não foi encontrado ou já foi encerrado. Você pode voltar à loja ou ao Marketplace para fazer um novo pedido.');
                 clearTimeout(trackingTimer);
             }
         })

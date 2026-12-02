@@ -984,144 +984,11 @@
         return mapa[k] || (nicho ? nicho.charAt(0).toUpperCase() + nicho.slice(1) : 'este segmento');
     }
 
-    const LOJAS_DEMO_MODELO = [
-        {
-            slug: 'demo-burger-bairro',
-            nome: 'Burger do Bairro',
-            nicho: 'lanchonete',
-            nicho_rotulo: 'Lanches',
-            cidade: 'Rio de Janeiro',
-            bairro: 'Campo Grande',
-            aberto: true,
-            tempo_medio_min: 30,
-            taxa_entrega_base: 5.0,
-            nota_media: 4.9,
-            total_avaliacoes: 42,
-            cor_primaria: '#4F46E5',
-            itens: [
-                { id: 'db1', nome: 'X-Burger Clássico + Batata', preco: 28.90, desc: 'Pão brioche, blend 160g, queijo prato e fritas crocantes.' },
-                { id: 'db2', nome: 'Combo Duplo Bacon', preco: 39.90, desc: 'Dois blends, cheddar cremoso, bacon e refrigerante lata.' },
-                { id: 'db3', nome: 'Refrigerante Lata 350ml', preco: 6.50, desc: 'Bem gelado.' },
-            ],
-        },
-        {
-            slug: 'demo-pet-amigo',
-            nome: 'Pet Shop Amigo Fiel',
-            nicho: 'petshop',
-            nicho_rotulo: 'Pet Shop',
-            cidade: 'Rio de Janeiro',
-            bairro: 'Bangu',
-            aberto: true,
-            tempo_medio_min: 40,
-            taxa_entrega_base: 5.0,
-            nota_media: 5.0,
-            total_avaliacoes: 18,
-            cor_primaria: '#0F172A',
-            itens: [
-                { id: 'dp1', nome: 'Ração Premium Cães Adultos (10kg)', preco: 119.90, desc: 'Sabor carne e cereais.' },
-                { id: 'dp2', nome: 'Areia Higiênica Gatos (4kg)', preco: 24.90, desc: 'Controle de odores.' },
-                { id: 'dp3', nome: 'Petisco Natural Frango', preco: 14.50, desc: 'Pacote 80g.' },
-            ],
-        },
-        {
-            slug: 'demo-moda-variedades',
-            nome: 'Moda & Variedades do Bairro',
-            nicho: 'moda',
-            nicho_rotulo: 'Roupas & Variedades',
-            cidade: 'Rio de Janeiro',
-            bairro: 'Centro',
-            aberto: true,
-            tempo_medio_min: 35,
-            taxa_entrega_base: 0.0,
-            nota_media: 4.8,
-            total_avaliacoes: 29,
-            cor_primaria: '#14532D',
-            itens: [
-                { id: 'dm1', nome: 'Camiseta Básica Algodão (M/G)', preco: 49.90, desc: '100% algodão, várias cores.' },
-                { id: 'dm2', nome: 'Garrafa Térmica Inox 500ml', preco: 39.90, desc: 'Conserva gelado ou quente.' },
-                { id: 'dm3', nome: 'Kit Meias Esportivas (3 pares)', preco: 24.90, desc: 'Tamanho único.' },
-            ],
-        },
-    ];
-
-    function abrirLojaModeloDemo(slug) {
-        const loja = LOJAS_DEMO_MODELO.find((l) => l.slug === slug);
-        const modal = $('mkt-modal-loja');
-        const body = $('mkt-loja-conteudo');
-        if (!loja || !modal || !body) return;
-        const carrinho = {};
-
-        const renderDemo = (confirmado) => {
-            const chaves = Object.keys(carrinho);
-            let sub = 0;
-            const itensHtml = loja.itens.map((it) =>
-                '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #E2E8F0;">'
-                + '<div><strong style="display:block;color:#0F172A;">' + esc(it.nome) + '</strong>'
-                + '<small style="color:#475569;">' + esc(it.desc) + '</small><br>'
-                + '<strong style="color:#4F46E5;">' + brl(it.preco) + '</strong></div>'
-                + '<button type="button" class="mkt-btn-prim" data-demo-add="' + esc(it.id) + '" style="min-height:44px;padding:8px 14px;flex-shrink:0;">+ Adicionar</button>'
-                + '</div>'
-            ).join('');
-
-            const resumoItens = chaves.map((id) => {
-                const c = carrinho[id];
-                sub += c.preco * c.qtd;
-                return '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;">'
-                    + '<span><strong>' + c.qtd + 'x</strong> ' + esc(c.nome) + '</span>'
-                    + '<span>' + brl(c.preco * c.qtd) + ' <button type="button" data-demo-rem="' + esc(id) + '" style="margin-left:6px;border:1px solid #CBD5E1;background:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;">-</button></span>'
-                    + '</div>';
-            }).join('');
-
-            const frete = chaves.length ? Number(loja.taxa_entrega_base || 0) : 0;
-            const total = sub + frete;
-            const ehComida = ['lanchonete', 'pizzaria'].includes(loja.nicho);
-
-            body.innerHTML = '<div style="padding:20px;">'
-                + '<span style="display:inline-block;background:#FEF3C7;color:#92400E;font-weight:800;font-size:0.78rem;padding:4px 10px;border-radius:999px;margin-bottom:8px;">Loja Exemplo • Demonstração</span>'
-                + '<h2 style="margin:0 0 4px;">' + esc(loja.nome) + '</h2>'
-                + '<p style="margin:0 0 14px;color:#475569;">' + esc(loja.nicho_rotulo) + ' · ' + esc(loja.bairro) + ', ' + esc(loja.cidade) + ' · ' + (frete === 0 ? 'Entrega grátis' : 'Entrega ' + brl(frete)) + '</p>'
-                + '<h3 style="margin:0 0 8px;">' + (ehComida ? 'Cardápio de demonstração' : 'Catálogo de demonstração') + '</h3>'
-                + itensHtml
-                + '<div style="margin-top:16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:16px;">'
-                + '<strong style="display:block;margin-bottom:8px;">Seu carrinho de teste</strong>'
-                + (chaves.length ? resumoItens : '<p style="margin:0;color:#475569;">Adicione itens acima para simular um pedido completo.</p>')
-                + (chaves.length ? '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #CBD5E1;display:flex;justify-content:space-between;font-size:1.05rem;"><strong>Total (com entrega)</strong><strong>' + brl(total) + '</strong></div>' : '')
-                + (confirmado
-                    ? '<div style="margin-top:12px;background:#DCFCE7;color:#14532D;padding:12px;border-radius:12px;font-weight:700;">Pedido de demonstração simulado com sucesso! É assim que o cliente compra na sua loja sem taxas.</div>'
-                    : (chaves.length ? '<button type="button" id="aki-demo-finalizar" class="mkt-btn-prim" style="width:100%;margin-top:12px;">Simular finalização do pedido</button>' : ''))
-                + '</div></div>';
-
-            body.querySelectorAll('[data-demo-add]').forEach((b) => {
-                b.addEventListener('click', () => {
-                    const it = loja.itens.find((x) => x.id === b.dataset.demoAdd);
-                    if (!it) return;
-                    if (!carrinho[it.id]) carrinho[it.id] = { nome: it.nome, preco: it.preco, qtd: 0 };
-                    carrinho[it.id].qtd += 1;
-                    renderDemo(false);
-                });
-            });
-            body.querySelectorAll('[data-demo-rem]').forEach((b) => {
-                b.addEventListener('click', () => {
-                    const id = b.dataset.demoRem;
-                    if (!carrinho[id]) return;
-                    carrinho[id].qtd -= 1;
-                    if (carrinho[id].qtd <= 0) delete carrinho[id];
-                    renderDemo(false);
-                });
-            });
-            const btnFin = $('aki-demo-finalizar');
-            if (btnFin) btnFin.addEventListener('click', () => renderDemo(true));
-        };
-
-        renderDemo(false);
-        modal.hidden = false;
-    }
-
     function renderizarGridLojas(lojas, gridEl) {
         if (!gridEl) return;
         const resumo = $('mkt-lojas-resumo');
         if (gridEl === $('mkt-grid-lojas') && resumo) {
-            resumo.textContent = lojas.length ? (lojas.length + ' loja(s) perto de você') : 'Lojas modelo de demonstração';
+            resumo.textContent = lojas.length ? (lojas.length + ' loja(s) perto de você') : 'Nenhuma loja encontrada neste filtro';
         }
         if (!lojas.length) {
             // Aba Favoritos vazia
@@ -1137,35 +1004,15 @@
                 return;
             }
 
-            const demoCards = LOJAS_DEMO_MODELO.map((d) => {
-                const ehComida = ['lanchonete', 'pizzaria'].includes(d.nicho);
-                const freteTxt = d.taxa_entrega_base === 0 ? 'Entrega grátis' : ('Entrega ' + brl(d.taxa_entrega_base));
-                return '<article class="mkt-card">'
-                    + '<div class="mkt-card-capa" style="background:linear-gradient(135deg,' + d.cor_primaria + ',#0F172A);">'
-                    + '<div class="mkt-card-capa-badges">'
-                    + '<span class="mkt-status on">Aberta agora</span>'
-                    + '<span style="background:#FEF3C7;color:#92400E;font-weight:800;font-size:0.75rem;padding:4px 10px;border-radius:999px;">Loja Exemplo • Demonstração</span>'
-                    + '</div></div>'
-                    + '<div class="mkt-card-body">'
-                    + '<div class="mkt-card-head"><div class="mkt-logo" style="color:' + d.cor_primaria + ';">' + d.nome.slice(0, 1) + '</div>'
-                    + '<div class="mkt-title-wrap"><h3>' + esc(d.nome) + '</h3>'
-                    + '<div class="mkt-sub-meta"><span>' + esc(d.nicho_rotulo) + '</span><span>•</span><span>' + esc(d.bairro + ', ' + d.cidade) + '</span></div>'
-                    + '</div></div>'
-                    + '<div class="mkt-meta"><span><i class="fa-solid fa-star" style="color:#F59E0B;"></i> ' + d.nota_media + ' (' + d.total_avaliacoes + ')</span><span>' + d.tempo_medio_min + ' min</span><span>' + freteTxt + '</span></div>'
-                    + '<div class="mkt-card-actions">'
-                    + '<button type="button" class="mkt-btn-go" data-abrir-demo="' + esc(d.slug) + '" style="width:100%;">' + (ehComida ? 'Ver cardápio e testar' : 'Ver catálogo e testar') + '</button>'
-                    + '</div></div></article>';
-            }).join('');
-
             gridEl.innerHTML = '<div class="aki-empty-state" style="grid-column:1/-1;margin-bottom:8px;">'
                 + '<h3>Ainda não temos lojas parceiras cadastradas neste filtro ou bairro</h3>'
-                + '<p>Indique sua loja favorita ou cadastre a sua com <strong>30 dias grátis</strong>. Enquanto isso, teste o funcionamento nas lojas modelo abaixo:</p>'
+                + '<p>Indique sua loja favorita ou cadastre a sua com <strong>30 dias grátis</strong>. Se preferir conhecer o sistema antes, acesse nossa <strong>Loja Demonstração Oficial</strong>:</p>'
                 + '<div class="aki-empty-actions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
-                + '<button type="button" class="mkt-btn-prim" id="aki-empty-indicar-loja">Indicar uma loja</button>'
+                + '<a href="loja/loja-demonstracao-acheiaki/" class="mkt-btn-prim" style="text-decoration:none;display:inline-flex;align-items:center;">Abrir Loja Demonstração</a>'
+                + '<button type="button" class="mkt-btn-outline" id="aki-empty-indicar-loja">Indicar uma loja</button>'
                 + '<a href="cadastro.html?modo=cadastrar" class="mkt-btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;">Sou lojista, quero cadastrar</a>'
                 + '<button type="button" class="mkt-btn-outline" id="aki-empty-limpar-filtros">Limpar filtros</button>'
-                + '</div></div>'
-                + demoCards;
+                + '</div></div>';
 
             if ($('aki-empty-indicar-loja')) $('aki-empty-indicar-loja').addEventListener('click', () => {
                 const formInd = $('mkt-form-indicar-loja');
@@ -1181,9 +1028,6 @@
                 if ($('mkt-cidade')) $('mkt-cidade').value = '';
                 if ($('mkt-bairro')) $('mkt-bairro').value = '';
                 selecionarSegmento('');
-            });
-            gridEl.querySelectorAll('[data-abrir-demo]').forEach((b) => {
-                b.addEventListener('click', () => abrirLojaModeloDemo(b.dataset.abrirDemo));
             });
             return;
         }
@@ -1269,7 +1113,8 @@
     function renderizarBlocoReputacaoModal(loja) {
         const res = loja.resumo_avaliacoes || {};
         const total = Number(res.total != null ? res.total : (loja.total_avaliacoes || 0));
-        const notaMedia = Number(res.nota_media != null ? res.nota_media : (loja.nota_media || 4.8)).toFixed(1);
+        const notaBruta = Number(res.nota_media != null ? res.nota_media : (loja.nota_media || 0));
+        const notaMedia = total > 0 ? notaBruta.toFixed(1) : '—';
         const dist = res.distribuicao || { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
         const pct = res.percentuais || { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
         const crit = res.criterios || {};
@@ -1537,19 +1382,22 @@
         return 'Recebido pela loja';
     }
 
-    async function atualizarBannerPedidoAtivo(peds) {
+    async function atualizarBannerPedidoAtivo(peds, verificadoServidor) {
         const banner = $('mkt-banner-pedido-ativo');
         if (!banner) return;
         const lista = Array.isArray(peds) ? peds.slice() : [];
-        if (!lista.length && window.PedidoZapCelulas) {
-            window.PedidoZapCelulas.obterUltimosPedidos().forEach((loc) => lista.push(loc));
-        }
-        if (!lista.length && window.PedidoZapOfflineCache && typeof window.PedidoZapOfflineCache.lerRastreiosAtivos === 'function') {
-            const ativosIdb = await window.PedidoZapOfflineCache.lerRastreiosAtivos();
-            ativosIdb.forEach((loc) => lista.push(loc));
+        if (!verificadoServidor) {
+            if (!lista.length && window.PedidoZapCelulas) {
+                window.PedidoZapCelulas.obterUltimosPedidos().forEach((loc) => lista.push(loc));
+            }
+            if (!lista.length && window.PedidoZapOfflineCache && typeof window.PedidoZapOfflineCache.lerRastreiosAtivos === 'function') {
+                const ativosIdb = await window.PedidoZapOfflineCache.lerRastreiosAtivos();
+                ativosIdb.forEach((loc) => lista.push(loc));
+            }
         }
         const ativos = lista.filter((p) => {
-            const st = String((p && p.status) || 'novo').toLowerCase();
+            if (!p || !p.id || p.cancelado) return false;
+            const st = String(p.status || 'novo').toLowerCase();
             return !['concluido', 'entregue', 'finalizado', 'cancelado', 'arquivado'].includes(st);
         });
         if (!ativos.length) {
@@ -1566,7 +1414,7 @@
             + '<div class="mkt-banner-ativo-info">'
             + '<span class="mkt-live-dot" aria-hidden="true"></span>'
             + '<div class="mkt-banner-ativo-txt">'
-            + '<strong>Pedido #' + esc(ativo.codigo || ativo.id) + ' · ' + esc(ativo.loja_nome || ativo.tenant || 'Loja') + '</strong>'
+            + '<strong>Pedido #' + esc(ativo.id || ativo.codigo) + ' · ' + esc(ativo.loja_nome || ativo.tenant || 'Loja') + '</strong>'
             + '<small>' + esc(rotuloStatusPedido(ativo.status)) + (ativo.total ? ' · ' + brl(ativo.total) : '') + esc(mais) + '</small>'
             + '</div>'
             + '</div>'
@@ -1579,6 +1427,20 @@
         if (btnIr) btnIr.addEventListener('click', () => trocarAba('pedidos'));
     }
 
+    function limparOrfaosLocais(locais, pedsServidor) {
+        if (!Array.isArray(locais) || !locais.length) return;
+        const mapaVivos = new Set((pedsServidor || []).map((p) => String(p.id || '') + '|' + String(p.tenant || 'default')));
+        locais.forEach((loc) => {
+            if (!loc || !loc.id) return;
+            const chave = String(loc.id) + '|' + String(loc.tenant || 'default');
+            if (!mapaVivos.has(chave)) {
+                if (window.PedidoZapCelulas && typeof window.PedidoZapCelulas.removerPedidoLocal === 'function') {
+                    window.PedidoZapCelulas.removerPedidoLocal(loc.id, loc.tenant || 'default');
+                }
+            }
+        });
+    }
+
     function buscarPedidos(silencioso) {
         const box = $('mkt-lista-pedidos');
         const btnEntrar = $('mkt-pedidos-entrar-btn');
@@ -1588,7 +1450,7 @@
         const codigosLocais = locais.map((x) => x && x.codigo).filter(Boolean).join(',');
 
         if (!STATE.token && !codigosLocais) {
-            atualizarBannerPedidoAtivo([]);
+            atualizarBannerPedidoAtivo([], true);
             if (btnEntrar) btnEntrar.hidden = false;
             if (!silencioso && box) {
                 box.innerHTML = '<div class="aki-empty-state"><div class="aki-empty-ico"><i class="fa-solid fa-shield-halved"></i></div><h3>Acompanhe seus pedidos com segurança</h3><p>Para proteger seu endereço e itens, entre com seu WhatsApp (código OTP) ou senha para ver seus pedidos.</p><div class="aki-empty-actions"><button type="button" class="mkt-btn-prim" id="aki-ped-login-inline"><i class="fa-brands fa-whatsapp"></i> Entrar com WhatsApp</button></div></div>';
@@ -1606,7 +1468,7 @@
             .then((r) => r.json())
             .then((d) => {
                 if (d && d.requer_autenticacao) {
-                    atualizarBannerPedidoAtivo([]);
+                    atualizarBannerPedidoAtivo([], true);
                     if (btnEntrar) btnEntrar.hidden = false;
                     if (!silencioso && box) {
                         box.innerHTML = '<div class="aki-empty-state"><div class="aki-empty-ico"><i class="fa-solid fa-lock"></i></div><h3>Sessão necessária para ver pedidos</h3><p>' + esc(d.message || 'Entre com seu WhatsApp para acompanhar seus pedidos.') + '</p><div class="aki-empty-actions"><button type="button" class="mkt-btn-prim" id="aki-ped-login-401"><i class="fa-brands fa-whatsapp"></i> Entrar com WhatsApp</button></div></div>';
@@ -1616,6 +1478,9 @@
                     return;
                 }
                 const peds = (d && d.success && Array.isArray(d.pedidos)) ? d.pedidos : [];
+                if (d && d.success) {
+                    limparOrfaosLocais(locais, peds);
+                }
                 if ($('mkt-badge-ped')) $('mkt-badge-ped').textContent = peds.length;
                 if (window.PedidoZapOfflineCache && typeof window.PedidoZapOfflineCache.salvarRastreio === 'function') {
                     peds.slice(0, 8).forEach((p) => {
@@ -1631,7 +1496,7 @@
                         }).catch(() => {});
                     });
                 }
-                atualizarBannerPedidoAtivo(peds);
+                atualizarBannerPedidoAtivo(peds, Boolean(d && d.success));
                 if (!box) return;
                 if (!peds.length) {
                     box.innerHTML = '<div class="aki-empty-state"><h3>Você ainda não fez nenhum pedido.</h3><p>Quando você pedir, o andamento aparece aqui.</p><div class="aki-empty-actions"><button type="button" class="mkt-btn-prim" id="aki-ped-ir-explorar">Ver lojas perto de mim</button></div></div>';
@@ -1650,7 +1515,7 @@
                     const itensResumo = (p.itens || []).map((it) => (it.quantidade || 1) + 'x ' + esc(it.nome || '')).join(', ');
                     return '<article class="mkt-ped-card">'
                         + '<div class="mkt-ped-top">'
-                        + '<div><strong>' + esc(p.loja_nome || p.tenant) + '</strong> · Pedido <strong>#' + esc(p.codigo || p.id) + '</strong><br><small style="color:#64748b;">' + esc(p.criado_em || '') + ' · ' + esc(itensResumo || 'Itens do pedido') + '</small></div>'
+                        + '<div><strong>' + esc(p.loja_nome || p.tenant) + '</strong> · Pedido <strong>#' + esc(p.id || p.codigo) + '</strong><br><small style="color:#64748b;">' + esc(p.criado_em || '') + ' · ' + esc(itensResumo || 'Itens do pedido') + '</small></div>'
                         + '<div style="text-align:right;"><span class="mkt-ped-status ' + clsSt + '">' + esc(st.toUpperCase()) + '</span><br><strong>' + brl(p.total) + '</strong></div>'
                         + '</div>'
                         + '<div class="mkt-timeline">' + passosHtml + '</div>'
@@ -2634,7 +2499,6 @@
         initEventos();
         renderizarCategoriasIa(null, []);
         inicializarGoogleLogin();
-        atualizarBannerPedidoAtivo([]);
         const qs = new URLSearchParams(window.location.search);
         const abaUrl = qs.get('tab');
         if (['descobrir', 'favoritos', 'pedidos', 'conta'].includes(abaUrl)) {

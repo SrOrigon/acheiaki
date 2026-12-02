@@ -116,6 +116,9 @@
                 if (global.PedidoZapOfflineCache) {
                     await global.PedidoZapOfflineCache.atualizarStatusRastreio(item.id, tenant, 'arquivado');
                 }
+                if (global.PedidoZapCelulas && typeof global.PedidoZapCelulas.removerPedidoLocal === 'function') {
+                    global.PedidoZapCelulas.removerPedidoLocal(item.id, tenant);
+                }
                 return null;
             }
             const d = await r.json();

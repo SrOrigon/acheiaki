@@ -449,6 +449,7 @@ if ($acao === 'meus_pedidos') {
 
             $encontrados[] = [
                 'id' => $idPed,
+                'codigo' => $cod,
                 'tenant' => $slug,
                 'loja_nome' => $loja['nome'],
                 'loja_logo' => $loja['logo_url'],

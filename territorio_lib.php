@@ -284,7 +284,9 @@ function pz_territorio_coletar_lojas($useCache = true)
                 $recorrentes++;
             }
         }
-        $ptsReputacao = (int) round((($notaMedia / 5.0) * 14) + (min(1.0, $recorrentes / max(1, count($clientes) * 0.35)) * 6));
+        $ptsReputacao = $qtdAval > 0
+            ? (int) round((($notaMedia / 5.0) * 14) + (min(1.0, $recorrentes / max(1, count($clientes) * 0.35)) * 6))
+            : 0;
         $score = min(100, max(10, $ptsCardapio + $ptsOperacao + $ptsCompet + $ptsReputacao));
 
         $endCfg = is_array($cfg['ENDERECO'] ?? null) ? $cfg['ENDERECO'] : [];
@@ -927,7 +929,7 @@ function pz_territorio_resumo_avaliacoes(array $avaliacoes, array $depoimentosCo
         ];
     }
 
-    $notaMedia = $qtdReal > 0 ? round($somaNota / $qtdReal, 1) : 4.8;
+    $notaMedia = $qtdReal > 0 ? round($somaNota / $qtdReal, 1) : 0.0;
     $percentuais = [];
     foreach ($dist as $estrela => $qtd) {
         $percentuais[$estrela] = $qtdReal > 0 ? (int) round(($qtd / $qtdReal) * 100) : 0;

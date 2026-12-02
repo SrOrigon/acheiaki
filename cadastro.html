@@ -843,7 +843,9 @@
         (function () {
             const bar = document.getElementById('cad-demo-bar');
             const btn = document.getElementById('btn-cad-demo-apresentacao');
-            if (!bar || !btn || !window.PedidoZapApresentacao || !window.PedidoZapApresentacao.ativo()) return;
+            const qsCad = new URLSearchParams(window.location.search);
+            const modoDemoExplicito = qsCad.get('demo_cad') === '1' || qsCad.get('apresentacao') === '1';
+            if (!bar || !btn || !modoDemoExplicito) return;
             bar.hidden = false;
             function gerarCnpjValido() {
                 const n = Array.from({ length: 8 }, () => Math.floor(Math.random() * 9)).concat([0, 0, 0, 1]);

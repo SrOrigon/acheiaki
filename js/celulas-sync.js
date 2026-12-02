@@ -110,10 +110,36 @@
         }
     }
 
+    function removerPedidoLocal(id, tenant) {
+        if (!id) return;
+        const t = tenant || (global.TENANT && global.TENANT.slug) || 'default';
+        try {
+            const lista = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]');
+            if (Array.isArray(lista)) {
+                const filtrado = lista.filter((p) => !(p && String(p.id) === String(id) && String(p.tenant || 'default') === t));
+                if (filtrado.length !== lista.length) {
+                    localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(filtrado));
+                }
+            }
+            if (localStorage.getItem('ultimoPedidoId') === String(id)) {
+                localStorage.removeItem('ultimoPedidoId');
+                localStorage.removeItem('ultimoPedidoCodigo');
+                localStorage.removeItem('ultimoPedidoTenant');
+            }
+        } catch (e) { /* ignora */ }
+        if (global.PedidoZapOfflineCache && typeof global.PedidoZapOfflineCache.atualizarStatusRastreio === 'function') {
+            global.PedidoZapOfflineCache.atualizarStatusRastreio(id, t, 'arquivado').catch(() => {});
+        }
+    }
+
     function atualizarStatusPedidoLocal(id, tenant, status) {
         if (!id) return;
         const t = tenant || (global.TENANT && global.TENANT.slug) || 'default';
         const st = String(status || 'novo').toLowerCase();
+        if (st === 'arquivado') {
+            removerPedidoLocal(id, t);
+            return;
+        }
         try {
             const lista = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]');
             if (Array.isArray(lista)) {
@@ -166,6 +192,7 @@
         emitir,
         escutar,
         registrarPedidoLocal,
+        removerPedidoLocal,
         atualizarStatusPedidoLocal,
         obterTelefonePreferido,
         obterUltimosPedidos,
