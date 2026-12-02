@@ -1056,7 +1056,9 @@ function pedidozap_mp_criar_assinatura($slug, $email, $planoSlug = null, $ciclo 
     ]);
     if ($codigo < 200 || $codigo >= 300 || empty($dados['init_point'])) {
         $msg = (string) ($dados['message'] ?? 'O Mercado Pago recusou a criação da assinatura.');
-        if (stripos($msg, 'same user') !== false || stripos($msg, 'collector') !== false) {
+        if (stripos($msg, 'real or test') !== false) {
+            $msg = 'Credenciais de TESTE do Mercado Pago exigem e-mail de comprador de teste (@testuser.com) na recorrência — ou use Pagamento Avulso (Checkout Pro) / ative credenciais de Produção.';
+        } elseif (stripos($msg, 'same user') !== false || stripos($msg, 'yourself') !== false) {
             $msg = 'Use um e-mail diferente da conta Mercado Pago recebedora da plataforma (ou escolha pagamento avulso PIX/Cartão).';
         }
         return ['success' => false, 'message' => 'Mercado Pago: ' . $msg];
