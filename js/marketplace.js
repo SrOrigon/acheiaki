@@ -2630,7 +2630,7 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    const _bootMkt = () => {
         initEventos();
         renderizarCategoriasIa(null, []);
         inicializarGoogleLogin();
@@ -2649,5 +2649,10 @@
             carregarMarketplace();
             buscarPedidos(true);
         });
-    });
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', _bootMkt);
+    } else {
+        _bootMkt();
+    }
 })();

@@ -222,7 +222,7 @@ window.akiConectarAcessibilidade = function () {
 };
 
 if (typeof document !== 'undefined') {
-    document.addEventListener('DOMContentLoaded', () => {
+    const _initA11yAjuda = () => {
         window.akiConectarAcessibilidade();
         const bAdmLetras = document.getElementById('aki-admin-letras-grandes');
         if (bAdmLetras) {
@@ -233,8 +233,10 @@ if (typeof document !== 'undefined') {
         const bAdmOuvir = document.getElementById('aki-admin-ouvir-passos');
         if (bAdmOuvir) {
             bAdmOuvir.addEventListener('click', () => {
-                window.akiLerEmVozAlta('Bem-vindo ao painel fácil da sua loja. Use os 4 botões grandes na tela: 1, Ver pedidos novos. 2, Colocar fotos e preços dos produtos. 3, Conectar seu WhatsApp com robô automático. 4, Ver como sua loja aparece para o cliente.', bAdmOuvir);
+                window.akiLerEmVozAlta('Bem-vindo ao painel fácil da sua loja. Use os 4 botões grandes na tela: 1, Ver pedidos novos. 2, Colocar fotos e preços dos produtos. 3, WhatsApp e atendimento. 4, Ver como sua loja aparece para o cliente.', bAdmOuvir);
             });
         }
-    });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _initA11yAjuda);
+    else _initA11yAjuda();
 }

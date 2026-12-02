@@ -59,16 +59,27 @@
     }
 
     async function apiGestao(action, body) {
-        const auth = credenciais();
+        let auth = credenciais();
+        if ((!auth.user || !auth.pass) && typeof global.renovarSessaoDemoPainel === 'function') {
+            await global.renovarSessaoDemoPainel();
+            auth = credenciais();
+        }
         if (!auth.user || !auth.pass) return { success: false, message: 'Não autenticado.' };
         const base = typeof global.TENANT !== 'undefined' && global.TENANT.apiUrl
             ? global.TENANT.apiUrl('gestao_api.php?action=' + encodeURIComponent(action))
             : 'gestao_api.php?action=' + encodeURIComponent(action);
-        const resp = await fetch(base, {
+        const enviar = (cred) => fetch(base, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(Object.assign({ auth }, body || {}))
+            body: JSON.stringify(Object.assign({ auth: cred }, body || {}))
         });
+        let resp = await enviar(auth);
+        if (resp.status === 401 && typeof global.renovarSessaoDemoPainel === 'function') {
+            const renovou = await global.renovarSessaoDemoPainel();
+            if (renovou) {
+                resp = await enviar(credenciais());
+            }
+        }
         const data = await resp.json().catch(() => ({ success: false, message: 'Resposta inválida.' }));
         if (data && typeof data === 'object') data._httpStatus = resp.status;
         return data;
@@ -389,12 +400,12 @@
                         </div>
 
                         <div style="margin-top:12px;background:#231915;color:#faf7f2;border-radius:12px;padding:12px 14px;">
-                            <div style="font-size:0.78rem;font-weight:800;color:#fb923c;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">Em breve na sua região (já incluso para lojas ativas)</div>
+                            <div style="font-size:0.78rem;font-weight:800;color:#fb923c;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">Recursos em desenvolvimento (inclusos para lojas ativas quando lançados)</div>
                             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;font-size:0.8rem;">
-                                <div style="background:rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;border:1px solid rgba(251,146,60,0.22);">🛵 <strong>Motoboys Parceiros</strong><br><small style="color:#d6d3d1;">Chame entregador do bairro em 1 clique</small></div>
-                                <div style="background:rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;border:1px solid rgba(251,146,60,0.22);">💳 <strong>Pix Automático + Split</strong><br><small style="color:#d6d3d1;">Sem conferir comprovante no WhatsApp</small></div>
-                                <div style="background:rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;border:1px solid rgba(251,146,60,0.22);">🎟️ <strong>Cashback do Bairro</strong><br><small style="color:#d6d3d1;">Cliente ganha pontos e volta na sua loja</small></div>
-                                <div style="background:rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;border:1px solid rgba(251,146,60,0.22);">📡 <strong>Radar de Fome Ao Vivo</strong><br><small style="color:#d6d3d1;">Veja onde estão buscando lanches agora</small></div>
+                                <div style="background:rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;border:1px solid rgba(251,146,60,0.22);">🛵 <strong>Motoboys Parceiros</strong> <span style="font-size:0.68rem;background:rgba(251,146,60,0.22);color:#fed7aa;padding:1px 6px;border-radius:999px;font-weight:700;">Em dev</span><br><small style="color:#d6d3d1;">Chame entregador do bairro em 1 clique</small></div>
+                                <div style="background:rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;border:1px solid rgba(251,146,60,0.22);">💳 <strong>Pix Automático + Split</strong> <span style="font-size:0.68rem;background:rgba(251,146,60,0.22);color:#fed7aa;padding:1px 6px;border-radius:999px;font-weight:700;">Em dev</span><br><small style="color:#d6d3d1;">Sem conferir comprovante no WhatsApp</small></div>
+                                <div style="background:rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;border:1px solid rgba(251,146,60,0.22);">🎟️ <strong>Cashback do Bairro</strong> <span style="font-size:0.68rem;background:rgba(251,146,60,0.22);color:#fed7aa;padding:1px 6px;border-radius:999px;font-weight:700;">Em dev</span><br><small style="color:#d6d3d1;">Cliente ganha pontos e volta na sua loja</small></div>
+                                <div style="background:rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;border:1px solid rgba(251,146,60,0.22);">📡 <strong>Radar de Fome Ao Vivo</strong> <span style="font-size:0.68rem;background:rgba(251,146,60,0.22);color:#fed7aa;padding:1px 6px;border-radius:999px;font-weight:700;">Em dev</span><br><small style="color:#d6d3d1;">Veja onde estão buscando lanches agora</small></div>
                             </div>
                         </div>
                     </div>
@@ -1955,7 +1966,10 @@
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;">
                 <section class="fg-ter-box">
-                    <h4><i class="fa-solid fa-cash-register"></i> Conector PDV / ERP (Open Delivery)</h4>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                        <h4 style="margin:0;"><i class="fa-solid fa-cash-register"></i> Conector PDV / ERP (Open Delivery)</h4>
+                        <span style="font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:#FEF3C7;color:#92400E;">API externa: Em desenvolvimento</span>
+                    </div>
                     <label style="display:block;margin:8px 0;"><input type="checkbox" id="fg-pdv-ativo" ${pdv.habilitado ? 'checked' : ''}> Ativar API aberta para PDV / ERP externo</label>
                     <label style="display:block;font-weight:700;margin-top:8px;">Sistema PDV / ERP</label>
                     <select id="fg-pdv-driver" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;">
@@ -1978,7 +1992,10 @@
                 </section>
 
                 <section class="fg-ter-box">
-                    <h4><i class="fa-solid fa-file-invoice-dollar"></i> Emissão Fiscal (NFC-e Modelo 65 / SAT)</h4>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                        <h4 style="margin:0;"><i class="fa-solid fa-file-invoice-dollar"></i> Emissão Fiscal (NFC-e Modelo 65 / SAT)</h4>
+                        <span style="font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:#FEF3C7;color:#92400E;">SEFAZ Produção: Em desenvolvimento</span>
+                    </div>
                     <label style="display:block;margin:8px 0;"><input type="checkbox" id="fg-fisc-ativo" ${fiscal.habilitado ? 'checked' : ''}> Habilitar emissão fiscal vinculada aos pedidos</label>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                         <div>
@@ -2027,7 +2044,10 @@
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px;">
                 <section class="fg-ter-box">
-                    <h4><i class="fa-solid fa-bell"></i> Campanha Push em Tempo Real</h4>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                        <h4 style="margin:0;"><i class="fa-solid fa-bell"></i> Campanha Push em Tempo Real</h4>
+                        <span style="font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:#FEF3C7;color:#92400E;">Envio nativo: Em desenvolvimento</span>
+                    </div>
                     <input type="text" id="fg-push-titulo" value="Cupom relâmpago liberado!" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;" placeholder="Título do alerta">
                     <textarea id="fg-push-msg" rows="2" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;" placeholder="Ex.: Seu cupom de R$ 15 vence em 2 horas!">Seu cupom de R$ 15 vence em 2 horas. Aproveite agora!</textarea>
                     <button type="button" class="btn-prim" id="fg-push-enviar" style="margin-top:8px;">Disparar Push para Clientes</button>

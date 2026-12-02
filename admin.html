@@ -908,6 +908,11 @@
                     <span id="wpp-status-pill" style="font-size:0.78rem;font-weight:700;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#166534;">Carregando...</span>
                 </div>
 
+                <div id="wpp-dev-aviso" hidden style="margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;font-size:0.86rem;line-height:1.45;">
+                    <strong><i class="fa-solid fa-code-branch"></i> WhatsApp API Automática via QR Code: Em desenvolvimento.</strong>
+                    O servidor externo de disparo automático está em fase de implantação. Enquanto isso, o <strong>Simulador de IA ao Vivo ("Testar IA agora")</strong>, o <strong>Chat na Vitrine</strong> e os <strong>pedidos direto para o WhatsApp da loja</strong> já funcionam normalmente.
+                </div>
+
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0;">
                     <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;cursor:pointer;font-size:0.9rem;font-weight:600;color:#14532d;">
                         <input type="checkbox" id="wpp-chk-ia" checked style="width:auto;">
@@ -1355,21 +1360,21 @@
                     <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
                             <strong style="font-size:0.9rem;color:#1e293b;">Rede de Entregadores</strong>
-                            <span style="font-size:0.7rem;background:#EEF2FF;color:#4338CA;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-weight:700;">Em breve</span>
+                            <span style="font-size:0.7rem;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;padding:2px 7px;border-radius:999px;font-weight:700;">Em desenvolvimento</span>
                         </div>
                         <small style="color:#475569;line-height:1.4;display:block;">Motoboys e entregadores do bairro sob demanda nos horários de pico.</small>
                     </div>
                     <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
                             <strong style="font-size:0.9rem;color:#1e293b;">Split Automático Pix</strong>
-                            <span style="font-size:0.7rem;background:#EEF2FF;color:#4338CA;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-weight:700;">Em breve</span>
+                            <span style="font-size:0.7rem;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;padding:2px 7px;border-radius:999px;font-weight:700;">Em desenvolvimento</span>
                         </div>
                         <small style="color:#475569;line-height:1.4;display:block;">Pagamento online direto na conta da loja com baixa automática.</small>
                     </div>
                     <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
                             <strong style="font-size:0.9rem;color:#1e293b;">Clube de Cashback</strong>
-                            <span style="font-size:0.7rem;background:#EEF2FF;color:#4338CA;border:1px solid #fdba74;padding:2px 7px;border-radius:999px;font-weight:700;">Em breve</span>
+                            <span style="font-size:0.7rem;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;padding:2px 7px;border-radius:999px;font-weight:700;">Em desenvolvimento</span>
                         </div>
                         <small style="color:#475569;line-height:1.4;display:block;">Cashback local para trazer clientes do bairro de volta sem pagar taxas.</small>
                     </div>
@@ -1549,7 +1554,7 @@
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="js/qrcode.min.js?v=1"></script>
     <script>
         (function () {
             const v = Date.now();

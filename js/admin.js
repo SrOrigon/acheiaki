@@ -1067,12 +1067,10 @@ async function iniciarAdmin() {
         const slugAtual = (typeof TENANT !== 'undefined') ? TENANT.slug : 'default';
         const chaveOk = 'aki_express_ok_' + slugAtual;
         if (localStorage.getItem(chaveOk) === '1') return;
-        const linkCurto = window.location.origin + '/' + (slugAtual === 'default' ? '' : encodeURIComponent(slugAtual));
+        const linkCurto = window.location.origin + (slugAtual === 'default' ? '/index.html' : ('/loja/' + encodeURIComponent(slugAtual) + '/'));
         const prev = document.getElementById('aki-exp-link-preview');
-        if (prev) prev.textContent = linkCurto;
+        if (prev) prev.textContent = linkCurto.replace(/^https?:\/\//, '');
         box.hidden = false;
-        const bDisp = document.getElementById('aki-express-dispensar');
-        if (bDisp) bDisp.addEventListener('click', () => { localStorage.setItem(chaveOk, '1'); box.hidden = true; });
         const bZap = document.getElementById('aki-exp-wpp');
         if (bZap) bZap.addEventListener('click', () => {
             const t = document.querySelector('#admin-tabs [data-tab="contato"]');
@@ -1086,10 +1084,26 @@ async function iniciarAdmin() {
         });
         const bCop = document.getElementById('aki-exp-copiar');
         if (bCop) bCop.addEventListener('click', () => {
+            const finalizarCopia = () => {
+                const orig = bCop.textContent;
+                bCop.textContent = '✓ Link copiado!';
+                setTimeout(() => { bCop.textContent = orig; }, 2200);
+                showToast('Link da loja copiado: ' + linkCurto, 'success');
+            };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(linkCurto).then(() => showToast('Link curto copiado: ' + linkCurto, 'success')).catch(() => prompt('Copie o link:', linkCurto));
+                navigator.clipboard.writeText(linkCurto).then(finalizarCopia).catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = linkCurto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta); ta.select();
+                    try { document.execCommand('copy'); finalizarCopia(); } catch (e) { prompt('Copie o link:', linkCurto); }
+                    document.body.removeChild(ta);
+                });
             } else {
-                prompt('Copie o link:', linkCurto);
+                const ta = document.createElement('textarea');
+                ta.value = linkCurto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); finalizarCopia(); } catch (e) { prompt('Copie o link:', linkCurto); }
+                document.body.removeChild(ta);
             }
         });
     })();

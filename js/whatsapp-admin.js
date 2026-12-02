@@ -7,6 +7,7 @@
     let conversasCache = [];
     let chaveSelecionada = '';
     let carregandoStatus = false;
+    let gatewayPronto = false;
 
     function el(id) {
         return document.getElementById(id);
@@ -44,21 +45,33 @@
     }
 
     async function apiWpp(corpo) {
-        const auth = credenciais();
+        let auth = credenciais();
+        if ((!auth.user || !auth.pass) && typeof window.renovarSessaoDemoPainel === 'function') {
+            await window.renovarSessaoDemoPainel();
+            auth = credenciais();
+        }
         if (!auth.user || !auth.pass) return { success: false, message: 'Faça login primeiro.' };
-        const res = await fetch(wppUrl(), {
+        const enviar = (cred) => fetch(wppUrl(), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(Object.assign({
-                auth: auth,
+                auth: cred,
                 tenant: (typeof TENANT !== 'undefined') ? TENANT.slug : 'default'
             }, corpo || {}))
         });
-        return res.json();
+        let res = await enviar(auth);
+        if (res.status === 401 && typeof window.renovarSessaoDemoPainel === 'function') {
+            const renovou = await window.renovarSessaoDemoPainel();
+            if (renovou) {
+                res = await enviar(credenciais());
+            }
+        }
+        return res.json().catch(function () { return { success: false, message: 'Resposta inválida do servidor.' }; });
     }
 
     function preencherConfig(cfg, statusConn) {
         if (cfg) {
+            gatewayPronto = !!cfg.gateway_pronto;
             if (el('wpp-chk-ia')) el('wpp-chk-ia').checked = !!cfg.ia_auto_responder;
             if (el('wpp-chk-notif')) el('wpp-chk-notif').checked = !!cfg.notificar_pedidos;
             if (el('wpp-provider')) el('wpp-provider').value = cfg.provider || 'plataforma';
@@ -81,16 +94,35 @@
                 el('wpp-webhook-url').textContent = cfg.webhook_url || (window.location.origin + '/whatsapp_webhook.php');
             }
         }
+
+        const devAviso = el('wpp-dev-aviso');
+        if (devAviso) {
+            devAviso.hidden = gatewayPronto;
+        }
+
+        const btnQr = el('wpp-btn-qr');
+        if (btnQr) {
+            if (!gatewayPronto) {
+                btnQr.innerHTML = '<i class="fa-solid fa-code-branch"></i> Conectar QR Code (Em desenvolvimento)';
+                btnQr.style.background = '#64748B';
+            } else {
+                btnQr.innerHTML = '<i class="fa-solid fa-qrcode"></i> Conectar QR Code';
+                btnQr.style.background = '#0f766e';
+            }
+        }
+
         const pill = el('wpp-status-pill');
         if (pill && statusConn) {
-            pill.textContent = statusConn.rotulo || (statusConn.conectado ? 'Conectado' : 'Modo Teste IA');
             if (statusConn.conectado) {
+                pill.textContent = statusConn.rotulo || 'Conectado';
                 pill.style.background = '#dcfce7';
                 pill.style.color = '#166534';
-            } else if (statusConn.estado === 'modo_teste') {
-                pill.style.background = '#fff7ed';
-                pill.style.color = '#9a3412';
+            } else if (!gatewayPronto || statusConn.estado === 'modo_teste') {
+                pill.textContent = '🛠️ WhatsApp API: Em desenvolvimento · IA Ao Vivo ativa';
+                pill.style.background = '#FEF3C7';
+                pill.style.color = '#92400E';
             } else {
+                pill.textContent = statusConn.rotulo || 'Aguardando leitura do QR Code';
                 pill.style.background = '#e0f2fe';
                 pill.style.color = '#075985';
             }
@@ -239,12 +271,29 @@
             btnCopiarWh.addEventListener('click', function () {
                 const txt = ((el('wpp-webhook-url') || {}).textContent || '').trim();
                 if (!txt) return;
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(txt).then(function () {
-                        avisar('URL de Webhook copiada para a área de transferência!');
-                    }).catch(function () { avisar('Copie manualmente: ' + txt); });
+                const concluir = function () {
+                    const orig = btnCopiarWh.innerHTML;
+                    btnCopiarWh.innerHTML = '<i class="fa-solid fa-check"></i> Copiado!';
+                    setTimeout(function () { btnCopiarWh.innerHTML = orig; }, 1800);
+                    avisar('URL de Webhook copiada para a área de transferência!');
+                };
+                const fallback = function () {
+                    const ta = document.createElement('textarea');
+                    ta.value = txt;
+                    ta.setAttribute('readonly', '');
+                    ta.style.cssText = 'position:fixed;top:-1000px;opacity:0;';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    let ok = false;
+                    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+                    document.body.removeChild(ta);
+                    if (ok) concluir();
+                    else avisar('Webhook: ' + txt);
+                };
+                if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(txt).then(concluir).catch(fallback);
                 } else {
-                    avisar('Webhook: ' + txt);
+                    fallback();
                 }
             });
         }
@@ -327,13 +376,34 @@
         const btnQr = el('wpp-btn-qr');
         if (btnQr) {
             btnQr.addEventListener('click', async function () {
-                btnQr.disabled = true;
                 const box = el('wpp-qr-box');
                 const msg = el('wpp-qr-msg');
                 const img = el('wpp-qr-img');
                 const code = el('wpp-pairing-code');
-                if (box) box.hidden = false;
-                if (msg) msg.textContent = 'Gerando QR Code do WhatsApp...';
+                if (!gatewayPronto) {
+                    if (box) {
+                        box.hidden = false;
+                        box.style.background = '#FFFBEB';
+                        box.style.borderColor = '#F59E0B';
+                    }
+                    if (img) img.style.display = 'none';
+                    if (code) code.textContent = '';
+                    if (msg) {
+                        msg.style.color = '#78350F';
+                        msg.textContent = '🛠️ Conexão automática via QR Code da plataforma está em desenvolvimento. Enquanto finalizamos a infraestrutura oficial de disparos, você já pode testar o robô IA clicando em "Testar IA agora" ou conectar sua própria Evolution/Meta Cloud API em "Configurar API própria / Saudação".';
+                    }
+                    return;
+                }
+                btnQr.disabled = true;
+                if (box) {
+                    box.hidden = false;
+                    box.style.background = '#f8fafc';
+                    box.style.borderColor = '#0f766e';
+                }
+                if (msg) {
+                    msg.style.color = '#0f172a';
+                    msg.textContent = 'Gerando QR Code do WhatsApp...';
+                }
                 try {
                     const r = await apiWpp({ acao: 'gerar_qr' });
                     if (msg) msg.textContent = r.message || '';

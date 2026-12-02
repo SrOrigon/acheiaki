@@ -572,7 +572,7 @@ window.fecharModalPedidoManual = function () {
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => {
+const _initPedidoManualPainel = () => {
     const busca = document.getElementById('pm-busca-item');
     if (busca) busca.addEventListener('input', () => renderizarListaCardapioManual(busca.value));
 
@@ -644,7 +644,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-});
+};
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _initPedidoManualPainel);
+} else {
+    _initPedidoManualPainel();
+}
 
 function painelStorage(nome) {
     return (typeof TENANT !== 'undefined') ? TENANT.storageKey(nome) : nome;
@@ -1459,12 +1464,17 @@ document.addEventListener('pedidozap-store', function () {
 })();
 
 document.addEventListener('click', prepararAudio, { once: true });
-document.addEventListener('DOMContentLoaded', () => {
+const _initVisuaisPainel = () => {
     if (!sessionStorage.getItem('admin_logado')) return;
     aplicarTextosSimplicidadePainel();
     atualizarBotaoSom();
     atualizarBotaoImpressaoCozinha();
-});
+};
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _initVisuaisPainel);
+} else {
+    _initVisuaisPainel();
+}
 atualizarBotaoSom();
 atualizarBotaoImpressaoCozinha();
 

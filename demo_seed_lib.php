@@ -13,7 +13,7 @@ require_once __DIR__ . '/saas_lib.php';
 function pedidozap_garantir_loja_demo($forcar = false)
 {
     $slug = 'loja-demonstracao-acheiaki';
-    $versaoAlvo = 10;
+    $versaoAlvo = 11;
     $anterior = Database::getTenant();
 
     try {
@@ -331,6 +331,40 @@ function pedidozap_garantir_loja_demo($forcar = false)
             pedidozap_salvar_credenciais('demo', 'Demo@2026');
         }
         Database::write('mp_config.json', ['ativo' => false]);
+
+        $agoraIso = date('c');
+        Database::write('wpp_conversas.json', [
+            [
+                'chave' => '5521998887766',
+                'telefone' => '5521998887766',
+                'nome' => 'Maria Silva (Exemplo IA)',
+                'ia_pausada' => false,
+                'nao_lidas' => 0,
+                'atualizado_em' => $agoraIso,
+                'ultima_direcao' => 'saida',
+                'ultima_mensagem' => 'Olá Maria! Na Loja Demonstração AcheIAki nosso Combo Burger Artesanal + Fritas sai por R$ 34,90 com entrega rápida e 0% de taxa de app.',
+                'mensagens' => [
+                    [
+                        'id' => 'wm_demo_01',
+                        'msg_id' => '',
+                        'direcao' => 'entrada',
+                        'autor' => 'cliente',
+                        'texto' => 'Oi! Qual combo você recomenda hoje e aceita PIX?',
+                        'status_envio' => 'ok',
+                        'criado_em' => $agoraIso,
+                    ],
+                    [
+                        'id' => 'wm_demo_02',
+                        'msg_id' => '',
+                        'direcao' => 'saida',
+                        'autor' => 'ia',
+                        'texto' => 'Olá Maria! Na Loja Demonstração AcheIAki nosso Combo Burger Artesanal + Fritas sai por R$ 34,90 com entrega rápida e 0% de taxa de app. Aceitamos PIX, cartão na entrega ou dinheiro!',
+                        'status_envio' => 'ok',
+                        'criado_em' => $agoraIso,
+                    ],
+                ],
+            ],
+        ]);
 
         $mkt = Database::readStrict('marketing.json');
         if (!is_array($mkt)) {

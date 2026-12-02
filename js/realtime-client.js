@@ -238,9 +238,11 @@
         return state.conectado;
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => conectarSSE(detectarTenant()));
+    } else {
         conectarSSE(detectarTenant());
-    });
+    }
 
     global.AcheIAkiRealtime = {
         conectar: conectarSSE,

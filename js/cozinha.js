@@ -452,4 +452,5 @@ function iniciar() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', iniciar);
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+else iniciar();

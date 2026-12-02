@@ -1,6 +1,6 @@
 /**
- * Kit Dia 1 para o Lojista: Link Direto, WhatsApp, Bio/Google Maps e Panfleto de Sacola/Balcão.
- * 100% local e pronto para o comerciante converter seus clientes atuais sem comissão.
+ * Kit Dia 1 para o Lojista: Link Direto, QR Code PNG local, Textos Prontos e Panfleto.
+ * 100% local e resiliente ao carregamento dinâmico do admin.html via store-loader.js.
  */
 (function () {
     'use strict';
@@ -13,14 +13,6 @@
         return params.get('tenant') || sessionStorage.getItem('pedidozap_tenant_slug') || 'default';
     }
 
-    function obterNomeLoja() {
-        const inp = document.getElementById('input-nome-loja');
-        if (inp && inp.value && inp.value.trim()) return inp.value.trim();
-        if (window.NOME_LOJA) return String(window.NOME_LOJA).trim();
-        if (window.CONFIG && window.CONFIG.nomeLoja) return String(window.CONFIG.nomeLoja).trim();
-        return 'Nossa Loja';
-    }
-
     function obterUrlLoja() {
         const slug = obterSlug();
         const origin = window.location.origin;
@@ -30,10 +22,36 @@
         return origin + '/loja/' + encodeURIComponent(slug) + '/';
     }
 
+    function obterNomeLoja() {
+        const inp = document.getElementById('input-nome-loja');
+        if (inp && inp.value && inp.value.trim()) return inp.value.trim();
+        if (window.NOME_LOJA) return String(window.NOME_LOJA).trim();
+        if (window.CONFIG && window.CONFIG.nomeLoja) return String(window.CONFIG.nomeLoja).trim();
+        return 'Nossa Loja';
+    }
+
     function escaparHtml(str) {
         return String(str || '').replace(/[&<>"']/g, function (c) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
+    }
+
+    function flashBotaoCopia(btnEl, labelSucesso) {
+        if (!btnEl) return;
+        if (!btnEl.dataset.origHtml) {
+            btnEl.dataset.origHtml = btnEl.innerHTML;
+            btnEl.dataset.origBg = btnEl.style.background || '';
+            btnEl.dataset.origColor = btnEl.style.color || '';
+        }
+        clearTimeout(btnEl._flashTimer);
+        btnEl.innerHTML = '<i class="fa-solid fa-check"></i> ' + (labelSucesso || 'Copiado!');
+        btnEl.style.background = '#15803D';
+        btnEl.style.color = '#FFFFFF';
+        btnEl._flashTimer = setTimeout(function () {
+            btnEl.innerHTML = btnEl.dataset.origHtml || btnEl.innerHTML;
+            btnEl.style.background = btnEl.dataset.origBg || '';
+            btnEl.style.color = btnEl.dataset.origColor || '';
+        }, 2000);
     }
 
     function mostrarAviso(texto) {
@@ -45,37 +63,186 @@
         box._t = setTimeout(function () { box.hidden = true; }, 4500);
     }
 
-    function copiarTexto(texto, msgSucesso) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
+    function marcarPassoLinkCopiado() {
+        localStorage.setItem('aki_onb_link_copiado_' + obterSlug(), '1');
+        atualizarOnboarding3Passos();
+    }
+
+    function copiarFallback(texto, msgSucesso, btnEl) {
+        const ta = document.createElement('textarea');
+        ta.value = texto;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0;';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, texto.length);
+        let ok = false;
+        try {
+            ok = document.execCommand('copy');
+        } catch (e) {
+            ok = false;
+        }
+        document.body.removeChild(ta);
+        if (ok) {
+            flashBotaoCopia(btnEl, 'Copiado!');
+            mostrarAviso(msgSucesso);
+            marcarPassoLinkCopiado();
+        } else {
+            mostrarAviso('Não foi possível copiar automaticamente. Link: ' + texto);
+        }
+    }
+
+    function copiarTextoSeguro(texto, msgSucesso, btnEl) {
+        if (!texto) return;
+        if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(texto).then(function () {
+                flashBotaoCopia(btnEl, 'Copiado!');
                 mostrarAviso(msgSucesso);
+                marcarPassoLinkCopiado();
             }).catch(function () {
-                copiarFallback(texto, msgSucesso);
+                copiarFallback(texto, msgSucesso, btnEl);
             });
             return;
         }
-        copiarFallback(texto, msgSucesso);
+        copiarFallback(texto, msgSucesso, btnEl);
     }
 
-    function copiarFallback(texto, msgSucesso) {
-        const ta = document.createElement('textarea');
-        ta.value = texto;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); mostrarAviso(msgSucesso); } catch (e) { mostrarAviso('Copie manualmente: ' + texto); }
-        document.body.removeChild(ta);
+    function gerarMensagensProntas() {
+        const nome = obterNomeLoja();
+        const url = obterUrlLoja();
+        return {
+            transmissao: 'Oi! Agora você pode pedir direto na ' + nome + ' pelo nosso link próprio, sem taxas de aplicativo: ' + url,
+            bio: 'Peça direto sem taxa de app 👇 ' + url,
+            semtaxa: 'Na ' + nome + ' você paga o preço normal de balcão, sem taxa extra de aplicativo! Peça aqui: ' + url,
+        };
+    }
+
+    function preencherModelosTexto() {
+        const url = obterUrlLoja();
+        const urlEl = document.getElementById('aki-div-url');
+        if (urlEl) urlEl.value = url;
+
+        const tpls = gerarMensagensProntas();
+        ['transmissao', 'bio', 'semtaxa'].forEach(function (k) {
+            const el = document.getElementById('aki-tpl-' + k);
+            if (el) el.textContent = tpls[k];
+        });
+
+        const prev = document.getElementById('aki-exp-link-preview');
+        if (prev) prev.textContent = url.replace(/^https?:\/\//, '');
+    }
+
+    function renderizarQrCode(tentativasRestantes) {
+        const qrBox = document.getElementById('aki-div-qrcode');
+        if (!qrBox) return;
+        const url = obterUrlLoja();
+        if (qrBox.dataset.renderedUrl === url && qrBox.querySelector('canvas, img')) return;
+
+        if (typeof window.QRCode !== 'function') {
+            if ((tentativasRestantes || 0) > 0) {
+                setTimeout(function () { renderizarQrCode(tentativasRestantes - 1); }, 120);
+            }
+            return;
+        }
+
+        qrBox.innerHTML = '';
+        try {
+            const correctLevel = (window.QRCode.CorrectLevel && window.QRCode.CorrectLevel.M) || 0;
+            new window.QRCode(qrBox, {
+                text: url,
+                width: 156,
+                height: 156,
+                colorDark: '#0F172A',
+                colorLight: '#FFFFFF',
+                correctLevel: correctLevel,
+            });
+            qrBox.dataset.renderedUrl = url;
+            qrBox.dataset.rendered = '1';
+            // Garante exibição limpa (qrcodejs oculta o canvas quando converte para img)
+            const cv = qrBox.querySelector('canvas');
+            const im = qrBox.querySelector('img');
+            if (cv) {
+                cv.style.display = 'block';
+                cv.style.width = '156px';
+                cv.style.height = '156px';
+            }
+            if (im && cv) {
+                im.style.display = 'none';
+            } else if (im) {
+                im.style.display = 'block';
+                im.style.width = '156px';
+                im.style.height = '156px';
+            }
+        } catch (err) {
+            qrBox.textContent = url;
+        }
+    }
+
+    function gerarQrPngDataUrl() {
+        const qrBox = document.getElementById('aki-div-qrcode');
+        if (!qrBox) return '';
+        const srcCanvas = qrBox.querySelector('canvas');
+        const srcImg = qrBox.querySelector('img');
+        const fonte = srcCanvas || (srcImg && srcImg.complete && srcImg.naturalWidth > 0 ? srcImg : null);
+        if (!fonte) {
+            return (srcImg && srcImg.src) ? srcImg.src : '';
+        }
+
+        try {
+            const pad = 20;
+            const size = (srcCanvas ? srcCanvas.width : srcImg.naturalWidth) || 156;
+            const out = document.createElement('canvas');
+            out.width = size + pad * 2;
+            out.height = size + pad * 2;
+            const ctx = out.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, out.width, out.height);
+            ctx.drawImage(fonte, pad, pad, size, size);
+            return out.toDataURL('image/png');
+        } catch (e) {
+            if (srcCanvas && typeof srcCanvas.toDataURL === 'function') {
+                return srcCanvas.toDataURL('image/png');
+            }
+            return (srcImg && srcImg.src) ? srcImg.src : '';
+        }
+    }
+
+    function baixarQrCodePng(btnEl) {
+        renderizarQrCode(0);
+        const dataUrl = gerarQrPngDataUrl();
+        if (!dataUrl) {
+            mostrarAviso('Aguarde um instante o QR Code carregar e clique novamente.');
+            return;
+        }
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = 'qrcode-' + obterSlug() + '.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        flashBotaoCopia(btnEl, 'Baixado!');
+        mostrarAviso('QR Code PNG baixado! Imprima e cole no balcão, cardápio ou sacolas.');
+        marcarPassoLinkCopiado();
     }
 
     function abrirPanfletoImprimir() {
+        renderizarQrCode(0);
         const nome = obterNomeLoja();
         const url = obterUrlLoja();
+        const qrDataUrl = gerarQrPngDataUrl();
         const w = window.open('', '_blank', 'width=760,height=900');
         if (!w) {
             mostrarAviso('Permita pop-ups para visualizar e imprimir o panfleto.');
             return;
         }
+        const qrHtml = qrDataUrl
+            ? ('<div style="margin:14px auto;display:inline-block;padding:12px;background:#fff;border:2px solid #0F172A;border-radius:14px;">'
+                + '<img src="' + qrDataUrl + '" alt="QR Code ' + escaparHtml(nome) + '" style="width:168px;height:168px;display:block;">'
+                + '<div style="font-size:11px;font-weight:800;color:#4F46E5;margin-top:6px;">APONTE A CÂMERA PARA PEDIR</div>'
+                + '</div>')
+            : '';
+
         const docHtml = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">'
             + '<title>Panfleto ' + escaparHtml(nome) + ' — AcheIAki</title>'
             + '<style>'
@@ -89,7 +256,7 @@
             + '.coupon small{display:block;font-size:13px;font-weight:700;color:#166534;text-transform:uppercase;}'
             + '.coupon strong{display:block;font-size:26px;color:#15803d;margin-top:4px;letter-spacing:.04em;}'
             + '.linkbox{background:#EEF2FF;border:1px solid #C7D2FE;border-radius:12px;padding:14px;margin:16px 0;word-break:break-all;}'
-            + '.linkbox small{display:block;font-size:12px;color:#9a3412;margin-bottom:4px;font-weight:700;}'
+            + '.linkbox small{display:block;font-size:12px;color:#4338CA;margin-bottom:4px;font-weight:700;}'
             + '.linkbox code{font-size:15px;font-weight:800;color:#0F172A;}'
             + '.steps{text-align:left;background:#faf7f2;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.55;color:#4b3f39;}'
             + '.print-actions{text-align:center;margin-bottom:16px;}'
@@ -101,155 +268,31 @@
             + '<div class="badge">Ache<span>IA</span>ki • Pedido Direto Taxa Zero</div>'
             + '<h1>' + escaparHtml(nome) + '</h1>'
             + '<p class="sub"><strong>Pagou mais caro nesse pedido?</strong> Na próxima vez, peça direto pelo nosso site próprio — preço real de balcão e sem taxa de aplicativo!</p>'
-            + '<div style="margin:14px auto;display:inline-block;padding:12px;background:#fff;border:2px solid #0F172A;border-radius:14px;">'
-            + '<img src="https://api.qrserver.com/v1/create-qr-code/?size=168x168&color=231915&data=' + encodeURIComponent(url) + '" alt="QR Code ' + escaparHtml(nome) + '" style="width:168px;height:168px;display:block;" onerror="this.style.display=\'none\'">'
-            + '<div style="font-size:11px;font-weight:800;color:#4F46E5;margin-top:6px;">APONTE A CÂMERA PARA PEDIR</div>'
-            + '</div>'
+            + qrHtml
             + '<div class="coupon"><small>Vantagem exclusiva de pedido direto</small><strong>PEÇA PELO LINK DIRETO</strong><div style="font-size:13px;color:#065f46;margin-top:4px;">Use seu cupom DIRETO10 (se ativo na loja) e economize já no próximo pedido</div></div>'
             + '<div class="linkbox"><small>ACESSE NO CELULAR:</small><code>' + escaparHtml(url) + '</code></div>'
-            + '<div class="steps"><strong>Como pedir em 1 minuto:</strong><br>1. Digite ou salve o endereço acima no navegador do celular.<br>2. Escolha seu pedido e finalize com 1 toque.<br>3. Acompanhe tudo em tempo real sem baixar nada!</div>'
+            + '<div class="steps"><strong>Como pedir em 1 minuto:</strong><br>1. Aponte a câmera para o QR Code ou digite o link acima no celular.<br>2. Escolha seu pedido e finalize com 1 toque.<br>3. Acompanhe tudo em tempo real sem baixar nenhum app!</div>'
             + '</div></body></html>';
         w.document.open();
         w.document.write(docHtml);
         w.document.close();
     }
 
-    function iniciarKitDivulgacao() {
-        const urlEl = document.getElementById('aki-div-url');
-        if (!urlEl) return;
-
-        function atualizarCampoUrl() {
-            urlEl.value = obterUrlLoja();
-        }
-        atualizarCampoUrl();
-        setTimeout(atualizarCampoUrl, 1200);
-
-        const btnCopiar = document.getElementById('aki-div-btn-copiar');
-        if (btnCopiar) {
-            btnCopiar.addEventListener('click', function () {
-                const u = obterUrlLoja();
-                urlEl.value = u;
-                copiarTexto(u, 'Link da loja copiado! Cole no WhatsApp, Instagram ou Google Meu Negócio.');
-            });
-        }
-
-        const btnZap = document.getElementById('aki-div-btn-zap');
-        if (btnZap) {
-            btnZap.addEventListener('click', function () {
-                const nome = obterNomeLoja();
-                const u = obterUrlLoja();
-                const msg = 'Oi! Agora a loja ' + nome + ' está no AcheIAki com preço direto e entrega rápida — sem taxa de app! Faça seu pedido por aqui: ' + u;
-                copiarTexto(msg, 'Texto pronto copiado e abrindo WhatsApp para enviar na sua lista/status.');
-                window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-            });
-        }
-
-        const btnBio = document.getElementById('aki-div-btn-bio');
-        if (btnBio) {
-            btnBio.addEventListener('click', function () {
-                const u = obterUrlLoja();
-                const texto = 'Peça direto sem taxa de app:\n' + u;
-                copiarTexto(texto, 'Texto da Bio do Instagram / Link da Loja (Google Maps) copiado!');
-            });
-            if (btnBio.parentElement && !document.getElementById('aki-div-btn-autozap')) {
-                const btnAutoZap = document.createElement('button');
-                btnAutoZap.type = 'button';
-                btnAutoZap.id = 'aki-div-btn-autozap';
-                btnAutoZap.className = btnBio.className || 'aki-bento-btn';
-                btnAutoZap.style.cssText = 'background:#0d9488;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;';
-                btnAutoZap.innerHTML = '<i class="fa-solid fa-robot"></i> Auto-resposta WhatsApp Business';
-                btnAutoZap.addEventListener('click', function () {
-                    const nome = obterNomeLoja();
-                    const u = obterUrlLoja();
-                    const autoMsg = 'Olá! Seja bem-vindo(a) à ' + nome + '.\nPara ver nosso catálogo e pedir rapidinho (com preço direto da loja e entrega calculada na hora), toque aqui:\n👉 ' + u;
-                    copiarTexto(autoMsg, 'Mensagem automática para WhatsApp Business copiada! Cole em Configurações -> Saudação do WhatsApp.');
-                });
-                btnBio.parentElement.appendChild(btnAutoZap);
-            }
-        }
-
-        const btnPanfleto = document.getElementById('aki-div-btn-panfleto');
-        if (btnPanfleto) {
-            btnPanfleto.addEventListener('click', abrirPanfletoImprimir);
-        }
-
-        const btnCupom = document.getElementById('aki-div-btn-cupom');
-        if (btnCupom) {
-            btnCupom.addEventListener('click', function () {
-                if (window.PedidoZapModoAdmin && typeof window.PedidoZapModoAdmin.get === 'function' && window.PedidoZapModoAdmin.get() === 'basico') {
-                    window.PedidoZapModoAdmin.set('avancado');
-                }
-                const abaClientes = document.querySelector('#admin-tabs [data-tab="clientes"]');
-                if (abaClientes) {
-                    abaClientes.click();
-                }
-                let tentativas = 0;
-                const timer = setInterval(function () {
-                    tentativas++;
-                    const inp = document.getElementById('fg-cup-cod');
-                    if (inp) {
-                        clearInterval(timer);
-                        if (!inp.value) inp.value = 'DIRETO10';
-                        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        inp.focus();
-                    } else if (tentativas >= 15) {
-                        clearInterval(timer);
-                    }
-                }, 150);
-            });
-        }
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', iniciarKitDivulgacao);
-    } else {
-        iniciarKitDivulgacao();
-    }
-})();
-
-/* =========================================================
-   ONBOARDING 3 PASSOS + QR CODE PNG + 3 MODELOS DE DIVULGAÇÃO
-   ========================================================= */
-(function () {
-    'use strict';
-
-    function slugAtual() {
-        if (window.PedidoZapTenant && typeof window.PedidoZapTenant.getSlug === 'function') {
-            return window.PedidoZapTenant.getSlug() || 'default';
-        }
-        return sessionStorage.getItem('pedidozap_tenant_slug') || 'default';
-    }
-
-    function urlAtual() {
-        const slug = slugAtual();
-        return (!slug || slug === 'default')
-            ? (window.location.origin + '/index.html')
-            : (window.location.origin + '/loja/' + encodeURIComponent(slug) + '/');
-    }
-
-    function nomeAtual() {
-        const inp = document.getElementById('input-nome-loja');
-        return (inp && inp.value && inp.value.trim()) || window.NOME_LOJA || 'Nossa Loja';
-    }
-
-    function gerarMensagensProntas() {
-        const nome = nomeAtual();
-        const url = urlAtual();
-        return {
-            transmissao: 'Oi! Agora você pode pedir direto na ' + nome + ' pelo nosso link próprio, sem taxas de aplicativo: ' + url,
-            bio: 'Peça direto sem taxa de app 👇 ' + url,
-            semtaxa: 'Na ' + nome + ' você paga o preço normal de balcão, sem taxa extra de aplicativo! Peça aqui: ' + url,
-        };
-    }
-
     function atualizarOnboarding3Passos() {
-        const slug = slugAtual();
+        const slug = obterSlug();
         const box = document.getElementById('aki-express-checklist');
         if (!box) return;
 
-        const wppVal = (document.getElementById('input-whatsapp') && document.getElementById('input-whatsapp').value.replace(/\D/g, '')) || '';
-        const logoVal = (document.getElementById('input-logo-url') && document.getElementById('input-logo-url').value.trim()) || window.LOGO_LOJA || '';
-        const p1 = wppVal.length >= 10 && logoVal.length > 0;
+        const wppInp = document.getElementById('input-whatsapp');
+        const wppVal = (wppInp && wppInp.value ? wppInp.value.replace(/\D/g, '') : '')
+            || (window.CONFIG && String(window.CONFIG.whatsapp || '').replace(/\D/g, ''))
+            || '';
+        const logoInp = document.getElementById('input-logo-url');
+        const logoVal = (logoInp && logoInp.value ? logoInp.value.trim() : '')
+            || (window.CONFIG && window.CONFIG.logoLoja)
+            || window.LOGO_LOJA
+            || '';
+        const p1 = wppVal.length >= 10 && String(logoVal).trim().length > 0;
 
         const cardapio = (window.APP_CONFIG && window.APP_CONFIG.CARDAPIO) || window.CARDAPIO || {};
         let totalProds = 0;
@@ -275,38 +318,32 @@
             if (ico) ico.textContent = par[1] ? '✓' : (par[0] + '.');
         });
 
-        const url = urlAtual();
         const prev = document.getElementById('aki-exp-link-preview');
-        if (prev) prev.textContent = url.replace(/^https?:\/\//, '');
+        if (prev) prev.textContent = obterUrlLoja().replace(/^https?:\/\//, '');
     }
 
-    function inicializarKitDivulgacao() {
-        const url = urlAtual();
-        const qrBox = document.getElementById('aki-div-qrcode');
-        if (qrBox && window.QRCode && !qrBox.dataset.rendered) {
-            qrBox.innerHTML = '';
-            new window.QRCode(qrBox, { text: url, width: 148, height: 148, colorDark: '#0F172A', colorLight: '#FFFFFF' });
-            qrBox.dataset.rendered = '1';
-        }
+    function ligarKitDivulgacao() {
+        preencherModelosTexto();
+        renderizarQrCode(30);
+        atualizarOnboarding3Passos();
 
-        const tpls = gerarMensagensProntas();
-        ['transmissao', 'bio', 'semtaxa'].forEach(function (k) {
-            const el = document.getElementById('aki-tpl-' + k);
-            if (el) el.textContent = tpls[k];
-        });
+        const btnCopiar = document.getElementById('aki-div-btn-copiar');
+        if (btnCopiar && !btnCopiar.dataset.wired) {
+            btnCopiar.dataset.wired = '1';
+            btnCopiar.addEventListener('click', function () {
+                const u = obterUrlLoja();
+                const urlEl = document.getElementById('aki-div-url');
+                if (urlEl) urlEl.value = u;
+                copiarTextoSeguro(u, 'Link da loja copiado! Cole no WhatsApp, Instagram ou Google Meu Negócio.', btnCopiar);
+            });
+        }
 
         document.querySelectorAll('[data-div-tpl]').forEach(function (btn) {
             if (btn.dataset.wired) return;
             btn.dataset.wired = '1';
             btn.addEventListener('click', function () {
                 const atual = gerarMensagensProntas()[btn.dataset.divTpl] || '';
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(atual);
-                }
-                const fb = document.getElementById('aki-div-feedback');
-                if (fb) { fb.textContent = 'Texto copiado! Agora cole no WhatsApp ou Instagram.'; fb.hidden = false; }
-                localStorage.setItem('aki_onb_link_copiado_' + slugAtual(), '1');
-                atualizarOnboarding3Passos();
+                copiarTextoSeguro(atual, 'Texto pronto copiado! Cole no WhatsApp ou na Bio do Instagram.', btn);
             });
         });
 
@@ -314,30 +351,62 @@
         if (btnPng && !btnPng.dataset.wired) {
             btnPng.dataset.wired = '1';
             btnPng.addEventListener('click', function () {
-                const canvas = qrBox && qrBox.querySelector('canvas');
-                const img = qrBox && qrBox.querySelector('img');
-                const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
-                if (!dataUrl) return;
-                const a = document.createElement('a');
-                a.href = dataUrl;
-                a.download = 'qrcode-' + slugAtual() + '.png';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
+                baixarQrCodePng(btnPng);
             });
         }
 
-        const marcarCopia = function () {
-            localStorage.setItem('aki_onb_link_copiado_' + slugAtual(), '1');
-            atualizarOnboarding3Passos();
-        };
-        ['aki-div-btn-copiar', 'aki-exp-copiar', 'aki-div-btn-zap'].forEach(function (id) {
-            const el = document.getElementById(id);
-            if (el && !el.dataset.onbWired) {
-                el.dataset.onbWired = '1';
-                el.addEventListener('click', marcarCopia);
-            }
-        });
+        const btnZap = document.getElementById('aki-div-btn-zap');
+        if (btnZap && !btnZap.dataset.wired) {
+            btnZap.dataset.wired = '1';
+            btnZap.addEventListener('click', function () {
+                const nome = obterNomeLoja();
+                const u = obterUrlLoja();
+                const msg = 'Oi! Agora a loja ' + nome + ' está no AcheIAki com preço direto e entrega rápida — sem taxa de app! Faça seu pedido por aqui: ' + u;
+                copiarTextoSeguro(msg, 'Texto copiado e abrindo WhatsApp para enviar na sua lista/status.', btnZap);
+                window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+            });
+        }
+
+        const btnBio = document.getElementById('aki-div-btn-bio');
+        if (btnBio && !btnBio.dataset.wired) {
+            btnBio.dataset.wired = '1';
+            btnBio.addEventListener('click', function () {
+                const u = obterUrlLoja();
+                const texto = 'Peça direto sem taxa de app:\n' + u;
+                copiarTextoSeguro(texto, 'Texto da Bio do Instagram / Google Maps copiado!', btnBio);
+            });
+        }
+
+        const btnPanfleto = document.getElementById('aki-div-btn-panfleto');
+        if (btnPanfleto && !btnPanfleto.dataset.wired) {
+            btnPanfleto.dataset.wired = '1';
+            btnPanfleto.addEventListener('click', abrirPanfletoImprimir);
+        }
+
+        const btnCupom = document.getElementById('aki-div-btn-cupom');
+        if (btnCupom && !btnCupom.dataset.wired) {
+            btnCupom.dataset.wired = '1';
+            btnCupom.addEventListener('click', function () {
+                if (window.PedidoZapModoAdmin && typeof window.PedidoZapModoAdmin.get === 'function' && window.PedidoZapModoAdmin.get() === 'basico') {
+                    window.PedidoZapModoAdmin.set('avancado');
+                }
+                const abaClientes = document.querySelector('#admin-tabs [data-tab="clientes"]');
+                if (abaClientes) abaClientes.click();
+                let tentativas = 0;
+                const timer = setInterval(function () {
+                    tentativas++;
+                    const inp = document.getElementById('fg-cup-cod');
+                    if (inp) {
+                        clearInterval(timer);
+                        if (!inp.value) inp.value = 'DIRETO10';
+                        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        inp.focus();
+                    } else if (tentativas >= 15) {
+                        clearInterval(timer);
+                    }
+                }, 150);
+            });
+        }
 
         const btnMin = document.getElementById('aki-express-dispensar');
         const gridOnb = document.getElementById('aki-onb-steps-grid');
@@ -349,13 +418,45 @@
                 btnMin.textContent = oculto ? 'Expandir passos' : 'Minimizar';
             });
         }
+
+        const btnExpCopiar = document.getElementById('aki-exp-copiar');
+        if (btnExpCopiar && !btnExpCopiar.dataset.onbWired) {
+            btnExpCopiar.dataset.onbWired = '1';
+            btnExpCopiar.addEventListener('click', marcarPassoLinkCopiado);
+        }
+
+        const inpNome = document.getElementById('input-nome-loja');
+        if (inpNome && !inpNome.dataset.divWired) {
+            inpNome.dataset.divWired = '1';
+            inpNome.addEventListener('input', preencherModelosTexto);
+        }
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    function boot() {
+        ligarKitDivulgacao();
         setTimeout(function () {
+            preencherModelosTexto();
+            renderizarQrCode(20);
             atualizarOnboarding3Passos();
-            inicializarKitDivulgacao();
-        }, 700);
-        setInterval(atualizarOnboarding3Passos, 3000);
+        }, 500);
+        setTimeout(function () {
+            preencherModelosTexto();
+            renderizarQrCode(10);
+        }, 1600);
+        if (!window._akiOnbInterval) {
+            window._akiOnbInterval = setInterval(atualizarOnboarding3Passos, 3000);
+        }
+    }
+
+    document.addEventListener('pedidozap:store-ready', function () {
+        preencherModelosTexto();
+        renderizarQrCode(20);
+        atualizarOnboarding3Passos();
     });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
 })();
