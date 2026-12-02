@@ -433,19 +433,19 @@ function pz_planos_em_breve(): array
         [
             'slug' => 'rede_entregadores',
             'titulo' => 'Rede de Entregadores Parceiros',
-            'badge' => 'Em breve',
+            'badge' => 'Em desenvolvimento',
             'descricao' => 'Chame motoboys disponíveis na região nos horários de pico com rastreio ao vivo no painel.',
         ],
         [
             'slug' => 'split_automatico',
             'titulo' => 'Split Automático Pix & Cartão',
-            'badge' => 'Em breve',
+            'badge' => 'Em desenvolvimento',
             'descricao' => 'Recebimento direto na sua conta bancária no ato do pedido online com conciliação automática.',
         ],
         [
             'slug' => 'clube_cashback',
             'titulo' => 'Clube de Cashback do Bairro',
-            'badge' => 'Em breve',
+            'badge' => 'Em desenvolvimento',
             'descricao' => 'Clientes acumulam saldo direto para recompra nas lojas parceiras da região sem custo de comissão.',
         ],
     ];

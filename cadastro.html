@@ -780,10 +780,25 @@
                 if (btnCopiar && data.url_cardapio) {
                     btnCopiar.onclick = function () {
                         const abs = new URL(data.url_cardapio, window.location.href).href;
-                        if (navigator.clipboard && navigator.clipboard.writeText) {
-                            navigator.clipboard.writeText(abs).then(function () {
-                                btnCopiar.textContent = 'Link copiado';
+                        const marcarCopiado = function () { btnCopiar.textContent = '✓ Link copiado!'; };
+                        if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(abs).then(marcarCopiado).catch(function () {
+                                const ta = document.createElement('textarea');
+                                ta.value = abs;
+                                ta.style.cssText = 'position:fixed;top:-1000px;opacity:0;';
+                                document.body.appendChild(ta);
+                                ta.select();
+                                try { if (document.execCommand('copy')) marcarCopiado(); } catch (e) {}
+                                document.body.removeChild(ta);
                             });
+                        } else {
+                            const ta = document.createElement('textarea');
+                            ta.value = abs;
+                            ta.style.cssText = 'position:fixed;top:-1000px;opacity:0;';
+                            document.body.appendChild(ta);
+                            ta.select();
+                            try { if (document.execCommand('copy')) marcarCopiado(); } catch (e) {}
+                            document.body.removeChild(ta);
                         }
                     };
                 }

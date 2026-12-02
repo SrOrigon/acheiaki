@@ -13,7 +13,7 @@ require_once __DIR__ . '/saas_lib.php';
 function pedidozap_garantir_loja_demo($forcar = false)
 {
     $slug = 'loja-demonstracao-acheiaki';
-    $versaoAlvo = 11;
+    $versaoAlvo = 12;
     $anterior = Database::getTenant();
 
     try {
@@ -363,6 +363,116 @@ function pedidozap_garantir_loja_demo($forcar = false)
                         'criado_em' => $agoraIso,
                     ],
                 ],
+            ],
+        ]);
+
+        $agoraSql = date('Y-m-d H:i:s');
+        Database::write('pedidos.json', [
+            [
+                'id' => '901002',
+                'codigo' => 'demo901002acheiaki',
+                'tenant' => $slug,
+                'data' => date('d/m/Y H:i'),
+                'timestamp' => $agoraSql,
+                'cliente' => 'Carlos Eduardo',
+                'celular' => '21998765432',
+                'itens' => [
+                    [
+                        'id' => '1',
+                        'idProduto' => 'promo-xbacon-combo',
+                        'nome' => 'Combo X-Bacon Artesanal + Batata',
+                        'imagem' => '',
+                        'tamanho' => '',
+                        'precoBase' => 34.90,
+                        'precoTotal' => 34.90,
+                        'quantidade' => 1,
+                        'opcionais' => [],
+                    ],
+                ],
+                'subtotal' => 34.90,
+                'desconto' => 0,
+                'total' => 39.90,
+                'frete' => 5.00,
+                'distancia_km' => 1.8,
+                'recebimento' => 'entrega',
+                'frete_detalhe' => 'Entrega padrão (Taxa fixa)',
+                'entrega' => 'entrega',
+                'endereco' => [
+                    'cidade' => 'Rio de Janeiro',
+                    'numero' => '245',
+                    'estado' => 'RJ',
+                    'rua' => 'Rua Cesário de Melo',
+                    'cep' => '23052102',
+                    'bairro' => 'Campo Grande',
+                ],
+                'pagamento' => 'Crédito',
+                'troco' => '',
+                'observacao' => 'Pedido de exemplo ativo para testar Painel / Cozinha / Motoboy.',
+                'status' => 'novo',
+                'canal' => 'site',
+                'conferencia' => [
+                    'total_servidor' => 39.90,
+                    'divergente' => false,
+                    'problemas' => [],
+                ],
+                'entregue_em' => '',
+                'cancelado' => false,
+                'estoque_baixado' => false,
+                'estoque_baixado_em' => '',
+                'financeiro_lancado' => false,
+            ],
+            [
+                'id' => '901001',
+                'codigo' => 'demo901001acheiaki',
+                'tenant' => $slug,
+                'data' => date('d/m/Y H:i', time() - 3600),
+                'timestamp' => date('Y-m-d H:i:s', time() - 3600),
+                'cliente' => 'Ana Paula Costa',
+                'celular' => '21997654321',
+                'itens' => [
+                    [
+                        'id' => '1',
+                        'idProduto' => 'promo-fone-tws',
+                        'nome' => 'Fone Bluetooth TWS + Case Carregadora',
+                        'imagem' => '',
+                        'tamanho' => '',
+                        'precoBase' => 79.90,
+                        'precoTotal' => 79.90,
+                        'quantidade' => 1,
+                        'opcionais' => [],
+                    ],
+                ],
+                'subtotal' => 79.90,
+                'desconto' => 0,
+                'total' => 84.90,
+                'frete' => 5.00,
+                'distancia_km' => 1.2,
+                'recebimento' => 'entrega',
+                'frete_detalhe' => 'Entrega padrão (Taxa fixa)',
+                'entrega' => 'entrega',
+                'endereco' => [
+                    'cidade' => 'Rio de Janeiro',
+                    'numero' => '120',
+                    'estado' => 'RJ',
+                    'rua' => 'Estrada do Monteiro',
+                    'cep' => '23045830',
+                    'bairro' => 'Campo Grande',
+                ],
+                'pagamento' => 'PIX',
+                'troco' => '',
+                'observacao' => '',
+                'status' => 'concluido',
+                'canal' => 'site',
+                'conferencia' => [
+                    'total_servidor' => 84.90,
+                    'divergente' => false,
+                    'problemas' => [],
+                ],
+                'entregue_em' => date('Y-m-d H:i:s', time() - 1800),
+                'cancelado' => false,
+                'estoque_baixado' => true,
+                'estoque_baixado_em' => date('Y-m-d H:i:s', time() - 1800),
+                'financeiro_lancado' => true,
             ],
         ]);
 
