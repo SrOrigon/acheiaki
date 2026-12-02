@@ -21,9 +21,30 @@ async function obterTokenNovo(user, senha) {
 
 let cobrancaIniciada = false;
 
+async function renovarSessaoDemoPainel() {
+    const slug = (typeof TENANT !== 'undefined') ? TENANT.slug : 'default';
+    if (slug !== 'loja-demonstracao-acheiaki') return false;
+    try {
+        const loginUrl = (typeof TENANT !== 'undefined' && TENANT.apiUrl) ? TENANT.apiUrl('login.php') : 'login.php';
+        const r = await fetch(loginUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user: 'demo', pass: 'Demo@2026', tenant: 'loja-demonstracao-acheiaki' })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (d && d.success && d.token) {
+            sessionStorage.setItem('admin_logado', 'true');
+            sessionStorage.setItem('admin_user', d.user || 'demo');
+            sessionStorage.setItem('admin_pass', d.token);
+            return true;
+        }
+    } catch (e) { /* noop */ }
+    return false;
+}
+
 async function chamarAssinatura(corpo) {
     const url = (typeof TENANT !== 'undefined' && TENANT.apiUrl) ? TENANT.apiUrl('assinatura.php') : 'assinatura.php';
-    const res = await fetch(url, {
+    const enviar = () => fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.assign({
@@ -31,7 +52,18 @@ async function chamarAssinatura(corpo) {
             tenant: (typeof TENANT !== 'undefined') ? TENANT.slug : 'default'
         }, corpo))
     });
-    return res.json();
+    let res = await enviar();
+    if (res.status === 401) {
+        const renovado = await renovarSessaoDemoPainel();
+        if (renovado) {
+            res = await enviar();
+        }
+    }
+    const data = await res.json().catch(() => ({ success: false, message: 'Resposta inválida do servidor.' }));
+    if (res.status === 401 && data && !data._http_status) {
+        data._http_status = 401;
+    }
+    return data;
 }
 
 function textoAssinatura(assinatura) {
@@ -118,6 +150,8 @@ function iniciarCobrancaOnline(assinatura) {
     const notifBox = document.getElementById('conta-notificacoes-box');
     const notifLista = document.getElementById('conta-notificacoes-lista');
     const botaoAssinar = document.getElementById('btn-assinar');
+    const botaoSalvarCobranca = document.getElementById('btn-salvar-cobranca');
+    const statusSalvarCobranca = document.getElementById('conta-salvar-status');
     const botaoSync = document.getElementById('btn-sincronizar-assinatura');
     const botaoCancelarRec = document.getElementById('btn-cancelar-recorrencia');
     const campoEmail = document.getElementById('conta-email');
@@ -128,7 +162,7 @@ function iniciarCobrancaOnline(assinatura) {
 
     let planoSelecionado = assinatura.plano_slug || 'pro';
     let cicloSelecionado = assinatura.ciclo === 'anual' ? 'anual' : 'mensal';
-    let modoSelecionado = assinatura.modo_cobranca_preferido === 'avulso' ? 'avulso' : 'recorrente';
+    let modoSelecionado = assinatura.modo_cobranca_preferido === 'recorrente' ? 'recorrente' : 'avulso';
     let dadosAtual = assinatura;
 
     const fmtBrl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -346,6 +380,55 @@ function iniciarCobrancaOnline(assinatura) {
     }
     aplicar(assinatura);
 
+    const tratarSessaoExpirada = (data) => {
+        if (!data || data._http_status !== 401) return false;
+        alert('Sua sessão expirou por segurança. Faça login novamente para concluir o pagamento.');
+        sessionStorage.removeItem('admin_logado');
+        window.location.href = (typeof TENANT !== 'undefined' && TENANT.slug !== 'default')
+            ? '../../cadastro.html?modo=entrar'
+            : 'cadastro.html?modo=entrar';
+        return true;
+    };
+
+    if (botaoSalvarCobranca) {
+        botaoSalvarCobranca.addEventListener('click', async () => {
+            const email = campoEmail ? campoEmail.value.trim() : '';
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                alert('Informe um e-mail válido.');
+                if (campoEmail) campoEmail.focus();
+                return;
+            }
+            botaoSalvarCobranca.disabled = true;
+            if (statusSalvarCobranca) statusSalvarCobranca.textContent = 'Salvando...';
+            try {
+                const res = await chamarAssinatura({
+                    acao: 'salvar_cobranca',
+                    email,
+                    plano: planoSelecionado,
+                    ciclo: cicloSelecionado,
+                    modo: modoSelecionado
+                });
+                if (tratarSessaoExpirada(res)) return;
+                if (res && res.success) {
+                    if (res.assinatura) aplicar(res.assinatura);
+                    if (statusSalvarCobranca) {
+                        statusSalvarCobranca.style.color = '#15803d';
+                        statusSalvarCobranca.textContent = 'Salvo ✓';
+                    }
+                } else if (statusSalvarCobranca) {
+                    statusSalvarCobranca.style.color = '#b91c1c';
+                    statusSalvarCobranca.textContent = (res && res.message) || 'Erro ao salvar.';
+                }
+            } catch (e) {
+                if (statusSalvarCobranca) {
+                    statusSalvarCobranca.style.color = '#b91c1c';
+                    statusSalvarCobranca.textContent = 'Sem conexão.';
+                }
+            }
+            botaoSalvarCobranca.disabled = false;
+        });
+    }
+
     botaoAssinar.addEventListener('click', async () => {
         const email = campoEmail.value.trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -354,10 +437,11 @@ function iniciarCobrancaOnline(assinatura) {
             return;
         }
         botaoAssinar.disabled = true;
-        botaoAssinar.textContent = 'Abrindo o Mercado Pago...';
+        botaoAssinar.textContent = 'Salvando e abrindo Mercado Pago...';
         try {
-            const modoEnviar = dadosAtual.encargo_reativacao_ativo ? 'avulso' : modoSelecionado;
+            const modoEnviar = (dadosAtual.encargo_reativacao_ativo || dadosAtual.desconto_primeiro_mes_ativo) ? 'avulso' : modoSelecionado;
             const data = await chamarAssinatura({ acao: 'criar', email, plano: planoSelecionado, ciclo: cicloSelecionado, modo: modoEnviar });
+            if (tratarSessaoExpirada(data)) return;
             if (data.success && data.url) {
                 window.location.href = data.url;
                 return;

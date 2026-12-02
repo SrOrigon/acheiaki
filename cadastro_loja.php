@@ -62,6 +62,7 @@ $resultado = pedidozap_criar_loja([
     'whatsapp' => $whatsapp,
     'login' => $body['login'] ?? '',
     'senha' => $body['senha'] ?? '',
+    'email' => $body['email'] ?? '',
     'rua' => $body['rua'] ?? '',
     'numero' => $body['numero'] ?? '',
     'cidade' => $body['cidade'] ?? '',

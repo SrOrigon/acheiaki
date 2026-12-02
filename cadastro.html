@@ -355,7 +355,9 @@
                 <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;"><input type="checkbox" id="cad-pay-dinheiro" checked style="width:auto;min-height:auto;"> Dinheiro</label>
             </div>
 
-            <h2 style="margin:22px 0 6px;font-size:1.2rem;color:#0F172A;">4. Acesso ao painel da loja</h2>
+            <h2 style="margin:22px 0 6px;font-size:1.2rem;color:#0F172A;">4. Acesso ao painel e e-mail de cobrança</h2>
+            <label for="cad-email">E-mail do responsável (para pagamento e recibos)</label>
+            <input id="cad-email" name="email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com">
             <label for="login">Escolha um usuário de acesso *</label>
             <input id="login" name="login" required minlength="3" autocomplete="username" placeholder="Ex.: maria">
             <div style="display:grid;grid-template-columns:1fr;gap:10px;">
@@ -685,6 +687,7 @@
             const tempo = Number(document.getElementById('cad-tempo').value || 0);
             const taxa = Number(document.getElementById('cad-taxa').value || 0);
             const loginVal = document.getElementById('login').value.trim();
+            const emailVal = (document.getElementById('cad-email') || {}).value ? document.getElementById('cad-email').value.trim() : '';
             const senhaVal = document.getElementById('senha').value;
             const senhaConf = document.getElementById('cad-senha-conf').value;
             const pag = {
@@ -750,6 +753,7 @@
                     tempo_medio_min: tempo,
                     taxa_entrega_base: Math.max(0, taxa),
                     pagamentos: pag,
+                    email: emailVal,
                     login: loginVal,
                     senha: senhaVal,
                     aceitou_termos: true,

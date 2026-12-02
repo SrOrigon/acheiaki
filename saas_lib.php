@@ -1037,6 +1037,12 @@ function pedidozap_mp_criar_assinatura($slug, $email, $planoSlug = null, $ciclo 
     if (!empty($det['desconto_primeiro_mes_ativo'])) {
         return pedidozap_mp_criar_pagamento_avulso($slug, $email, $planoFinal, $cicloFinal, false);
     }
+    pedidozap_salvar_registro_loja($slug, [
+        'assinatura_email' => $email,
+        'plano_escolhido' => $planoFinal,
+        'ciclo_cobranca' => $cicloFinal,
+        'modo_cobranca_preferido' => 'recorrente',
+    ]);
     $nome = $loja['nome_empresa'] ?? $slug;
 
     $retorno = pedidozap_base_url() . '/admin.html?assinatura=retorno' . ($slug !== 'default' ? '&tenant=' . rawurlencode($slug) : '');
@@ -1712,6 +1718,8 @@ function pedidozap_criar_loja(array $dados)
         }
     }
     $planoEscolhido = pz_plano_normalizar((string) ($dados['plano_escolhido'] ?? ($dados['plano'] ?? 'scale')));
+    $emailCob = trim((string) ($dados['email'] ?? ''));
+    $emailCobValido = filter_var($emailCob, FILTER_VALIDATE_EMAIL) ? $emailCob : '';
     $storeIdUnico = 'st_' . substr(sha1($slug . '|' . microtime(true)), 0, 12);
     $okRegistro = pedidozap_salvar_registro_loja($slug, [
         'store_id' => $storeIdUnico,
@@ -1721,6 +1729,7 @@ function pedidozap_criar_loja(array $dados)
         'google_place_id' => $perfil ? (string) ($perfil['google_place_id'] ?? '') : '',
         'nicho' => $nicho,
         'login' => $login,
+        'assinatura_email' => $emailCobValido,
         'status' => $statusInicial,
         'plano' => $emTeste ? 'teste' : $planoEscolhido,
         'plano_escolhido' => $planoEscolhido,

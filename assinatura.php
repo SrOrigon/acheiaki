@@ -44,6 +44,37 @@ if ($acao === 'catalogo') {
     exit;
 }
 
+if ($acao === 'salvar_cobranca') {
+    $email = trim((string) ($body['email'] ?? ''));
+    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Informe um e-mail válido.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $patch = [];
+    if ($email !== '') {
+        $patch['assinatura_email'] = $email;
+    }
+    if (isset($body['plano']) && trim((string) $body['plano']) !== '') {
+        $patch['plano_escolhido'] = pz_plano_normalizar((string) $body['plano']);
+    }
+    if (isset($body['ciclo'])) {
+        $patch['ciclo_cobranca'] = strtolower(trim((string) $body['ciclo'])) === 'anual' ? 'anual' : 'mensal';
+    }
+    if (isset($body['modo'])) {
+        $patch['modo_cobranca_preferido'] = strtolower(trim((string) $body['modo'])) === 'recorrente' ? 'recorrente' : 'avulso';
+    }
+    $ok = empty($patch) ? true : pedidozap_salvar_registro_loja($slug, $patch);
+    $regAtual = pedidozap_ler_registro();
+    echo json_encode([
+        'success' => (bool) $ok,
+        'email' => (string) ($regAtual[$slug]['assinatura_email'] ?? $email),
+        'assinatura' => pedidozap_assinatura_publica($slug),
+        'message' => $ok ? 'Dados de cobrança salvos com sucesso!' : 'Não foi possível salvar os dados de cobrança.',
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($acao === 'criar') {
     $email = trim((string) ($body['email'] ?? ''));
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {

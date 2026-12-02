@@ -1379,26 +1379,30 @@
             <div id="conta-pagamento" style="display:none;margin:14px 0;padding:16px;border-radius:14px;background:#faf7f2;border:1px solid #e7e5e4;">
                 <p id="conta-valor" style="font-size:1.08em;font-weight:800;margin:0 0 10px;color:#0F172A;"></p>
                 <div id="conta-modo-cobranca" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:10px 0 14px;">
-                    <label data-modo-card="recorrente" style="cursor:pointer;border:2px solid #4F46E5;background:#EEF2FF;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;">
+                    <label data-modo-card="avulso" style="cursor:pointer;border:2px solid #e85d04;background:#fff7ed;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;">
+                        <span style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#0F172A;">
+                            <span>⚡ PIX / Cartão / Saldo (Checkout Pro)</span>
+                            <input type="radio" name="conta_modo_pag" value="avulso" checked style="width:auto;min-height:auto;">
+                        </span>
+                        <small style="color:#475569;line-height:1.4;">Pagamento rápido em 1 clique no Mercado Pago (PIX, Cartão de Crédito, Débito ou Saldo) sem assinatura presa. Ideal para pagar agora.</small>
+                    </label>
+                    <label data-modo-card="recorrente" style="cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;">
                         <span style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#0F172A;">
                             <span>💳 Pagamento Automático</span>
-                            <input type="radio" name="conta_modo_pag" value="recorrente" checked style="width:auto;min-height:auto;">
+                            <input type="radio" name="conta_modo_pag" value="recorrente" style="width:auto;min-height:auto;">
                         </span>
-                        <small style="color:#475569;line-height:1.4;">Renovação automática recorrente no Cartão/Mercado Pago. Evita atraso, shadowban e acréscimo de 10%. Cancele quando quiser.</small>
-                    </label>
-                    <label data-modo-card="avulso" style="cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;">
-                        <span style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#0F172A;">
-                            <span>⚡ Avulso (PIX / Cartão / Boleto)</span>
-                            <input type="radio" name="conta_modo_pag" value="avulso" style="width:auto;min-height:auto;">
-                        </span>
-                        <small style="color:#475569;line-height:1.4;">Pague só este ciclo sem débito automático. Você recebe avisos antes de vencer (tolerância máxima de 2 dias após vencimento).</small>
+                        <small style="color:#475569;line-height:1.4;">Renovação automática mensal no Cartão de Crédito. Evita atraso e shadowban. Cancele quando quiser.</small>
                     </label>
                 </div>
                 <div id="conta-reativacao-aviso" style="display:none;margin:0 0 12px;padding:12px;border-radius:10px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:0.9rem;line-height:1.45;"></div>
-                <label for="conta-email" style="display:block;margin-bottom:4px;font-weight:600;">E-mail para a cobrança (Mercado Pago)</label>
-                <input id="conta-email" type="email" placeholder="seuemail@exemplo.com" style="width:100%;max-width:360px;padding:10px;border-radius:8px;border:1px solid #d1d5db;">
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-                    <button type="button" id="btn-assinar" class="btn-save-file" style="width:auto;">Assinar plano selecionado</button>
+                <label for="conta-email" style="display:block;margin-bottom:4px;font-weight:600;">E-mail para a cobrança e recibos (Mercado Pago)</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <input id="conta-email" type="email" placeholder="seuemail@exemplo.com" style="flex:1;min-width:220px;max-width:360px;padding:10px;border-radius:8px;border:1px solid #d1d5db;">
+                    <button type="button" id="btn-salvar-cobranca" class="btn-save-file" style="width:auto;background:#4F46E5;">Salvar dados de cobrança</button>
+                    <span id="conta-salvar-status" style="font-size:0.86rem;font-weight:700;color:#15803d;"></span>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                    <button type="button" id="btn-assinar" class="btn-save-file" style="width:auto;">Pagar / Assinar plano selecionado</button>
                     <button type="button" id="btn-sincronizar-assinatura" class="btn-save-file" style="width:auto;background:#374151;">Já paguei, atualizar</button>
                     <button type="button" id="btn-cancelar-recorrencia" class="btn-save-file" style="width:auto;background:#991b1b;display:none;">Cancelar renovação automática</button>
                 </div>

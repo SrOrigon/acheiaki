@@ -13,7 +13,7 @@ require_once __DIR__ . '/saas_lib.php';
 function pedidozap_garantir_loja_demo($forcar = false)
 {
     $slug = 'loja-demonstracao-acheiaki';
-    $versaoAlvo = 8;
+    $versaoAlvo = 9;
     $anterior = Database::getTenant();
 
     try {
@@ -327,7 +327,9 @@ function pedidozap_garantir_loja_demo($forcar = false)
 
         Database::write('config.json', $config);
         Database::write('cardapio.json', $cardapio);
-        pedidozap_salvar_credenciais('demo', 'Demo@2026');
+        if (!pedidozap_verificar_credenciais('demo', 'Demo@2026')) {
+            pedidozap_salvar_credenciais('demo', 'Demo@2026');
+        }
         Database::write('mp_config.json', ['ativo' => false]);
 
         $mkt = Database::readStrict('marketing.json');
@@ -354,7 +356,7 @@ function pedidozap_garantir_loja_demo($forcar = false)
             Database::write('marketing.json', $mkt);
         }
 
-        // Garante registro comercial ativo e Enterprise no SaaS sem risco de bloqueio/shadowban
+        // Garante registro comercial ativo e Scale IA no SaaS sem risco de bloqueio/shadowban
         pedidozap_salvar_registro_loja($slug, [
             'nome_empresa' => 'Loja Demonstração AcheIAki',
             'razao_social' => 'AcheIAki Tecnologia e Vitrine Local LTDA',
@@ -365,8 +367,10 @@ function pedidozap_garantir_loja_demo($forcar = false)
             'bairro' => 'Campo Grande',
             'estado' => 'RJ',
             'status' => 'ativo',
-            'plano' => 'enterprise',
-            'plano_escolhido' => 'enterprise',
+            'plano' => 'scale',
+            'plano_escolhido' => 'scale',
+            'modo_cobranca_preferido' => 'avulso',
+            'cobranca_notificacoes' => [],
             'em_teste' => false,
             'vencimento' => '2030-12-31',
             'destaque' => true,
