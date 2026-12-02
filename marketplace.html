@@ -43,7 +43,7 @@
     }
     </script>
     <link rel="stylesheet" href="css/acheiaki-design.css?v=1">
-    <link rel="stylesheet" href="css/marketplace.css?v=4">
+    <link rel="stylesheet" href="css/marketplace.css?v=5">
     <link rel="stylesheet" href="css/localizacao-gate.css?v=2">
     <link rel="stylesheet" href="css/lgpd-consent.css?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -77,15 +77,19 @@
     <nav class="mkt-tabs-bar" aria-label="Menu principal">
         <div class="mkt-tabs-inner" id="mkt-tabs">
             <button type="button" class="mkt-tab ativo" data-tab="descobrir">
+                <span class="mkt-tab-ico" aria-hidden="true"><i class="fa-solid fa-store"></i></span>
                 <span class="mkt-tab-txt">Lojas</span>
             </button>
             <button type="button" class="mkt-tab" data-tab="favoritos">
-                <span class="mkt-tab-txt">Favoritas <span class="mkt-badge" id="mkt-badge-fav">0</span></span>
+                <span class="mkt-tab-ico" aria-hidden="true"><i class="fa-regular fa-heart"></i><span class="mkt-badge" id="mkt-badge-fav">0</span></span>
+                <span class="mkt-tab-txt">Favoritas</span>
             </button>
             <button type="button" class="mkt-tab" data-tab="pedidos">
-                <span class="mkt-tab-txt">Meus pedidos <span class="mkt-badge" id="mkt-badge-ped">0</span></span>
+                <span class="mkt-tab-ico" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i><span class="mkt-badge" id="mkt-badge-ped">0</span></span>
+                <span class="mkt-tab-txt">Meus pedidos</span>
             </button>
             <button type="button" class="mkt-tab" data-tab="conta">
+                <span class="mkt-tab-ico" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
                 <span class="mkt-tab-txt">Meu perfil</span>
             </button>
         </div>
@@ -341,7 +345,7 @@
         <span style="display:flex;gap:14px;flex-wrap:wrap;">
             <a href="termos.html">Termos de Uso</a>
             <a href="privacidade.html">Política de Privacidade</a>
-            <button type="button" onclick="window.AcheIAkiLGPD && window.AcheIAkiLGPD.abrirPreferencias()">Privacidade</button>
+            <button type="button" onclick="window.AcheIAkiLGPD && window.AcheIAkiLGPD.abrirPreferencias()">Preferências de Cookies</button>
         </span>
     </footer>
 

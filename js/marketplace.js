@@ -428,14 +428,17 @@
             ? window.PZAlgoritmo.getVisitorId()
             : '';
         const telAlg = (podeIA && ((STATE.comprador && STATE.comprador.telefone) || (window.PedidoZapCelulas && window.PedidoZapCelulas.obterTelefonePreferido()))) || '';
+        const cidadeAlg = ($('mkt-cidade') && $('mkt-cidade').value) || l.cidade || '';
+        const bairroAlg = ($('mkt-bairro') && $('mkt-bairro').value) || l.bairro || '';
+        const temLocalAlg = Boolean((Number(l.lat || 0) !== 0 && Number(l.lng || 0) !== 0) || cidadeAlg);
         const algParams = new URLSearchParams({
             action: 'recomendar',
             visitor_id: vidAtual,
             telefone: telAlg,
             lat: String(l.lat || 0),
             lng: String(l.lng || 0),
-            cidade: ($('mkt-cidade') && $('mkt-cidade').value) || l.cidade || '',
-            bairro: ($('mkt-bairro') && $('mkt-bairro').value) || l.bairro || '',
+            cidade: cidadeAlg,
+            bairro: bairroAlg,
             nicho: STATE.nichoAtivo || '',
         });
 
@@ -445,7 +448,9 @@
 
         Promise.all([
             fetch('marketplace_api.php?' + params.toString(), fetchOpts).then((r) => r.json()),
-            fetch('algoritmo_api.php?' + algParams.toString(), fetchOpts).then((r) => r.json()).catch(() => null),
+            temLocalAlg
+                ? fetch('algoritmo_api.php?' + algParams.toString(), fetchOpts).then((r) => r.json()).catch(() => null)
+                : Promise.resolve(null),
         ])
             .then(([mktRes, algRes]) => {
                 if (timerTimeout) clearTimeout(timerTimeout);

@@ -72,9 +72,6 @@ if ($acao === 'recomendar') {
     if (!is_array($cached) && !empty($res['success'])) {
         pz_cache_set($recKey, $res, 25);
     }
-    if (empty($res['success'])) {
-        http_response_code(412);
-    }
     echo json_encode($res, JSON_UNESCAPED_UNICODE);
     exit;
 }
