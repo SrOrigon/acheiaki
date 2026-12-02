@@ -481,6 +481,97 @@ function pedidozap_salvar_registro_loja($slug, array $meta)
     return $ok;
 }
 
+function pedidozap_excluir_pasta_recursiva($dir)
+{
+    if (!is_string($dir) || $dir === '' || !is_dir($dir)) {
+        return;
+    }
+    $itens = @scandir($dir);
+    if (is_array($itens)) {
+        foreach ($itens as $item) {
+            if ($item === '.' || $item === '..') {
+                continue;
+            }
+            $alvo = $dir . DIRECTORY_SEPARATOR . $item;
+            if (is_dir($alvo)) {
+                pedidozap_excluir_pasta_recursiva($alvo);
+            } else {
+                @unlink($alvo);
+            }
+        }
+    }
+    @rmdir($dir);
+}
+
+/**
+ * Remove completamente uma loja (registro SaaS, documentos JSON/SQL, mídias e caches).
+ * Protege 'default' e 'loja-demonstracao-acheiaki' contra exclusão acidental.
+ */
+function pedidozap_excluir_loja($slug)
+{
+    $slug = strtolower(trim((string) $slug));
+    if ($slug === '' || !preg_match('/^[a-z0-9][a-z0-9_-]{0,63}$/', $slug)) {
+        return ['success' => false, 'message' => 'Slug de loja inválido.'];
+    }
+    if (in_array($slug, ['default', 'loja-demonstracao-acheiaki'], true)) {
+        return ['success' => false, 'message' => 'Não é permitido excluir a loja padrão ou a Loja Demonstração oficial.'];
+    }
+
+    $anterior = Database::getTenant();
+    $removidoReg = false;
+    try {
+        Database::setTenant('default');
+        $removidoReg = Database::mutate('tenants_registry.json', static function (&$registro) use ($slug) {
+            if (!is_array($registro) || !isset($registro[$slug])) {
+                return false;
+            }
+            unset($registro[$slug]);
+            return true;
+        });
+    } finally {
+        Database::setTenant($anterior);
+    }
+
+    if (function_exists('pz_pdo')) {
+        $pdo = pz_pdo();
+        if ($pdo instanceof PDO) {
+            $deletes = [
+                'DELETE FROM pz_kv_store WHERE tenant_slug = ?',
+                'DELETE FROM pz_tenants_index WHERE slug = ?',
+                'DELETE FROM pz_pedidos_mkt WHERE tenant_slug = ?',
+                'DELETE FROM pz_avaliacoes WHERE tenant_slug = ?',
+                'DELETE FROM pz_media_store WHERE tenant_slug = ?',
+                'DELETE FROM pz_orders_tx WHERE tenant_slug = ?',
+            ];
+            foreach ($deletes as $sql) {
+                try {
+                    $st = $pdo->prepare($sql);
+                    $st->execute([$slug]);
+                } catch (Throwable $e) {
+                    // tabela opcional pode ainda não existir
+                }
+            }
+        }
+    }
+
+    pedidozap_excluir_pasta_recursiva(__DIR__ . '/data/tenants/' . $slug);
+    pedidozap_excluir_pasta_recursiva(__DIR__ . '/assets/lojas/' . $slug);
+
+    if (function_exists('pz_cache_del')) {
+        pz_cache_del('pub_store_json_' . $slug);
+        pz_cache_del('mkt_lojas_all');
+        foreach (['config.json', 'cardapio.json', 'pedidos.json', 'avaliacoes.json', 'marketing.json', 'clientes.json', 'wpp_conversas.json', 'wpp_config.json', 'credenciais.json', 'funcionarios.json', 'saas_config.json'] as $doc) {
+            pz_cache_del('kv:' . $slug . ':' . $doc);
+        }
+    }
+
+    return [
+        'success' => true,
+        'removido_registro' => (bool) $removidoReg,
+        'message' => 'Loja removida permanentemente do sistema.',
+    ];
+}
+
 function pedidozap_fmt_brl($valor)
 {
     return 'R$ ' . number_format((float) $valor, 2, ',', '.');

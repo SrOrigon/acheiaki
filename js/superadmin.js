@@ -49,13 +49,13 @@
             return '<tr>'
                 + '<td><strong>' + escapar(loja.nome_empresa) + '</strong><br><code>' + escapar(loja.slug) + '</code><br>'
                 + escapar(loja.nicho || '') + (loja.login ? '<br>Login: ' + escapar(loja.login) : '') + '</td>'
-                + '<td><strong>' + escapar(loja.plano || 'Essencial') + '</strong>' + (loja.ciclo_cobranca === 'anual' ? ' (anual)' : '')
+                + '<td><strong>' + escapar(loja.plano || 'Pro') + '</strong>' + (loja.ciclo_cobranca === 'anual' ? ' (anual)' : '')
                 + (loja.grupo_rede ? '<br><small>Rede: ' + escapar(loja.grupo_rede) + '</small>' : '')
                 + '<br>Venc.: ' + escapar(loja.vencimento || 'sem data')
                 + (loja.encargo_reativacao_ativo ? '<br><small style="color:#b91c1c;font-weight:700;">Reativação (+10%): ' + fmtBrl(loja.valor_total_cobrar) + '</small>' : '')
                 + '</td>'
                 + '<td><span class="pill ' + escapar(stEf) + '">' + escapar(rotuloStatusLoja(loja)) + '</span>'
-                + (loja.em_teste ? '<br>teste 7d' : '')
+                + (loja.em_teste ? '<br>teste 30d' : '')
                 + (loja.assinatura_status === 'authorized' ? '<br>💳 automática ativa' : '<br>⚡ ' + escapar(loja.modo_cobranca_preferido === 'recorrente' ? 'recorrente' : 'avulso'))
                 + (loja.ultimo_pagamento ? '<br>pago em ' + escapar(loja.ultimo_pagamento) : '') + '</td>'
                 + '<td class="acoes">'
@@ -68,6 +68,9 @@
                 + '<button type="button" class="sec" data-acao="senha" data-slug="' + escapar(loja.slug) + '">Nova senha</button>'
                 + '<button type="button" class="' + (stEf === 'bloqueado' ? 'sec' : 'perigo') + '" data-acao="bloquear" data-slug="' + escapar(loja.slug) + '">'
                 + (stEf === 'bloqueado' ? 'Reativar por 30 dias' : 'Bloquear') + '</button>'
+                + (loja.slug !== 'default' && loja.slug !== 'loja-demonstracao-acheiaki'
+                    ? '<button type="button" class="perigo" data-acao="excluir" data-slug="' + escapar(loja.slug) + '" style="background:#7f1d1d;">🗑️ Excluir</button>'
+                    : '')
                 + '</td></tr>';
         }).join('') || '<tr><td colspan="4">Nenhuma loja neste filtro.</td></tr>';
     }
@@ -516,9 +519,9 @@
             return;
         }
         if (botao.dataset.acao === 'plano') {
-            const novoP = prompt('Informe o novo plano para ' + loja.nome_empresa + ':\nessencial | pro | enterprise', loja.plano_slug || 'pro');
+            const novoP = prompt('Informe o novo plano para ' + loja.nome_empresa + ':\nstart | pro | scale', loja.plano_slug || 'pro');
             if (!novoP) return;
-            const novoGrupo = novoP.trim().toLowerCase() === 'enterprise'
+            const novoGrupo = novoP.trim().toLowerCase() === 'scale'
                 ? (prompt('Identificador do Grupo de Rede (deixe igual em todas as filiais desta empresa):', loja.grupo_rede || loja.slug) || '')
                 : (loja.grupo_rede || '');
             api({ acao: 'atualizar', slug: slug, plano: novoP.trim().toLowerCase(), grupo_rede: novoGrupo.trim() }).then((data) => {
@@ -561,6 +564,22 @@
                 if (data.success) {
                     lojas = data.lojas || lojas;
                     desenhar();
+                }
+            });
+            return;
+        }
+        if (botao.dataset.acao === 'excluir') {
+            const nomeEx = loja.nome_empresa || slug;
+            if (!confirm('ATENÇÃO: Excluir permanentemente a loja "' + nomeEx + '" (' + slug + ') e todos os seus pedidos, cardápio e cadastro? Esta ação não pode ser desfeita.')) {
+                return;
+            }
+            api({ acao: 'excluir', slug: slug }).then((data) => {
+                if (data.success) {
+                    lojas = data.lojas || lojas.filter((l) => l.slug !== slug);
+                    desenhar();
+                    alert(data.message || 'Loja removida com sucesso.');
+                } else {
+                    alert(data.message || 'Não foi possível excluir a loja.');
                 }
             });
         }

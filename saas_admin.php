@@ -125,6 +125,22 @@ if ($acao === 'atualizar') {
     exit;
 }
 
+if ($acao === 'excluir') {
+    $slug = strtolower(trim((string) ($body['slug'] ?? '')));
+    $resEx = pedidozap_excluir_loja($slug);
+    if (empty($resEx['success'])) {
+        http_response_code(400);
+        echo json_encode($resEx, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    echo json_encode([
+        'success' => true,
+        'message' => $resEx['message'] ?? 'Loja removida.',
+        'lojas' => pedidozap_resumo_lojas(),
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($acao === 'redefinir_senha') {
     $slug = strtolower(trim((string) ($body['slug'] ?? '')));
     $nova = (string) ($body['senha'] ?? '');
