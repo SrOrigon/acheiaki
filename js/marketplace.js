@@ -2505,6 +2505,14 @@
         renderizarCategoriasIa(null, []);
         inicializarGoogleLogin();
         const qs = new URLSearchParams(window.location.search);
+        const qUrl = (qs.get('q') || '').trim();
+        if (qUrl && $('mkt-busca')) {
+            $('mkt-busca').value = qUrl;
+        }
+        const nichoUrl = (qs.get('nicho') || '').trim().toLowerCase();
+        if (nichoUrl) {
+            STATE.nichoAtivo = nichoUrl;
+        }
         const abaUrl = qs.get('tab');
         if (['descobrir', 'favoritos', 'pedidos', 'conta'].includes(abaUrl)) {
             trocarAba(abaUrl);

@@ -70,6 +70,14 @@ foreach ($bloqueados as $re) {
 // Páginas operacionais/privadas nunca devem ser indexadas ou arquivadas por buscadores
 if (preg_match('#^(?:/loja/[a-zA-Z0-9_-]+)?/(admin|superadmin|painel|cozinha|motoboy|rastreio|atendimento|tutorial)\.html$#i', $decodedPath)) {
     header('X-Robots-Tag: noindex, nofollow, noarchive');
+} elseif (preg_match('#^/data\.csv$#i', $decodedPath)) {
+    header('X-Robots-Tag: noindex, nofollow, noarchive');
+} elseif (preg_match('#^/loja/[a-zA-Z0-9_-]+/(categoria|hamburgueres|porcoes|bebidas|combos|acai)\.html$#i', $decodedPath)) {
+    header('X-Robots-Tag: noindex, follow');
+} elseif (preg_match('#^/(categoria|hamburgueres|porcoes|bebidas|combos|acai)\.html$#i', $decodedPath) && empty($_GET['tenant']) && empty($_GET['loja'])) {
+    header('X-Robots-Tag: noindex, follow');
+} elseif ($decodedPath === '/index.html' && empty($_GET['tenant']) && empty($_GET['loja']) && empty($_GET['canal'])) {
+    header('X-Robots-Tag: noindex, follow');
 }
 
 // Sitemap e Robots dinâmicos para Google Search Console (funciona em qualquer domínio)
@@ -82,8 +90,8 @@ if ($decodedPath === '/robots.txt') {
     return true;
 }
 
-// Helper leve para injetar SEO, Open Graph dinâmico (por domínio e por loja) e dados da plataforma
-$akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = null) {
+// Helper leve para injetar SEO, Open Graph dinâmico (por domínio e por loja), JSON-LD e SSR para Googlebot
+$akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = null, bool $injectBaseRoot = false) {
     $html = @file_get_contents($filePath);
     if ($html === false) {
         http_response_code(404);
@@ -101,15 +109,15 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
         $host = preg_replace('/[^a-zA-Z0-9.\-:]/', '', trim((string) $rawHost));
         $domOficial = preg_replace('/[^a-zA-Z0-9.\-:]/', '', trim((string) ($saas['dominio_base'] ?? '')));
 
-        // Redirecionamento limpo de *.up.railway.app para o domínio oficial quando configurado
-        if ($domOficial !== '' && stripos($domOficial, 'up.railway.app') === false && stripos($host, '.up.railway.app') !== false) {
+        // Redirecionamento limpo de *.up.railway.app ou www para o domínio oficial quando configurado
+        if ($domOficial !== '' && stripos($domOficial, 'up.railway.app') === false && (stripos($host, '.up.railway.app') !== false || strcasecmp($host, 'www.' . $domOficial) === 0)) {
             $reqUri = $_SERVER['REQUEST_URI'] ?? '/';
             header('Location: https://' . $domOficial . $reqUri, true, 301);
             return;
         }
 
         if ($host === '') {
-            $host = $domOficial !== '' ? $domOficial : 'localhost';
+            $host = $domOficial !== '' ? $domOficial : 'acheiakionline.com';
         }
         $isLocal = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/i', $host) === 1;
         $https = (!$isLocal)
@@ -118,27 +126,129 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
             || (($_SERVER['SERVER_PORT'] ?? '') === '443');
         $baseUrl = ($https ? 'https' : 'http') . '://' . $host;
         $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-        $fullUrl = $baseUrl . $reqPath;
+        $baseFile = strtolower(basename($filePath));
+
+        // Canonical consolidado (elimina duplicidade / vs /marketplace.html e /loja/{slug} vs /{slug} vs /loja/{slug}/index.html)
+        if ($tenantSlug !== null && $tenantSlug !== '') {
+            $canonicalUrl = $baseUrl . '/loja/' . rawurlencode($tenantSlug) . '/';
+        } elseif ($reqPath === '/marketplace.html') {
+            $canonicalUrl = $baseUrl . '/';
+        } else {
+            $canonicalUrl = $baseUrl . $reqPath;
+        }
+
+        if ($injectBaseRoot && $tenantSlug !== null && $tenantSlug !== '') {
+            $inj = "<head>\n<base href=\"/\">\n<script>window.__PZ_TENANT_SLUG__=" . json_encode($tenantSlug) . ";</script>";
+            $html = preg_replace('/<head>/i', $inj, $html, 1) ?? $html;
+        }
+
+        // Corrige referências legadas de imagem/domínio caso existam no template
+        $html = str_replace(
+            ['https://acheiaki-production.up.railway.app/', 'https://acheiaki-production.up.railway.app', '/assets/images/acheiaki-hero.jpg'],
+            [$baseUrl . '/', $baseUrl, '/assets/images/hero-marketplace.jpg'],
+            $html
+        );
+
+        // Raiz de templates (/index.html ou categoria sem ?tenant=) nunca deve ser indexada com placeholders
+        if ($tenantSlug === null && in_array($baseFile, ['index.html', 'categoria.html', 'hamburgueres.html', 'porcoes.html', 'bebidas.html', 'combos.html', 'acai.html'], true) && empty($_GET['tenant']) && empty($_GET['loja'])) {
+            $html = preg_replace('/(<meta[^>]+name=["\']robots["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1noindex, follow$2', $html, 1) ?? $html;
+        }
 
         // Expande URLs relativas de og:url, og:image, twitter:image e canonical para o domínio ativo
-        $html = preg_replace_callback('/(<meta[^>]+property=["\']og:url["\'][^>]+content=["\'])([^"\']*)(["\'])/i', static function ($m) use ($fullUrl) {
-            return $m[1] . htmlspecialchars($fullUrl, ENT_QUOTES, 'UTF-8') . $m[3];
+        $html = preg_replace_callback('/(<meta[^>]+property=["\']og:url["\'][^>]+content=["\'])([^"\']*)(["\'])/i', static function ($m) use ($canonicalUrl) {
+            return $m[1] . htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . $m[3];
         }, $html) ?? $html;
-        $html = preg_replace_callback('/(<meta[^>]+name=["\']twitter:url["\'][^>]+content=["\'])([^"\']*)(["\'])/i', static function ($m) use ($fullUrl) {
-            return $m[1] . htmlspecialchars($fullUrl, ENT_QUOTES, 'UTF-8') . $m[3];
+        $html = preg_replace_callback('/(<meta[^>]+name=["\']twitter:url["\'][^>]+content=["\'])([^"\']*)(["\'])/i', static function ($m) use ($canonicalUrl) {
+            return $m[1] . htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . $m[3];
         }, $html) ?? $html;
-        $html = preg_replace_callback('/(<link[^>]+rel=["\']canonical["\'][^>]+href=["\'])([^"\']*)(["\'])/i', static function ($m) use ($fullUrl) {
-            return $m[1] . htmlspecialchars($fullUrl, ENT_QUOTES, 'UTF-8') . $m[3];
+        $html = preg_replace_callback('/(<link[^>]+rel=["\']canonical["\'][^>]+href=["\'])([^"\']*)(["\'])/i', static function ($m) use ($canonicalUrl) {
+            return $m[1] . htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . $m[3];
         }, $html) ?? $html;
         $html = preg_replace_callback('/(<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]+content=["\'])(\/[^"\']*)(["\'])/i', static function ($m) use ($baseUrl) {
             return $m[1] . htmlspecialchars($baseUrl . $m[2], ENT_QUOTES, 'UTF-8') . $m[3];
         }, $html) ?? $html;
 
-        // SSR dinâmico de Open Graph / Twitter Cards para páginas individuais de loja (/loja/{slug}/)
+        // SSR dinâmico de lojas e cidades no Marketplace (/ e /marketplace.html) para indexação Googlebot
+        if ($tenantSlug === null && $baseFile === 'marketplace.html' && strpos($html, '<!--AKI_SSR_LOJAS_START-->') !== false) {
+            try {
+                require_once __DIR__ . '/territorio_lib.php';
+                $appEnvMkt = strtolower(trim((string) (function_exists('pz_db_env_val') ? pz_db_env_val('APP_ENV') : (getenv('APP_ENV') ?: ''))));
+                $flagOcultarDemo = trim((string) (function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_OCULTAR_DEMO_VITRINE') : (getenv('ACHEIAKI_OCULTAR_DEMO_VITRINE') ?: '')));
+                $ocultarDemoVitrine = ($flagOcultarDemo === '1' || $appEnvMkt === 'production');
+                if (!$ocultarDemoVitrine && is_file(__DIR__ . '/demo_seed_lib.php')) {
+                    require_once __DIR__ . '/demo_seed_lib.php';
+                    pedidozap_garantir_loja_demo();
+                }
+                $lojasMktSsr = pz_territorio_coletar_lojas();
+                $ssrCardsHtml = '';
+                $ssrCidades = [];
+                $ssrLdItems = [];
+                $posMkt = 1;
+                foreach ($lojasMktSsr as $lm) {
+                    $slM = (string) ($lm['slug'] ?? '');
+                    if ($slM === '' || $slM === 'default') continue;
+                    $nmM = (string) ($lm['nome'] ?? $slM);
+                    $cidM = trim((string) ($lm['cidade'] ?? ''));
+                    $baiM = trim((string) ($lm['bairro'] ?? ''));
+                    $urlLojaAbs = $baseUrl . '/loja/' . rawurlencode($slM) . '/';
+                    $locLabel = implode(' · ', array_filter([$baiM, $cidM]));
+                    if ($cidM !== '') {
+                        $cSlugM = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $cidM) ?: $cidM), '-'));
+                        if ($cSlugM !== '') {
+                            $ssrCidades[$cSlugM] = $cidM;
+                        }
+                    }
+                    $stTxt = !empty($lm['aberto']) ? 'Aberta agora' : 'Ver catálogo';
+                    $ssrCardsHtml .= '<article class="mkt-card"><div class="mkt-card-body">'
+                        . '<h3><a href="/loja/' . htmlspecialchars(rawurlencode($slM), ENT_QUOTES, 'UTF-8') . '/" style="color:inherit;text-decoration:none;">' . htmlspecialchars($nmM, ENT_QUOTES, 'UTF-8') . '</a></h3>'
+                        . ($locLabel !== '' ? '<p style="margin:4px 0;color:#475569;">' . htmlspecialchars($locLabel, ENT_QUOTES, 'UTF-8') . ' · ' . $stTxt . '</p>' : '')
+                        . '<a class="mkt-btn-go" href="/loja/' . htmlspecialchars(rawurlencode($slM), ENT_QUOTES, 'UTF-8') . '/">Ver catálogo e pedir</a>'
+                        . '</div></article>';
+                    $ssrLdItems[] = [
+                        '@type' => 'ListItem',
+                        'position' => $posMkt++,
+                        'url' => $urlLojaAbs,
+                        'name' => $nmM,
+                    ];
+                }
+                if ($ssrCardsHtml !== '') {
+                    $html = preg_replace('/<!--AKI_SSR_LOJAS_START-->.*?<!--AKI_SSR_LOJAS_END-->/s', $ssrCardsHtml, $html, 1) ?? $html;
+                }
+                if (!empty($ssrCidades) && strpos($html, '<!--AKI_SSR_CIDADES_SLOT-->') !== false) {
+                    $cLinks = '';
+                    foreach ($ssrCidades as $cS => $cN) {
+                        $cLinks .= '<a href="/cidade/' . htmlspecialchars(rawurlencode($cS), ENT_QUOTES, 'UTF-8') . '" style="display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;background:#FFFFFF;border:1px solid #CBD5E1;color:#0F172A;font-weight:600;font-size:0.9rem;text-decoration:none;">Lojas em ' . htmlspecialchars($cN, ENT_QUOTES, 'UTF-8') . '</a>';
+                    }
+                    $cSection = '<section class="mkt-secao" aria-label="Cidades atendidas pelo AcheIAki"><div class="mkt-sec-head"><h2>Cidades e bairros no AcheIAki</h2><span class="mkt-sec-sub">Explore lojas locais sem comissão</span></div><div style="display:flex;gap:10px;flex-wrap:wrap;">' . $cLinks . '</div></section>';
+                    $html = str_replace('<!--AKI_SSR_CIDADES_SLOT-->', $cSection, $html);
+                }
+                if (!empty($ssrLdItems)) {
+                    $ldMktScript = '<script type="application/ld+json">' . json_encode([
+                        '@context' => 'https://schema.org',
+                        '@type' => 'ItemList',
+                        'name' => 'Lojas e estabelecimentos no AcheIAki',
+                        'itemListElement' => array_slice($ssrLdItems, 0, 30),
+                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "</script>\n</head>";
+                    $html = preg_replace('/<\/head>/i', $ldMktScript, $html, 1) ?? $html;
+                }
+            } catch (Throwable $eMktSsr) {
+                // fallback preserva HTML estático
+            }
+        }
+
+        // SSR dinâmico de Open Graph / Twitter Cards / H1 / Catálogo / JSON-LD para páginas individuais de loja (/loja/{slug}/)
         if ($tenantSlug !== null && $tenantSlug !== '') {
             $antT = Database::getTenant();
             Database::setTenant($tenantSlug);
-            $cfgLoja = Database::read('config.json');
+            $cfgLoja = Database::readStrict('config.json');
+            if (empty($cfgLoja)) {
+                $cfgLoja = Database::read('config.json');
+            }
+            $cardLoja = Database::readStrict('cardapio.json');
+            if (!is_array($cardLoja)) {
+                $cardLoja = Database::read('cardapio.json');
+            }
+            $avLoja = Database::read('avaliacoes.json');
             Database::setTenant($antT);
             $reg = pedidozap_ler_registro();
             $metaLoja = is_array($reg[$tenantSlug] ?? null) ? $reg[$tenantSlug] : [];
@@ -149,15 +259,22 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
                 $nomeLoja = ucwords(str_replace(['-', '_'], ' ', $tenantSlug)) . ' — AcheIAki';
             }
             $slogan = trim((string) ($cfgLoja['SLOGAN'] ?? $cfgLoja['slogan'] ?? $metaLoja['slogan'] ?? ''));
-            $descLoja = $slogan !== ''
-                ? $slogan . ' · Peça direto pelo AcheIAki, sem taxa extra.'
-                : 'Peça direto na ' . $nomeLoja . ' pelo AcheIAki — preço da loja, sem taxa extra.';
+            $descSeo = trim((string) ($cfgLoja['DESCRICAO_SEO'] ?? ''));
+            $descLoja = $descSeo !== ''
+                ? $descSeo
+                : ($slogan !== ''
+                    ? $slogan . ' · Peça direto pelo AcheIAki, sem taxa extra.'
+                    : 'Peça direto na ' . $nomeLoja . ' pelo AcheIAki — preço da loja, sem taxa extra.');
 
-            $imgLoja = trim((string) ($cfgLoja['HERO_IMG'] ?? $cfgLoja['LOGO_URL'] ?? $metaLoja['logo_url'] ?? ''));
-            if ($imgLoja === '') {
-                $imgLoja = $baseUrl . '/assets/images/acheiaki-hero.jpg';
+            $imgLoja = trim((string) ($cfgLoja['IDENTIDADE']['HERO'] ?? $cfgLoja['HERO_IMG'] ?? $cfgLoja['IDENTIDADE']['LOGO'] ?? $cfgLoja['LOGO_URL'] ?? $metaLoja['logo_url'] ?? ''));
+            if ($imgLoja === '' || stripos($imgLoja, 'placeholder') !== false) {
+                $imgLoja = $baseUrl . '/assets/images/hero-marketplace.jpg';
             } elseif (strpos($imgLoja, 'http') !== 0) {
                 $imgLoja = $baseUrl . '/' . ltrim($imgLoja, '/');
+            }
+            $logoLoja = trim((string) ($cfgLoja['IDENTIDADE']['LOGO'] ?? $cfgLoja['LOGO_URL'] ?? $metaLoja['logo_url'] ?? ''));
+            if ($logoLoja !== '' && strpos($logoLoja, 'http') !== 0) {
+                $logoLoja = $baseUrl . '/' . ltrim($logoLoja, '/');
             }
 
             $nEsc = htmlspecialchars($nomeLoja, ENT_QUOTES, 'UTF-8');
@@ -166,6 +283,7 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
 
             $html = preg_replace('/<title>.*?<\/title>/is', '<title>' . $nEsc . ' — Peça direto</title>', $html, 1) ?? $html;
             $html = preg_replace('/(<meta[^>]+name=["\']description["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $dEsc . '$2', $html, 1) ?? $html;
+            $html = preg_replace('/(<meta[^>]+name=["\']author["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $nEsc . '$2', $html, 1) ?? $html;
             $html = preg_replace('/(<meta[^>]+property=["\']og:title["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $nEsc . '$2', $html, 1) ?? $html;
             $html = preg_replace('/(<meta[^>]+property=["\']og:site_name["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $nEsc . '$2', $html, 1) ?? $html;
             $html = preg_replace('/(<meta[^>]+property=["\']og:description["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $dEsc . '$2', $html, 1) ?? $html;
@@ -173,6 +291,112 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
             $html = preg_replace('/(<meta[^>]+name=["\']twitter:title["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $nEsc . '$2', $html, 1) ?? $html;
             $html = preg_replace('/(<meta[^>]+name=["\']twitter:description["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $dEsc . '$2', $html, 1) ?? $html;
             $html = preg_replace('/(<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1' . $iEsc . '$2', $html, 1) ?? $html;
+
+            if ($baseFile === 'index.html') {
+                $heroTitulo = trim((string) ($cfgLoja['TEXTOS']['HERO_TITULO'] ?? '')) ?: $nomeLoja;
+                $heroSub = trim((string) ($cfgLoja['TEXTOS']['HERO_SUBTITULO'] ?? '')) ?: ($slogan !== '' ? $slogan : 'Escolha seus favoritos e peça agora.');
+                $html = str_replace(
+                    ['<h1 data-bind="nome">Nome da Sua Loja</h1>', '<h4 data-bind="nome">Nome da Sua Loja</h4>', 'alt="Nome da Sua Loja Logo"', '<h2 data-bind="hero-titulo">Bem-vindo à sua loja</h2>', '<p data-bind="hero-subtitulo">Escolha seus favoritos e peça agora.</p>'],
+                    ['<h1 data-bind="nome">' . $nEsc . '</h1>', '<h4 data-bind="nome">' . $nEsc . '</h4>', 'alt="' . $nEsc . ' Logo"', '<h2 data-bind="hero-titulo">' . htmlspecialchars($heroTitulo, ENT_QUOTES, 'UTF-8') . '</h2>', '<p data-bind="hero-subtitulo">' . htmlspecialchars($heroSub, ENT_QUOTES, 'UTF-8') . '</p>'],
+                    $html
+                );
+
+                // Extrai itens ativos do catálogo para SEO SSR (#lista-mais-pedidos, limpo pelo JS ao hidratar) e JSON-LD
+                $itensSeo = [];
+                $ssrProdHtml = '';
+                if (is_array($cardLoja)) {
+                    foreach ($cardLoja as $catItens) {
+                        if (!is_array($catItens)) continue;
+                        foreach ($catItens as $it) {
+                            if (!is_array($it) || (($it['ativo'] ?? true) === false)) continue;
+                            $nmIt = trim((string) ($it['nome'] ?? ''));
+                            if ($nmIt === '') continue;
+                            $itensSeo[] = $it;
+                            if (count($itensSeo) <= 12) {
+                                $pIt = number_format((float) ($it['preco'] ?? 0), 2, ',', '.');
+                                $dIt = trim((string) ($it['descricao'] ?? ''));
+                                $ssrProdHtml .= '<article class="item-card"><div class="item-info"><h3>' . htmlspecialchars($nmIt, ENT_QUOTES, 'UTF-8') . '</h3>'
+                                    . ($dIt !== '' ? '<p>' . htmlspecialchars($dIt, ENT_QUOTES, 'UTF-8') . '</p>' : '')
+                                    . '<div class="item-preco">R$ ' . $pIt . '</div></div></article>';
+                            }
+                            if (count($itensSeo) >= 30) break 2;
+                        }
+                    }
+                }
+                if ($ssrProdHtml !== '') {
+                    $html = str_replace('<div id="lista-mais-pedidos" class="lista-produtos-destaque"></div>', '<div id="lista-mais-pedidos" class="lista-produtos-destaque">' . $ssrProdHtml . '</div>', $html);
+                }
+
+                // JSON-LD completo da loja para Google Rich Results
+                $end = is_array($cfgLoja['ENDERECO'] ?? null) ? $cfgLoja['ENDERECO'] : [];
+                $cidadeLoja = trim((string) ($end['cidade'] ?? $metaLoja['cidade'] ?? ''));
+                $nichoLoja = strtolower(trim((string) ($cfgLoja['NICHO'] ?? $metaLoja['nicho'] ?? '')));
+                $ehFood = in_array($nichoLoja, ['lanchonete', 'pizzaria', 'marmitaria', 'pensao', 'acai', 'confeitaria'], true);
+                $ldStore = [
+                    '@type' => $ehFood ? 'Restaurant' : 'LocalBusiness',
+                    'name' => $nomeLoja,
+                    'description' => $descLoja,
+                    'url' => $canonicalUrl,
+                    'image' => $imgLoja,
+                    'priceRange' => '$$',
+                ];
+                if ($logoLoja !== '') $ldStore['logo'] = $logoLoja;
+                $wpp = preg_replace('/\D/', '', (string) ($cfgLoja['WHATSAPP_NUMBER'] ?? ''));
+                if ($wpp !== '') $ldStore['telephone'] = '+' . $wpp;
+                if (!empty($end['rua']) || $cidadeLoja !== '') {
+                    $ldStore['address'] = [
+                        '@type' => 'PostalAddress',
+                        'streetAddress' => trim(implode(', ', array_filter([$end['rua'] ?? '', $end['numero'] ?? '', $end['bairro'] ?? '']))),
+                        'addressLocality' => $cidadeLoja,
+                        'addressRegion' => (string) ($end['estado'] ?? $metaLoja['estado'] ?? ''),
+                        'postalCode' => (string) ($end['cep'] ?? ''),
+                        'addressCountry' => 'BR',
+                    ];
+                }
+                $notas = [];
+                foreach (array_merge(is_array($cfgLoja['AVALIACOES'] ?? null) ? $cfgLoja['AVALIACOES'] : [], is_array($avLoja) ? $avLoja : []) as $av) {
+                    if (is_array($av) && isset($av['estrelas']) && (float) $av['estrelas'] >= 1 && (float) $av['estrelas'] <= 5) {
+                        $notas[] = (float) $av['estrelas'];
+                    }
+                }
+                if (count($notas) > 0) {
+                    $ldStore['aggregateRating'] = [
+                        '@type' => 'AggregateRating',
+                        'ratingValue' => round(array_sum($notas) / count($notas), 1),
+                        'reviewCount' => count($notas),
+                    ];
+                }
+                if (!empty($itensSeo)) {
+                    $listEls = [];
+                    foreach ($itensSeo as $it) {
+                        $listEls[] = [
+                            '@type' => 'Product',
+                            'name' => (string) $it['nome'],
+                            'description' => (string) ($it['descricao'] ?? ''),
+                            'offers' => [
+                                '@type' => 'Offer',
+                                'price' => number_format((float) ($it['preco'] ?? 0), 2, '.', ''),
+                                'priceCurrency' => 'BRL',
+                                'availability' => 'https://schema.org/InStock',
+                            ],
+                        ];
+                    }
+                    $ldStore['mainEntity'] = ['@type' => 'ItemList', 'name' => 'Catálogo', 'itemListElement' => $listEls];
+                }
+                $bcItems = [['@type' => 'ListItem', 'position' => 1, 'name' => 'AcheIAki', 'item' => $baseUrl . '/']];
+                if ($cidadeLoja !== '') {
+                    $cidSlugLd = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $cidadeLoja) ?: $cidadeLoja), '-'));
+                    if ($cidSlugLd !== '') {
+                        $bcItems[] = ['@type' => 'ListItem', 'position' => 2, 'name' => $cidadeLoja, 'item' => $baseUrl . '/cidade/' . rawurlencode($cidSlugLd)];
+                    }
+                }
+                $bcItems[] = ['@type' => 'ListItem', 'position' => count($bcItems) + 1, 'name' => $nomeLoja, 'item' => $canonicalUrl];
+                $ldStoreScript = '<script id="seo-jsonld" type="application/ld+json">' . json_encode([
+                    '@context' => 'https://schema.org',
+                    '@graph' => [$ldStore, ['@type' => 'BreadcrumbList', 'itemListElement' => $bcItems]],
+                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "</script>\n</head>";
+                $html = preg_replace('/<\/head>/i', $ldStoreScript, $html, 1) ?? $html;
+            }
         }
 
         $gsc = trim((string) ($saas['google_site_verification'] ?? ''));
@@ -180,7 +404,7 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
             $meta = '<meta name="google-site-verification" content="' . htmlspecialchars($gsc, ENT_QUOTES, 'UTF-8') . '">' . "\n</head>";
             $html = preg_replace('/<\/head>/i', $meta, $html, 1) ?? $html;
         }
-        $dpo = trim((string) ($saas['dpo_email'] ?? '')) ?: 'privacidade@acheiaki.com.br';
+        $dpo = trim((string) ($saas['dpo_email'] ?? '')) ?: 'privacidade@acheiakionline.com';
         $cnpjPlat = trim((string) ($saas['cnpj_plataforma'] ?? ''));
         $nomePlat = trim((string) ($saas['nome_plataforma'] ?? '')) ?: 'AcheIAki';
         $zapPlat = preg_replace('/\D/', '', (string) ($saas['suporte_whatsapp'] ?? ''));
@@ -219,6 +443,15 @@ if (preg_match('#^/cidade/([a-z0-9-]+)/?$#i', $decodedPath, $mCidade)) {
     require_once __DIR__ . '/tenant_init.php';
     require_once __DIR__ . '/saas_lib.php';
     require_once __DIR__ . '/territorio_lib.php';
+    $saasCidade = pedidozap_saas_config();
+    $rawHostCid = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? '';
+    if (strpos($rawHostCid, ',') !== false) $rawHostCid = trim(explode(',', $rawHostCid)[0]);
+    $hostCid = preg_replace('/[^a-zA-Z0-9.\-:]/', '', trim((string) $rawHostCid));
+    $domCidCfg = preg_replace('/[^a-zA-Z0-9.\-:]/', '', trim((string) ($saasCidade['dominio_base'] ?? '')));
+    if ($domCidCfg !== '' && stripos($domCidCfg, 'up.railway.app') === false && (stripos($hostCid, '.up.railway.app') !== false || strcasecmp($hostCid, 'www.' . $domCidCfg) === 0)) {
+        header('Location: https://' . $domCidCfg . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+        return true;
+    }
     $slugCidade = strtolower($mCidade[1]);
     $todasLojas = pz_territorio_coletar_lojas();
     $lojasCidade = [];
@@ -232,21 +465,54 @@ if (preg_match('#^/cidade/([a-z0-9-]+)/?$#i', $decodedPath, $mCidade)) {
             $lojasCidade[] = $l;
         }
     }
-    $saasCidade = pedidozap_saas_config();
-    $domCid = trim((string) ($saasCidade['dominio_base'] ?? '')) ?: preg_replace('/[^a-zA-Z0-9.\-:]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'acheiakionline.com'));
-    $ogImgCid = 'https://' . $domCid . '/assets/images/acheiaki-hero.jpg';
+    $domCid = $hostCid ?: ($domCidCfg ?: 'acheiakionline.com');
+    $baseCid = ((preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/i', $domCid) === 1 && empty($_SERVER['HTTPS'])) ? 'http' : 'https') . '://' . $domCid;
+    $urlCid = $baseCid . '/cidade/' . rawurlencode($slugCidade);
+    $ogImgCid = $baseCid . '/assets/images/hero-marketplace.jpg';
     header('Content-Type: text/html; charset=utf-8');
     $cidEsc = htmlspecialchars($nomeCidade, ENT_QUOTES, 'UTF-8');
+    $uEsc = htmlspecialchars($urlCid, ENT_QUOTES, 'UTF-8');
+    $gscCid = trim((string) ($saasCidade['google_site_verification'] ?? ''));
+    if (empty($lojasCidade)) {
+        http_response_code(404);
+        header('X-Robots-Tag: noindex, follow');
+    } else {
+        http_response_code(200);
+        header('X-Robots-Tag: all');
+    }
     echo "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">";
     echo "<title>Lojas, Serviços e Comida em {$cidEsc} | AcheIAki Taxa Zero</title>";
     echo "<meta name=\"description\" content=\"Peça direto de mercados, farmácias, pet shops, lojas e restaurantes em {$cidEsc}. Sem comissão para a loja, preço de balcão pra você.\">";
+    echo empty($lojasCidade) ? "<meta name=\"robots\" content=\"noindex, follow\">" : "<meta name=\"robots\" content=\"index, follow, max-image-preview:large\"><link rel=\"canonical\" href=\"{$uEsc}\"><link rel=\"alternate\" hreflang=\"pt-BR\" href=\"{$uEsc}\">";
+    echo "<meta property=\"og:type\" content=\"website\"><meta property=\"og:locale\" content=\"pt_BR\"><meta property=\"og:site_name\" content=\"AcheIAki\"><meta property=\"og:url\" content=\"{$uEsc}\">";
     echo "<meta property=\"og:title\" content=\"AcheIAki em {$cidEsc} — Lojas e Comida direto da loja\">";
+    echo "<meta property=\"og:description\" content=\"Peça direto de estabelecimentos em {$cidEsc} sem taxa extra.\">";
     echo "<meta property=\"og:image\" content=\"" . htmlspecialchars($ogImgCid, ENT_QUOTES, 'UTF-8') . "\">";
-    echo "<link rel=\"stylesheet\" href=\"/css/acheiaki-design.css\"><link rel=\"stylesheet\" href=\"/css/marketplace.css\"></head>";
+    echo "<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"AcheIAki em {$cidEsc}\"><meta name=\"twitter:image\" content=\"" . htmlspecialchars($ogImgCid, ENT_QUOTES, 'UTF-8') . "\">";
+    if ($gscCid !== '') {
+        echo '<meta name="google-site-verification" content="' . htmlspecialchars($gscCid, ENT_QUOTES, 'UTF-8') . '">';
+    }
+    if (!empty($lojasCidade)) {
+        $ldCidItems = [];
+        foreach ($lojasCidade as $idx => $lc) {
+            $ldCidItems[] = ['@type' => 'ListItem', 'position' => $idx + 1, 'name' => (string) $lc['nome'], 'url' => $baseCid . '/' . ltrim((string) $lc['url_loja'], '/')];
+        }
+        echo '<script type="application/ld+json">' . json_encode([
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                ['@type' => 'CollectionPage', 'name' => 'Lojas em ' . $nomeCidade, 'url' => $urlCid, 'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => $ldCidItems]],
+                ['@type' => 'BreadcrumbList', 'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'AcheIAki', 'item' => $baseCid . '/'],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => $nomeCidade, 'item' => $urlCid],
+                ]],
+            ],
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>';
+    }
+    echo "<link rel=\"icon\" type=\"image/svg+xml\" href=\"/assets/images/acheiaki-logo.svg\"><link rel=\"stylesheet\" href=\"/css/acheiaki-design.css\"><link rel=\"stylesheet\" href=\"/css/marketplace.css\"></head>";
     echo "<body class=\"mkt-body\"><main class=\"mkt-main\" style=\"padding:24px 16px;\">";
-    echo "<a href=\"/marketplace.html\" style=\"color:#c2410c;font-weight:700;text-decoration:none;\">← Voltar para o AcheIAki</a>";
+    echo "<a href=\"/\" style=\"color:#4F46E5;font-weight:700;text-decoration:none;\">← Voltar para o AcheIAki</a>";
     echo "<h1 style=\"margin:12px 0 6px;\">Lojas, Serviços e Comida em {$cidEsc}</h1>";
-    echo "<p style=\"color:#4b5563;margin:0 0 20px;\">Sem comissão para a loja, preço de balcão pra você. A taxa de entrega é definida por cada loja.</p>";
+    echo "<p style=\"color:#475569;margin:0 0 20px;\">Sem comissão para a loja, preço de balcão pra você. A taxa de entrega é definida por cada loja.</p>";
     if (empty($lojasCidade)) {
         echo "<div class=\"aki-empty-state\"><h3>Ainda não temos lojas cadastradas em {$cidEsc}</h3><p>Indique uma loja do seu bairro ou cadastre a sua empresa com 30 dias grátis.</p><a class=\"mkt-btn-prim\" href=\"/cadastro.html?modo=cadastrar\">Cadastrar empresa em {$cidEsc}</a></div>";
     } else {
@@ -254,12 +520,13 @@ if (preg_match('#^/cidade/([a-z0-9-]+)/?$#i', $decodedPath, $mCidade)) {
         foreach ($lojasCidade as $lc) {
             $n = htmlspecialchars((string) $lc['nome'], ENT_QUOTES, 'UTF-8');
             $b = htmlspecialchars((string) ($lc['bairro'] ?? ''), ENT_QUOTES, 'UTF-8');
-            $u = htmlspecialchars((string) $lc['url_loja'], ENT_QUOTES, 'UTF-8');
-            $st = !empty($lc['aberto']) ? 'Aberta agora' : 'Fechada';
+            $u = '/' . ltrim(htmlspecialchars((string) $lc['url_loja'], ENT_QUOTES, 'UTF-8'), '/');
+            $st = !empty($lc['aberto']) ? 'Aberta agora' : 'Ver catálogo';
             echo "<article class=\"mkt-card\"><div class=\"mkt-card-body\"><h3>{$n}</h3><p>{$b} · {$st}</p><a class=\"mkt-btn-go\" href=\"{$u}\">Ver catálogo e pedir</a></div></article>";
         }
         echo "</div>";
     }
+    echo "<footer style=\"margin-top:32px;padding-top:16px;border-top:1px solid #E2E8F0;display:flex;gap:14px;flex-wrap:wrap;font-size:0.9rem;\"><a href=\"/\">Marketplace</a><a href=\"/vender.html\">Para Lojistas</a><a href=\"/cadastro.html\">Cadastrar Loja</a><a href=\"/termos.html\">Termos de Uso</a><a href=\"/privacidade.html\">Privacidade</a></footer>";
     echo "</main></body></html>";
     return true;
 }
@@ -404,8 +671,15 @@ if (preg_match('#^/loja/([a-zA-Z0-9_-]+)/([A-Za-z0-9_-]+\.php)$#i', $decodedPath
 if (preg_match('#^/loja/([a-zA-Z0-9_-]+)(?:/([A-Za-z0-9_-]+\.html)?)?$#i', $decodedPath, $m)) {
     $slugLojaRota = strtolower((string) $m[1]);
     $htmlName = !empty($m[2]) ? $m[2] : 'index.html';
+    $htmlLow = strtolower($htmlName);
+    if (in_array($htmlLow, ['marketplace.html', 'vender.html', 'cadastro.html', 'termos.html', 'privacidade.html'], true)) {
+        $destinoRoot = ($htmlLow === 'marketplace.html') ? '/' : '/' . $htmlLow;
+        $qsStr = !empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
+        header('Location: ' . $destinoRoot . $qsStr, true, 301);
+        return true;
+    }
     $paginasPublicasComprador = ['index.html', 'categoria.html', 'hamburgueres.html', 'porcoes.html', 'bebidas.html', 'combos.html', 'acai.html'];
-    if (in_array(strtolower($htmlName), $paginasPublicasComprador, true)) {
+    if (in_array($htmlLow, $paginasPublicasComprador, true)) {
         try {
             require_once __DIR__ . '/tenant_init.php';
             require_once __DIR__ . '/saas_lib.php';
@@ -423,7 +697,7 @@ if (preg_match('#^/loja/([a-zA-Z0-9_-]+)(?:/([A-Za-z0-9_-]+\.html)?)?$#i', $deco
                     . 'a.btn{display:inline-block;background:#e85d04;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px;}</style></head>'
                     . '<body><div class="box"><h1>Estabelecimento indisponível no momento</h1>'
                     . '<p>Esta loja não está recebendo pedidos no momento pelo AcheIAki. Veja outras opções abertas na sua região.</p>'
-                    . '<a class="btn" href="/marketplace.html">Explorar Marketplace AcheIAki</a></div></body></html>';
+                    . '<a class="btn" href="/">Explorar Marketplace AcheIAki</a></div></body></html>';
                 return true;
             }
         } catch (Throwable $eShadow) {
@@ -461,18 +735,12 @@ if (preg_match('#^/([a-zA-Z0-9_-]{2,64})/?$#', $decodedPath, $mCurto)) {
                 http_response_code(404);
                 header('X-Robots-Tag: noindex, nofollow, noarchive');
                 header('Content-Type: text/html; charset=utf-8');
-                echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Indisponível — AcheIAki</title></head><body style="margin:0;font-family:Inter,system-ui,sans-serif;background:#231915;color:#faf7f2;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center;"><div><h1>Estabelecimento indisponível no momento</h1><p><a href="/" style="color:#fb923c;">Voltar ao Marketplace AcheIAki</a></p></div></body></html>';
+                echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="robots" content="noindex,nofollow"><title>Indisponível — AcheIAki</title></head><body style="margin:0;font-family:Inter,system-ui,sans-serif;background:#231915;color:#faf7f2;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center;"><div><h1>Estabelecimento indisponível no momento</h1><p><a href="/" style="color:#fb923c;">Voltar ao Marketplace AcheIAki</a></p></div></body></html>';
                 return true;
             }
-            $htmlCurto = @file_get_contents(__DIR__ . '/index.html');
-            if ($htmlCurto !== false) {
-                $inj = "<head>\n<base href=\"/\">\n<script>window.__PZ_TENANT_SLUG__=" . json_encode($slugCurto) . ";</script>";
-                $htmlCurto = preg_replace('/<head>/i', $inj, $htmlCurto, 1) ?? $htmlCurto;
-                header('Cache-Control: no-cache, no-store, must-revalidate');
-                header('Content-Type: text/html; charset=utf-8');
-                echo $htmlCurto;
-                return true;
-            }
+            header('Cache-Control: no-cache, no-store, must-revalidate');
+            $akiServeHtmlWithSeo(__DIR__ . '/index.html', $slugCurto, true);
+            return true;
         }
     } catch (Throwable $eCurto) {
         // segue fluxo 404
@@ -480,6 +748,7 @@ if (preg_match('#^/([a-zA-Z0-9_-]{2,64})/?$#', $decodedPath, $mCurto)) {
 }
 
 http_response_code(404);
+header('X-Robots-Tag: noindex, nofollow');
 header('Content-Type: text/plain; charset=utf-8');
 echo 'Página não encontrada.';
 return true;

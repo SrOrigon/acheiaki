@@ -12,7 +12,7 @@ if (strpos($rawHost, ',') !== false) {
 $host = preg_replace('/[^a-zA-Z0-9.\-:]/', '', trim((string) $rawHost));
 if ($host === '') {
     $saas = pedidozap_saas_config();
-    $host = !empty($saas['dominio_base']) ? $saas['dominio_base'] : 'acheiaki.com.br';
+    $host = !empty($saas['dominio_base']) ? $saas['dominio_base'] : 'acheiakionline.com';
 }
 
 $isLocal = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/i', $host) === 1;
@@ -27,13 +27,23 @@ header('Content-Type: text/plain; charset=utf-8');
 echo "User-agent: *\n";
 echo "Allow: /\n";
 echo "Allow: /loja/\n";
+echo "Allow: /cidade/\n";
 echo "Disallow: /admin.html\n";
 echo "Disallow: /superadmin.html\n";
 echo "Disallow: /painel.html\n";
 echo "Disallow: /cozinha.html\n";
 echo "Disallow: /motoboy.html\n";
 echo "Disallow: /rastreio.html\n";
+echo "Disallow: /*/admin.html\n";
+echo "Disallow: /*/superadmin.html\n";
+echo "Disallow: /*/painel.html\n";
+echo "Disallow: /*/cozinha.html\n";
+echo "Disallow: /*/motoboy.html\n";
+echo "Disallow: /*/rastreio.html\n";
+echo "Disallow: /*/atendimento.html\n";
+echo "Disallow: /*/tutorial.html\n";
 echo "Disallow: /data/\n";
+echo "Disallow: /data.csv\n";
 echo "Disallow: /login.php\n";
 echo "Disallow: /save_order.php\n";
 echo "Disallow: /save_data.php\n";

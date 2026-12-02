@@ -15,7 +15,7 @@ function aki_seo_base_url(): string
     $host = preg_replace('/[^a-zA-Z0-9.\-:]/', '', trim((string) $rawHost));
     if ($host === '') {
         $saas = pedidozap_saas_config();
-        $host = !empty($saas['dominio_base']) ? $saas['dominio_base'] : 'acheiaki.com.br';
+        $host = !empty($saas['dominio_base']) ? $saas['dominio_base'] : 'acheiakionline.com';
     }
 
     $isLocal = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/i', $host) === 1;
@@ -35,16 +35,10 @@ $hoje = gmdate('Y-m-d');
 
 $urls = [
     ['loc' => $base . '/', 'changefreq' => 'daily', 'priority' => '1.0', 'lastmod' => $hoje],
-    ['loc' => $base . '/marketplace.html', 'changefreq' => 'daily', 'priority' => '1.0', 'lastmod' => $hoje],
     ['loc' => $base . '/vender.html', 'changefreq' => 'weekly', 'priority' => '0.9', 'lastmod' => $hoje],
-    ['loc' => $base . '/cadastro.html', 'changefreq' => 'weekly', 'priority' => '0.9', 'lastmod' => $hoje],
-    ['loc' => $base . '/hamburgueres.html', 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => $hoje],
-    ['loc' => $base . '/porcoes.html', 'changefreq' => 'weekly', 'priority' => '0.7', 'lastmod' => $hoje],
-    ['loc' => $base . '/bebidas.html', 'changefreq' => 'weekly', 'priority' => '0.7', 'lastmod' => $hoje],
-    ['loc' => $base . '/combos.html', 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => $hoje],
-    ['loc' => $base . '/acai.html', 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => $hoje],
-    ['loc' => $base . '/termos.html', 'changefreq' => 'monthly', 'priority' => '0.4', 'lastmod' => $hoje],
-    ['loc' => $base . '/privacidade.html', 'changefreq' => 'monthly', 'priority' => '0.4', 'lastmod' => $hoje],
+    ['loc' => $base . '/cadastro.html', 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => $hoje],
+    ['loc' => $base . '/termos.html', 'changefreq' => 'monthly', 'priority' => '0.3', 'lastmod' => $hoje],
+    ['loc' => $base . '/privacidade.html', 'changefreq' => 'monthly', 'priority' => '0.3', 'lastmod' => $hoje],
 ];
 
 $registro = pedidozap_ler_registro();
@@ -56,6 +50,9 @@ if (is_array($registro)) {
         }
         $slugLimpo = strtolower(trim((string) ($meta['slug'] ?? $slug)));
         if ($slugLimpo === '' || !preg_match('/^[a-z0-9][a-z0-9_-]*$/', $slugLimpo)) {
+            continue;
+        }
+        if ($slugLimpo !== 'loja-demonstracao-acheiaki' && !Database::tenantDataExists($slugLimpo)) {
             continue;
         }
         $efetivo = pedidozap_status_efetivo($meta);

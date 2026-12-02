@@ -8,38 +8,57 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="AcheIAki">
-    <title>AcheIAki — Tudo perto de você</title>
-    <meta name="description" content="Peça de lojas perto de você. Você paga o preço da loja, sem taxa extra.">
+    <title>AcheIAki — Comércio Local, Lanches e Delivery Sem Taxa Extra</title>
+    <meta name="description" content="Peça direto de lojas, restaurantes, mercados, farmácias e pet shops perto de você. Preço de balcão sem comissão escondida e entrega na sua região.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
     <meta property="og:site_name" content="AcheIAki">
-    <meta property="og:url" content="/">
-    <meta property="og:title" content="AcheIAki — Tudo perto de você">
-    <meta property="og:description" content="Peça de lojas perto de você. Você paga o preço da loja, sem taxa extra.">
-    <meta property="og:image" content="/assets/images/acheiaki-hero.jpg">
+    <meta property="og:url" content="https://acheiakionline.com/">
+    <meta property="og:title" content="AcheIAki — Comércio Local, Lanches e Delivery Sem Taxa Extra">
+    <meta property="og:description" content="Peça direto de lojas, restaurantes, mercados, farmácias e pet shops perto de você. Preço de balcão sem comissão escondida.">
+    <meta property="og:image" content="https://acheiakionline.com/assets/images/hero-marketplace.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="/">
-    <meta name="twitter:title" content="AcheIAki — Tudo perto de você">
-    <meta name="twitter:description" content="Peça de lojas perto de você. Você paga o preço da loja, sem taxa extra.">
-    <meta name="twitter:image" content="/assets/images/acheiaki-hero.jpg">
-    <link rel="canonical" href="/">
+    <meta name="twitter:url" content="https://acheiakionline.com/">
+    <meta name="twitter:title" content="AcheIAki — Comércio Local, Lanches e Delivery Sem Taxa Extra">
+    <meta name="twitter:description" content="Peça direto de lojas, restaurantes, mercados, farmácias e pet shops perto de você. Preço de balcão sem comissão escondida.">
+    <meta name="twitter:image" content="https://acheiakionline.com/assets/images/hero-marketplace.jpg">
+    <link rel="canonical" href="https://acheiakionline.com/">
+    <link rel="alternate" hreflang="pt-BR" href="https://acheiakionline.com/">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/assets/images/acheiaki-logo.svg">
     <link rel="apple-touch-icon" href="/assets/images/acheiaki-logo.svg">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AcheIAki",
-      "url": "https://acheiaki-production.up.railway.app/",
-      "alternateName": "AcheIAki — Comércio Local, Serviços e Comida da sua Região",
-      "description": "Portal regional para comparar preços e pedir direto de mercados, farmácias, pet shops, lojas e restaurantes sem comissão.",
-      "inLanguage": "pt-BR",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "/marketplace.html?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://acheiakionline.com/#organization",
+          "name": "AcheIAki",
+          "url": "https://acheiakionline.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://acheiakionline.com/assets/images/acheiaki-logo.jpg"
+          },
+          "description": "Marketplace regional inteligente para pedir direto de mercados, farmácias, pet shops, lojas, restaurantes e lanchonetes sem comissão."
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://acheiakionline.com/#website",
+          "name": "AcheIAki",
+          "url": "https://acheiakionline.com/",
+          "publisher": { "@id": "https://acheiakionline.com/#organization" },
+          "alternateName": "AcheIAki — Comércio Local, Serviços e Comida da sua Região",
+          "description": "Portal regional para comparar preços e pedir direto de mercados, farmácias, pet shops, lojas e restaurantes sem comissão.",
+          "inLanguage": "pt-BR",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://acheiakionline.com/?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
     }
     </script>
     <link rel="stylesheet" href="css/acheiaki-design.css?v=1">
@@ -51,8 +70,8 @@
 <body class="mkt-body" data-exige-localizacao="0">
     <header class="mkt-header">
         <div class="mkt-header-inner">
-            <a href="marketplace.html" class="mkt-brand" title="AcheIAki — Tudo perto de você">
-                <img src="assets/images/acheiaki-logo.svg" alt="AcheIAki" class="mkt-brand-img">
+            <a href="/" class="mkt-brand" title="AcheIAki — Comércio Local e Delivery Sem Taxa Extra">
+                <img src="/assets/images/acheiaki-logo.svg" alt="AcheIAki" class="mkt-brand-img">
                 <span class="mkt-brand-word aki-brand-word">Ache<span class="aki-ia">IA</span>ki</span>
             </a>
 
@@ -180,12 +199,15 @@
                     <span class="mkt-sec-sub" id="mkt-lojas-resumo">Lojas disponíveis na sua região</span>
                 </div>
                 <section id="mkt-grid-lojas" class="mkt-grid">
+                    <!--AKI_SSR_LOJAS_START-->
                     <div class="aki-empty-state" style="grid-column:1/-1;">
                         <h3>Carregando lojas disponíveis...</h3>
                         <p>Buscando estabelecimentos cadastrados perto de você.</p>
                     </div>
+                    <!--AKI_SSR_LOJAS_END-->
                 </section>
             </section>
+            <!--AKI_SSR_CIDADES_SLOT-->
 
             <!-- Indicar loja -->
             <section class="mkt-secao" style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:20px;padding:24px;">
@@ -341,10 +363,12 @@
     </main>
 
     <footer class="aki-footer-legal">
-        <span><strong class="aki-brand-word">Ache<span class="aki-ia">IA</span>ki</strong> — Tudo perto de você.</span>
+        <span><strong class="aki-brand-word">Ache<span class="aki-ia">IA</span>ki</strong> — Tudo perto de você, direto da loja e sem comissão.</span>
         <span style="display:flex;gap:14px;flex-wrap:wrap;">
-            <a href="termos.html">Termos de Uso</a>
-            <a href="privacidade.html">Política de Privacidade</a>
+            <a href="/vender.html">Para Lojistas</a>
+            <a href="/cadastro.html">Cadastrar Empresa</a>
+            <a href="/termos.html">Termos de Uso</a>
+            <a href="/privacidade.html">Política de Privacidade</a>
             <button type="button" onclick="window.AcheIAkiLGPD && window.AcheIAkiLGPD.abrirPreferencias()">Preferências de Cookies</button>
         </span>
     </footer>
