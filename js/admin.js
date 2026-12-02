@@ -95,27 +95,41 @@ function mostrarFaixaCobranca(assinatura) {
     const avisoSrv = assinatura.cobranca_aviso || null;
     let texto = '';
     let cor = '#d97706';
+    let urgente = false;
+
+    const dias = assinatura.vencimento
+        ? Math.ceil((new Date(assinatura.vencimento + 'T23:59:59') - new Date()) / 86400000)
+        : null;
+    const automatica = assinatura.assinatura_status === 'authorized';
 
     if (avisoSrv && avisoSrv.titulo) {
-        texto = avisoSrv.titulo + (assinatura.status === 'bloqueado' || assinatura.status === 'atrasado' ? ' — ' + (avisoSrv.cta_texto || 'Regularizar agora') : '');
-        if (assinatura.status === 'bloqueado') cor = '#991b1b';
-        else if (assinatura.status === 'atrasado') cor = '#dc2626';
-        else if (avisoSrv.nivel === 'info') cor = '#c2410c';
-    } else {
-        const dias = assinatura.vencimento
-            ? Math.ceil((new Date(assinatura.vencimento + 'T23:59:59') - new Date()) / 86400000)
-            : null;
-        const automatica = assinatura.assinatura_status === 'authorized';
-        if (assinatura.status === 'bloqueado') {
-            cor = '#991b1b';
-            texto = 'Loja em shadowban para compradores (dados salvos). Regularize para voltar ao ar.';
-        } else if (!automatica && (assinatura.status === 'teste' || assinatura.em_teste) && dias !== null) {
-            const diasTrialFx = Number(assinatura.dias_teste_gratis || 30);
-            texto = dias > 0 ? 'Teste grátis: faltam ' + dias + ' dia(s). Escolha seu plano.' : 'Seu teste grátis de ' + diasTrialFx + ' dias termina hoje.';
-        } else if (!automatica && dias !== null && dias <= 5) {
-            texto = 'Sua mensalidade vence em ' + Math.max(dias, 0) + ' dia(s).';
-        }
+        const prefixoManual = !automatica && (assinatura.status !== 'bloqueado')
+            ? '⚠️ ATENÇÃO (sem débito automático): '
+            : '🚨 ';
+        texto = prefixoManual + avisoSrv.titulo
+            + (avisoSrv.cta_texto ? ' — ' + avisoSrv.cta_texto : '');
+        if (assinatura.status === 'bloqueado') { cor = '#991b1b'; urgente = true; }
+        else if (assinatura.status === 'atrasado') { cor = '#b91c1c'; urgente = true; }
+        else if (avisoSrv.nivel === 'aviso') { cor = '#b45309'; urgente = true; }
+        else if (avisoSrv.nivel === 'info') { cor = '#c2410c'; urgente = dias !== null && dias <= 5; }
+    } else if (assinatura.status === 'bloqueado') {
+        cor = '#991b1b';
+        urgente = true;
+        texto = '🚨 LOJA FORA DO AR (Shadowban): regularize pelo Mercado Pago para voltar imediatamente (dados 100% salvos).';
+    } else if (!automatica && (assinatura.status === 'teste' || assinatura.em_teste) && dias !== null) {
+        const diasTrialFx = Number(assinatura.dias_teste_gratis || 30);
+        if (dias <= 5) urgente = true;
+        texto = dias > 0
+            ? '⚠️ Teste grátis: faltam ' + dias + ' dia(s). Não há débito automático — escolha seu plano e pague antes do vencimento!'
+            : '🚨 SEU TESTE GRÁTIS DE ' + diasTrialFx + ' DIAS TERMINA HOJE! Pague pelo Mercado Pago para continuar vendendo.';
+    } else if (!automatica && dias !== null && dias <= 5) {
+        urgente = true;
+        cor = dias <= 1 ? '#b91c1c' : '#b45309';
+        texto = dias <= 0
+            ? '🚨 ATENÇÃO: SUA MENSALIDADE VENCE HOJE! Não há débito automático — clique aqui para pagar via Mercado Pago e não entrar em shadowban.'
+            : '⚠️ ATENÇÃO: FALTAM ' + dias + ' DIA(S) PARA VENCER! Não há débito automático — clique aqui para renovar via Mercado Pago (PIX ou Cartão).';
     }
+
     if (!texto) {
         if (faixa) faixa.remove();
         return;
@@ -123,7 +137,6 @@ function mostrarFaixaCobranca(assinatura) {
     if (!faixa) {
         faixa = document.createElement('div');
         faixa.id = 'faixa-cobranca';
-        faixa.style.cssText = 'position:sticky;top:0;z-index:9999;padding:12px 16px;text-align:center;font-weight:700;color:#fff;cursor:pointer;font-size:0.93rem;';
         faixa.addEventListener('click', () => {
             const aba = document.querySelector('[data-tab="conta"]');
             if (aba) aba.click();
@@ -132,8 +145,11 @@ function mostrarFaixaCobranca(assinatura) {
         });
         document.body.prepend(faixa);
     }
-    faixa.style.background = cor;
-    faixa.textContent = texto + (assinatura.pagamento_online ? ' · Clique aqui para resolver' : '');
+    faixa.style.cssText = 'position:sticky;top:0;z-index:9999;padding:' + (urgente ? '15px 18px' : '12px 16px')
+        + ';text-align:center;font-weight:800;color:#fff;cursor:pointer;font-size:' + (urgente ? '1rem' : '0.93rem')
+        + ';background:' + cor + ';border-bottom:3px solid rgba(255,255,255,0.45);box-shadow:0 6px 20px rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;';
+    faixa.innerHTML = '<span>' + texto + '</span>'
+        + (assinatura.pagamento_online ? ' <span style="background:#fff;color:' + cor + ';padding:4px 12px;border-radius:999px;font-weight:900;font-size:0.86rem;white-space:nowrap;">PAGAR AGORA →</span>' : '');
 }
 
 function iniciarCobrancaOnline(assinatura) {
@@ -146,7 +162,6 @@ function iniciarCobrancaOnline(assinatura) {
     const resumo = document.getElementById('conta-resumo');
     const avisoBox = document.getElementById('conta-aviso-box');
     const reativBox = document.getElementById('conta-reativacao-aviso');
-    const modoWrap = document.getElementById('conta-modo-cobranca');
     const notifBox = document.getElementById('conta-notificacoes-box');
     const notifLista = document.getElementById('conta-notificacoes-lista');
     const botaoAssinar = document.getElementById('btn-assinar');
@@ -162,183 +177,28 @@ function iniciarCobrancaOnline(assinatura) {
 
     let planoSelecionado = assinatura.plano_slug || 'pro';
     let cicloSelecionado = assinatura.ciclo === 'anual' ? 'anual' : 'mensal';
-    let modoSelecionado = ['avulso', 'cartao', 'recorrente'].includes(assinatura.modo_cobranca_preferido) ? assinatura.modo_cobranca_preferido : 'avulso';
+    let modoSelecionado = 'avulso';
     let dadosAtual = assinatura;
-    const brickWrap = document.getElementById('conta-cartao-brick-wrap');
-    const brickContainer = document.getElementById('conta-cartao-brick');
-    const brickMsg = document.getElementById('conta-cartao-msg');
-    let mpBrickController = null;
-    let mpBrickAmount = null;
-    let mpBrickNonce = 0;
-    let mpSdkPromise = null;
-
-    const carregarMpSdk = () => {
-        if (window.MercadoPago) return Promise.resolve(true);
-        if (mpSdkPromise) return mpSdkPromise;
-        mpSdkPromise = new Promise((resolve) => {
-            const sc = document.createElement('script');
-            sc.src = 'https://sdk.mercadopago.com/js/v2';
-            sc.async = true;
-            sc.onload = () => resolve(true);
-            sc.onerror = () => resolve(false);
-            document.head.appendChild(sc);
-        });
-        return mpSdkPromise;
-    };
-
-    const desmontarBrickCartao = async () => {
-        mpBrickNonce++;
-        if (mpBrickController && typeof mpBrickController.unmount === 'function') {
-            try { await mpBrickController.unmount(); } catch (e) { /* noop */ }
-        }
-        mpBrickController = null;
-        mpBrickAmount = null;
-        if (brickContainer) brickContainer.innerHTML = '';
-    };
-
-    const renderizarBrickCartao = async (valorCobrar) => {
-        if (!brickWrap || !brickContainer) return;
-        const pk = String(dadosAtual.mp_public_key || '').trim();
-        if (!pk) {
-            brickWrap.style.display = 'block';
-            if (brickMsg) brickMsg.textContent = 'Public Key do Mercado Pago não configurada. Use Checkout Pro ao lado.';
-            return;
-        }
-        brickWrap.style.display = 'block';
-        if ((mpBrickController || mpBrickAmount !== null) && Math.abs((mpBrickAmount || 0) - valorCobrar) < 0.01) {
-            return;
-        }
-        if (brickMsg) {
-            brickMsg.style.color = '#475569';
-            brickMsg.textContent = 'Carregando formulário seguro de cartão do Mercado Pago...';
-        }
-        await desmontarBrickCartao();
-        const myNonce = ++mpBrickNonce;
-        mpBrickAmount = valorCobrar;
-        const okSdk = await carregarMpSdk();
-        if (myNonce !== mpBrickNonce) return;
-        if (!okSdk || !window.MercadoPago) {
-            mpBrickAmount = null;
-            if (brickMsg) {
-                brickMsg.style.color = '#b91c1c';
-                brickMsg.textContent = 'Não foi possível carregar o SDK de cartão. Use PIX / Cartão (Checkout Pro) ao lado.';
-            }
-            return;
-        }
-        try {
-            const mpInst = new window.MercadoPago(pk, { locale: 'pt-BR' });
-            const bricksBuilder = mpInst.bricks();
-            const emailIni = campoEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(campoEmail.value.trim()) ? campoEmail.value.trim() : '';
-            const ctrl = await bricksBuilder.create('cardPayment', 'conta-cartao-brick', {
-                initialization: {
-                    amount: Number(valorCobrar),
-                    payer: emailIni ? { email: emailIni } : undefined
-                },
-                customization: {
-                    paymentMethods: { maxInstallments: cicloSelecionado === 'anual' ? 12 : 1 },
-                    visual: { style: { theme: 'default' } }
-                },
-                callbacks: {
-                    onReady: () => {
-                        if (brickMsg) brickMsg.textContent = '';
-                    },
-                    onError: (err) => {
-                        if (brickMsg) {
-                            brickMsg.style.color = '#b91c1c';
-                            brickMsg.textContent = (err && err.message) ? err.message : 'Verifique os dados do cartão.';
-                        }
-                    },
-                    onSubmit: (cardFormData) => new Promise((resolve, reject) => {
-                        const emailForm = (campoEmail && campoEmail.value.trim()) || (cardFormData && cardFormData.payer && cardFormData.payer.email) || '';
-                        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailForm)) {
-                            alert('Informe um e-mail válido no campo acima ou no formulário do cartão.');
-                            reject();
-                            return;
-                        }
-                        if (campoEmail && !campoEmail.value.trim()) campoEmail.value = emailForm;
-                        if (brickMsg) {
-                            brickMsg.style.color = '#475569';
-                            brickMsg.textContent = 'Processando pagamento seguro no Mercado Pago...';
-                        }
-                        chamarAssinatura(Object.assign({}, cardFormData, {
-                            acao: 'pagar_cartao',
-                            email: emailForm,
-                            plano: planoSelecionado,
-                            ciclo: cicloSelecionado
-                        })).then((res) => {
-                            if (tratarSessaoExpirada(res)) { reject(); return; }
-                            if (res && res.email && campoEmail) campoEmail.value = res.email;
-                            if (res && res.assinatura) aplicar(res.assinatura);
-                            if (res && res.success) {
-                                if (brickMsg) {
-                                    brickMsg.style.color = '#15803d';
-                                    brickMsg.textContent = res.message || 'Pagamento aprovado!';
-                                }
-                                resolve();
-                                alert(res.message || 'Pagamento no cartão confirmado!');
-                            } else {
-                                const msgErr = (res && res.message) || 'Não foi possível aprovar o cartão.';
-                                if (brickMsg) {
-                                    brickMsg.style.color = '#b91c1c';
-                                    brickMsg.textContent = msgErr;
-                                }
-                                reject();
-                            }
-                        }).catch(() => {
-                            if (brickMsg) {
-                                brickMsg.style.color = '#b91c1c';
-                                brickMsg.textContent = 'Erro de comunicação ao cobrar cartão.';
-                            }
-                            reject();
-                        });
-                    })
-                }
-            });
-            if (myNonce !== mpBrickNonce) {
-                if (ctrl && typeof ctrl.unmount === 'function') {
-                    try { await ctrl.unmount(); } catch (e) { /* noop */ }
-                }
-                return;
-            }
-            mpBrickController = ctrl;
-        } catch (errBrick) {
-            if (brickMsg) {
-                brickMsg.style.color = '#b91c1c';
-                brickMsg.textContent = 'Erro ao montar o formulário de cartão. Use o Checkout Pro ao lado.';
-            }
-        }
-    };
 
     const fmtBrl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-    const atualizarEstiloModo = () => {
-        if (!modoWrap) return;
-        modoWrap.querySelectorAll('[data-modo-card]').forEach((card) => {
-            const m = card.getAttribute('data-modo-card');
-            const inp = card.querySelector('input[name="conta_modo_pag"]');
-            const ativo = m === modoSelecionado;
-            if (inp) inp.checked = ativo;
-            card.style.border = ativo ? '2px solid #e85d04' : '1px solid #cbd5e1';
-            card.style.background = ativo ? '#fff7ed' : '#fff';
-        });
-    };
 
     const renderAvisosConta = () => {
         if (avisoBox) {
             const av = dadosAtual.cobranca_aviso;
             if (av && av.titulo) {
                 const paletas = {
-                    bloqueado: { bg: '#fef2f2', bd: '#fca5a5', fg: '#991b1b' },
-                    urgente: { bg: '#fff1f2', bd: '#fb7185', fg: '#9f1239' },
-                    aviso: { bg: '#fff7ed', bd: '#fdba74', fg: '#9a3412' },
-                    info: { bg: '#fff7ed', bd: '#fdba74', fg: '#9a3412' },
+                    bloqueado: { bg: '#fef2f2', bd: '#ef4444', fg: '#991b1b' },
+                    urgente: { bg: '#fff1f2', bd: '#f43f5e', fg: '#9f1239' },
+                    aviso: { bg: '#FEF3C7', bd: '#F59E0B', fg: '#78350F' },
+                    info: { bg: '#fff7ed', bd: '#fb923c', fg: '#9a3412' },
                 };
                 const pal = paletas[av.nivel] || paletas.aviso;
                 avisoBox.style.display = 'block';
                 avisoBox.style.background = pal.bg;
                 avisoBox.style.borderColor = pal.bd;
+                avisoBox.style.borderWidth = '2px';
                 avisoBox.style.color = pal.fg;
-                avisoBox.innerHTML = '<strong>' + av.titulo + '</strong><br><span>' + av.mensagem + '</span>';
+                avisoBox.innerHTML = '<strong style="font-size:1.02rem;display:block;margin-bottom:4px;">⚠️ ' + av.titulo + '</strong><span>' + av.mensagem + '</span>';
             } else {
                 avisoBox.style.display = 'none';
             }
@@ -430,7 +290,7 @@ function iniciarCobrancaOnline(assinatura) {
                     reativBox.style.background = '#fef2f2';
                     reativBox.style.borderColor = '#fca5a5';
                     reativBox.style.color = '#991b1b';
-                    reativBox.innerHTML = '<strong>Reativação de Shadowban (+' + pctMulta + '% após 2 dias de atraso):</strong> primeiro você quita a reativação única (' + fmtBrl(valTotal) + ' via PIX ou Cartão) para tirar sua loja do shadowban na hora. Depois, se desejar, poderá ativar a renovação automática pelo valor normal.';
+                    reativBox.innerHTML = '<strong>Reativação de Shadowban (+' + pctMulta + '% após 2 dias de atraso):</strong> quite a reativação única (' + fmtBrl(valTotal) + ' via PIX ou Cartão no Mercado Pago) para tirar sua loja do shadowban na hora.';
                 } else if (comDesc1Mes) {
                     reativBox.style.display = 'block';
                     reativBox.style.background = '#ecfdf5';
@@ -441,21 +301,8 @@ function iniciarCobrancaOnline(assinatura) {
                     reativBox.style.display = 'none';
                 }
             }
-            if (modoWrap) {
-                modoWrap.style.display = (comMulta || comDesc1Mes) ? 'none' : 'grid';
-                atualizarEstiloModo();
-            }
-            const usarBrick = !comMulta && !comDesc1Mes && modoSelecionado === 'cartao';
-            if (brickWrap) {
-                if (usarBrick) {
-                    renderizarBrickCartao(valTotal);
-                } else {
-                    brickWrap.style.display = 'none';
-                    desmontarBrickCartao();
-                }
-            }
             if (botaoAssinar) {
-                botaoAssinar.style.display = usarBrick ? 'none' : 'inline-flex';
+                botaoAssinar.style.display = 'inline-flex';
                 if (comMulta) {
                     botaoAssinar.textContent = 'Pagar ' + fmtBrl(valTotal) + ' e Reativar Loja Agora';
                     botaoAssinar.style.background = '#b91c1c';
@@ -464,9 +311,7 @@ function iniciarCobrancaOnline(assinatura) {
                     botaoAssinar.textContent = 'Pagar 1º Mês com ' + desc1MesPct + '% OFF (' + fmtBrl(valTotal) + ')';
                 } else {
                     botaoAssinar.style.background = '';
-                    botaoAssinar.textContent = modoSelecionado === 'recorrente'
-                        ? 'Ativar Assinatura Automática (' + escolhido.nome + ')'
-                        : 'Pagar via PIX / Cartão / Saldo (' + fmtBrl(valNormal) + ')';
+                    botaoAssinar.textContent = 'Pagar com Mercado Pago · PIX / Cartão (' + fmtBrl(valNormal) + ')';
                 }
             }
         }
@@ -518,14 +363,6 @@ function iniciarCobrancaOnline(assinatura) {
         carregarPainelRede(dados);
     };
 
-    if (modoWrap) {
-        modoWrap.querySelectorAll('input[name="conta_modo_pag"]').forEach((inp) => {
-            inp.addEventListener('change', () => {
-                modoSelecionado = ['avulso', 'cartao', 'recorrente'].includes(inp.value) ? inp.value : 'avulso';
-                renderPlanos();
-            });
-        });
-    }
     if (btnMensal) btnMensal.addEventListener('click', () => { cicloSelecionado = 'mensal'; renderPlanos(); });
     if (btnAnual) btnAnual.addEventListener('click', () => { cicloSelecionado = 'anual'; renderPlanos(); });
 
@@ -593,8 +430,7 @@ function iniciarCobrancaOnline(assinatura) {
         botaoAssinar.disabled = true;
         botaoAssinar.textContent = 'Salvando e abrindo Mercado Pago...';
         try {
-            const modoEnviar = (dadosAtual.encargo_reativacao_ativo || dadosAtual.desconto_primeiro_mes_ativo) ? 'avulso' : modoSelecionado;
-            const data = await chamarAssinatura({ acao: 'criar', email, plano: planoSelecionado, ciclo: cicloSelecionado, modo: modoEnviar });
+            const data = await chamarAssinatura({ acao: 'criar', email, plano: planoSelecionado, ciclo: cicloSelecionado, modo: 'avulso' });
             if (tratarSessaoExpirada(data)) return;
             if (data.success && data.url) {
                 window.location.href = data.url;

@@ -13,7 +13,7 @@ require_once __DIR__ . '/saas_lib.php';
 function pedidozap_garantir_loja_demo($forcar = false)
 {
     $slug = 'loja-demonstracao-acheiaki';
-    $versaoAlvo = 9;
+    $versaoAlvo = 10;
     $anterior = Database::getTenant();
 
     try {
@@ -370,6 +370,10 @@ function pedidozap_garantir_loja_demo($forcar = false)
             'plano' => 'scale',
             'plano_escolhido' => 'scale',
             'modo_cobranca_preferido' => 'avulso',
+            'assinatura_email' => '',
+            'mp_pref_id' => '',
+            'mp_ext_ref_pendente' => '',
+            'ultimo_mp_payment_status' => '',
             'cobranca_notificacoes' => [],
             'em_teste' => false,
             'vencimento' => '2030-12-31',

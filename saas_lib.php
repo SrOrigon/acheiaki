@@ -692,20 +692,20 @@ function pedidozap_cobranca_detalhes(array $loja, ?array $saas = null, ?string $
                 'nivel' => $diasRestantes <= 2 ? 'aviso' : 'info',
                 'chave' => ($diasRestantes <= 0 ? 'teste_hoje_' : ($diasRestantes <= 2 ? 'teste_2d_' : 'teste_ativo_')) . $vencimento,
                 'titulo' => $tituloT,
-                'mensagem' => 'Ao final do teste de ' . $diasTrial . ' dias (' . $vencBr . '), a loja é ocultada para compradores até a escolha do plano (sem perder seus cadastros). Ative pagamento automático recorrente ou PIX/Cartão avulso antes do prazo.',
-                'cta_texto' => 'Escolher plano agora (' . pedidozap_fmt_brl($valorTotal) . ')',
+                'mensagem' => 'Ao final do teste de ' . $diasTrial . ' dias (' . $vencBr . '), a loja é ocultada para compradores até o pagamento (sem perder seus cadastros). Atenção: não há débito automático — pague pelo Mercado Pago (PIX ou Cartão) antes do prazo.',
+                'cta_texto' => 'Pagar pelo Mercado Pago (' . pedidozap_fmt_brl($valorTotal) . ')',
             ];
         }
     } elseif (!$automaticaAtiva && $diasRestantes !== null && $diasRestantes <= 5) {
         $tituloV = $diasRestantes === 0
-            ? 'Sua mensalidade VENCE HOJE (' . $vencBr . ')!'
-            : 'Aviso de prazo: sua mensalidade vence em ' . $diasRestantes . ' dia(s) (' . $vencBr . ')';
+            ? 'SUA MENSALIDADE VENCE HOJE (' . $vencBr . ') — SEM DÉBITO AUTOMÁTICO!'
+            : 'Faltam ' . $diasRestantes . ' dia(s) para vencer (' . $vencBr . ') — Sem débito automático';
         $aviso = [
-            'nivel' => $diasRestantes <= 1 ? 'aviso' : 'info',
+            'nivel' => $diasRestantes <= 2 ? 'aviso' : 'info',
             'chave' => ($diasRestantes === 0 ? 'venc_hoje_' : ($diasRestantes <= 2 ? 'venc_2d_' : 'venc_5d_')) . $vencimento,
             'titulo' => $tituloV,
-            'mensagem' => 'Valor do ciclo: ' . pedidozap_fmt_brl($valorNormal) . '. Você pode pagar avulso ou ativar a renovação automática recorrente. Após o vencimento há tolerância máxima de ' . $toleranciaMax . ' dias (até ' . $bloqueioBr . ') antes do shadowban e acréscimo de 10%.',
-            'cta_texto' => 'Pagar ou ativar recorrência',
+            'mensagem' => 'Valor do ciclo: ' . pedidozap_fmt_brl($valorNormal) . '. Importante: como ainda não existe cobrança automática no cartão, acesse Meu Plano e pague pelo Mercado Pago (PIX ou Cartão) até ' . $vencBr . '. Após o vencimento há tolerância máxima de ' . $toleranciaMax . ' dias (até ' . $bloqueioBr . ') antes do shadowban e acréscimo de +10%.',
+            'cta_texto' => 'Pagar pelo Mercado Pago (' . pedidozap_fmt_brl($valorNormal) . ')',
         ];
     }
 
