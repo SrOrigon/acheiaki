@@ -207,8 +207,8 @@ function pedidozap_saas_config()
         'razao_social' => '',
         'slogan_plataforma' => 'Lanches, Pizzarias e Comida perto de você',
         'suporte_whatsapp' => '',
-        'email_comercial' => 'contato@acheiakionline.com',
-        'dpo_email' => 'privacidade@acheiakionline.com',
+        'email_comercial' => 'srorigon@gmail.com',
+        'dpo_email' => 'srorigon@gmail.com',
         'cnpj_plataforma' => '70.388.131/0001-73',
         'endereco_comercial' => '',
         'cidade_atendimento' => '',
@@ -298,11 +298,11 @@ function pedidozap_saas_config()
     if ($envHorAt !== '') {
         $cfg['horario_atendimento'] = $envHorAt;
     }
-    if (stripos((string) ($cfg['dpo_email'] ?? ''), '@acheiaki.com.br') !== false) {
-        $cfg['dpo_email'] = 'privacidade@acheiakionline.com';
+    if (stripos((string) ($cfg['dpo_email'] ?? ''), '@acheiaki.com.br') !== false || strcasecmp(trim((string) ($cfg['dpo_email'] ?? '')), 'privacidade@acheiakionline.com') === 0) {
+        $cfg['dpo_email'] = 'srorigon@gmail.com';
     }
-    if (stripos((string) ($cfg['email_comercial'] ?? ''), '@acheiaki.com.br') !== false) {
-        $cfg['email_comercial'] = 'contato@acheiakionline.com';
+    if (stripos((string) ($cfg['email_comercial'] ?? ''), '@acheiaki.com.br') !== false || strcasecmp(trim((string) ($cfg['email_comercial'] ?? '')), 'contato@acheiakionline.com') === 0) {
+        $cfg['email_comercial'] = 'srorigon@gmail.com';
     }
     $envMapaIdentidade = [
         'ACHEIAKI_RAZAO_SOCIAL' => 'razao_social',

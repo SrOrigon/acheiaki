@@ -454,13 +454,13 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
             $meta = '<meta name="google-site-verification" content="' . htmlspecialchars($gsc, ENT_QUOTES, 'UTF-8') . '">' . "\n</head>";
             $html = preg_replace('/<\/head>/i', $meta, $html, 1) ?? $html;
         }
-        $dpo = trim((string) ($saas['dpo_email'] ?? '')) ?: 'privacidade@acheiakionline.com';
-        if (stripos($dpo, '@acheiaki.com.br') !== false) {
-            $dpo = 'privacidade@acheiakionline.com';
+        $dpo = trim((string) ($saas['dpo_email'] ?? '')) ?: 'srorigon@gmail.com';
+        if (stripos($dpo, '@acheiaki.com.br') !== false || strcasecmp($dpo, 'privacidade@acheiakionline.com') === 0) {
+            $dpo = 'srorigon@gmail.com';
         }
-        $emailCom = trim((string) ($saas['email_comercial'] ?? '')) ?: 'contato@acheiakionline.com';
-        if (stripos($emailCom, '@acheiaki.com.br') !== false) {
-            $emailCom = 'contato@acheiakionline.com';
+        $emailCom = trim((string) ($saas['email_comercial'] ?? '')) ?: 'srorigon@gmail.com';
+        if (stripos($emailCom, '@acheiaki.com.br') !== false || strcasecmp($emailCom, 'contato@acheiakionline.com') === 0) {
+            $emailCom = 'srorigon@gmail.com';
         }
         $razaoPlat = trim((string) ($saas['razao_social'] ?? ''));
         $cnpjPlat = trim((string) ($saas['cnpj_plataforma'] ?? ''));

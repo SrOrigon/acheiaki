@@ -112,12 +112,12 @@
             if (elRobots) elRobots.textContent = baseAtual + '/robots.txt';
             const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
             setVal('saas-razao-social', saas.razao_social);
-            setVal('saas-email-comercial', saas.email_comercial || 'contato@acheiakionline.com');
+            setVal('saas-email-comercial', saas.email_comercial || 'srorigon@gmail.com');
             setVal('saas-endereco-comercial', saas.endereco_comercial);
             setVal('saas-cidade-atendimento', saas.cidade_atendimento);
             setVal('saas-horario-atendimento', saas.horario_atendimento);
             const campoDpo = document.getElementById('saas-dpo-email');
-            if (campoDpo) campoDpo.value = saas.dpo_email || 'privacidade@acheiakionline.com';
+            if (campoDpo) campoDpo.value = saas.dpo_email || 'srorigon@gmail.com';
             const campoCnpj = document.getElementById('saas-cnpj');
             if (campoCnpj) campoCnpj.value = saas.cnpj_plataforma || '';
             mostrarCobranca(saas);
