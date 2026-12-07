@@ -515,9 +515,10 @@ async function iniciarAdmin() {
 
     // 1. Verificação de Segurança (Client-Side)
     if (!sessionStorage.getItem('admin_logado')) {
-        window.location.href = (typeof TENANT !== 'undefined' && TENANT.slug !== 'default')
-            ? adminPageUrl('index.html')
+        const destinoLogin = location.pathname.indexOf('/loja/') !== -1
+            ? '../../cadastro.html?modo=entrar'
             : 'cadastro.html?modo=entrar';
+        window.location.href = destinoLogin;
         return;
     }
 

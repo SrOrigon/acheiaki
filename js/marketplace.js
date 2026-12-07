@@ -1929,6 +1929,18 @@
                 if ($('mkt-form-otp')) $('mkt-form-otp').hidden = (modo !== 'otp');
                 if ($('mkt-form-login')) $('mkt-form-login').hidden = (modo !== 'login');
                 if ($('mkt-form-cadastro')) $('mkt-form-cadastro').hidden = (modo !== 'cadastrar');
+                if ($('mkt-cli-titulo') && $('mkt-cli-sub')) {
+                    if (modo === 'login') {
+                        $('mkt-cli-titulo').textContent = 'Entrar na sua conta';
+                        $('mkt-cli-sub').textContent = 'Use seu e-mail ou WhatsApp e senha.';
+                    } else if (modo === 'otp') {
+                        $('mkt-cli-titulo').textContent = 'Entrar com código';
+                        $('mkt-cli-sub').textContent = 'Receba um código rápido no WhatsApp.';
+                    } else {
+                        $('mkt-cli-titulo').textContent = 'Crie sua conta';
+                        $('mkt-cli-sub').textContent = 'Leva menos de 1 minuto.';
+                    }
+                }
                 $('mkt-conta-msg').textContent = '';
             });
         });

@@ -243,8 +243,15 @@
 
     function deveAutoConectarSSE() {
         const path = (global.location.pathname || '').toLowerCase();
-        if (/(?:^|\/)(painel|cozinha|motoboy|admin)\.html$/i.test(path)) {
+        if (/(?:^|\/)(painel|cozinha|motoboy)\.html$/i.test(path)) {
             return true;
+        }
+        if (/(?:^|\/)admin\.html$/i.test(path)) {
+            try {
+                return Boolean(sessionStorage.getItem('admin_logado'));
+            } catch (e) {
+                return false;
+            }
         }
         if (/(?:^|\/)rastreio\.html$/i.test(path)) {
             try {

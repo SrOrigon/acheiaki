@@ -298,10 +298,17 @@
         });
 
         const redes = config.REDES || {};
+        const normalizarWhatsappUrl = (raw) => {
+            const s = String(raw || '').trim();
+            if (!s) return '';
+            if (/^https?:\/\//i.test(s)) return s;
+            const dig = s.replace(/\D/g, '');
+            return dig.length >= 10 ? ('https://wa.me/' + dig) : '';
+        };
         const mapa = {
             instagram: redes.instagram,
             facebook: redes.facebook,
-            whatsapp: redes.whatsapp || (config.WHATSAPP_NUMBER ? 'https://wa.me/' + String(config.WHATSAPP_NUMBER).replace(/\D/g, '') : '')
+            whatsapp: normalizarWhatsappUrl(redes.whatsapp) || normalizarWhatsappUrl(config.WHATSAPP_NUMBER)
         };
         Object.keys(mapa).forEach((rede) => {
             document.querySelectorAll('[data-rede="' + rede + '"]').forEach((link) => {
@@ -366,10 +373,11 @@
         if (secao) secao.style.display = '';
 
         const itensFonte = vitrineRepState.avaliacoes.length ? vitrineRepState.avaliacoes : vitrineRepState.legacy;
-        const total = vitrineRepState.resumo && vitrineRepState.resumo.total != null
+        const totalResumo = vitrineRepState.resumo && vitrineRepState.resumo.total != null
             ? Number(vitrineRepState.resumo.total)
-            : itensFonte.length;
-        const mediaBruta = vitrineRepState.resumo
+            : 0;
+        const total = totalResumo > 0 ? totalResumo : itensFonte.length;
+        const mediaBruta = (totalResumo > 0 && vitrineRepState.resumo)
             ? (vitrineRepState.resumo.nota_media != null ? vitrineRepState.resumo.nota_media : vitrineRepState.resumo.media)
             : null;
         const media = mediaBruta != null
@@ -716,14 +724,17 @@
     }
 
     function urlLoja(arquivo) {
+        const str = String(arquivo || '');
+        const idxHash = str.indexOf('#');
+        const semHash = idxHash !== -1 ? str.slice(0, idxHash) : str;
+        const hash = idxHash !== -1 ? str.slice(idxHash) : '';
         let base = (global.TENANT && typeof global.TENANT.apiUrl === 'function')
-            ? global.TENANT.apiUrl(arquivo)
-            : arquivo;
-        if (global.TENANT && global.TENANT.slug === 'default' && /^\/?index\.html(?:#|$)/i.test(base)) {
-            const partes = base.split('#');
-            base = partes[0] + '?tenant=default' + (partes[1] ? '#' + partes[1] : '');
+            ? global.TENANT.apiUrl(semHash)
+            : semHash;
+        if (global.TENANT && global.TENANT.slug === 'default' && /^\/?index\.html$/i.test(base)) {
+            base = base + '?tenant=default';
         }
-        return base;
+        return base + hash;
     }
 
     function categoriasVisiveis(config, cardapio) {
@@ -870,11 +881,13 @@
             }
         }
         document.querySelectorAll('.filtros-categoria').forEach((barra) => {
-            const inicio = document.body && document.body.dataset.pagina === 'home'
+            const ehHomeLoja = document.body && document.body.dataset.pagina === 'home';
+            const inicio = ehHomeLoja
                 ? ''
                 : '<a class="btn-filtro" href="' + escapeAttr(urlLoja('index.html')) + '">🏠 Início</a>';
+            const promoHref = ehHomeLoja ? '#promocoes' : urlLoja('index.html#promocoes');
             const promoBtn = mostrarPromo
-                ? '<a class="btn-filtro" href="' + escapeAttr(urlLoja('index.html#promocoes')) + '">🏷️ Promoções</a>'
+                ? '<a class="btn-filtro" href="' + escapeAttr(promoHref) + '">🏷️ Promoções</a>'
                 : '';
             barra.innerHTML = inicio + promoBtn + cats.map((cat) => {
                 return '<a class="btn-filtro" href="' + escapeAttr(urlLoja('categoria.html?cat=' + encodeURIComponent(cat.slug))) + '">'
