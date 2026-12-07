@@ -283,6 +283,10 @@
         const slug = obterSlug();
         const box = document.getElementById('aki-express-checklist');
         if (!box) return;
+        if (document.getElementById('aki-onb-step-5')) {
+            if (typeof window.__akiAtualizarChecklist === 'function') window.__akiAtualizarChecklist();
+            return;
+        }
 
         const wppInp = document.getElementById('input-whatsapp');
         const wppVal = (wppInp && wppInp.value ? wppInp.value.replace(/\D/g, '') : '')

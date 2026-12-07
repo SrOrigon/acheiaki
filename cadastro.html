@@ -7,7 +7,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="manifest" href="manifest.json">
-    <title>AcheIAki — Crie sua loja online e receba pedidos sem comissão</title>
+    <title>AcheIAki — 30 dias grátis no Start, depois a partir de R$ 49,90/mês</title>
     <meta name="description" content="Cadastre sua loja ou acesse seu painel no AcheIAki. 30 dias grátis no plano Start, catálogo próprio no WhatsApp e 0% de comissão por venda.">
     <meta name="robots" content="index, follow">
     <meta property="og:type" content="website">
@@ -136,8 +136,8 @@
             </a>
             <a href="/?escolha=cliente" style="background:#FFFFFF;color:#0F172A;border:2px solid #C7D2FE;border-radius:14px;padding:8px 16px;font-weight:700;font-size:0.875rem;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;">Sou cliente</a>
         </div>
-        <h1>Receba pedidos ilimitados direto no seu WhatsApp, com link próprio e zero comissão por venda.</h1>
-        <p style="font-size:1rem;color:#475569;margin-top:0;"><strong>Primeiros Fundadores (Lote 1):</strong> 50% OFF no 1º mês de pagamento + isenção da taxa de montagem do cardápio para as primeiras 20 lojas do bairro. Tabela oficial a partir de R$ 49,90/mês.</p>
+        <h1>30 dias grátis no plano Start. Depois, a mensalidade começa em R$ 49,90 — com 0% de comissão por pedido.</h1>
+        <p style="font-size:1rem;color:#475569;margin-top:0;">Não há mensalidade nesses 30 dias e não pedimos cartão para começar. No <strong>31º dia</strong>, se você não escolher Start (R$ 49,90), Pro (R$ 99,90) ou Scale IA (R$ 169,90), a vitrine pausa novos pedidos e o cardápio continua salvo. <strong>Lote 1:</strong> 50% OFF no 1º mês pago, para as primeiras 20 lojas do bairro.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;">
             <button type="button" onclick="document.getElementById('btn-entrar-demo-apresentacao') && document.getElementById('btn-entrar-demo-apresentacao').click()" style="margin-top:0;background:#F59E0B;color:#0F172A;border-radius:14px;min-height:48px;font-weight:800;">Testar Painel Demo (Sem Cadastro)</button>
             <button type="button" id="btn-ver-planos-top" class="btn" style="margin-top:0;background:#FFFFFF;color:#0F172A;border:2px solid #C7D2FE;border-radius:14px;min-height:48px;">Ver planos e preços</button>
@@ -162,7 +162,7 @@
             <button type="submit" id="btn-entrar-empresa" style="width:100%;min-height:52px;font-size:1.05rem;background:#4F46E5;">Entrar no painel da loja <i class="fa-solid fa-arrow-right"></i></button>
             <div style="margin-top:16px;padding:14px;border-radius:12px;background:#DCFCE7;border:1px solid #bbf7d0;">
                 <strong style="display:block;color:#14532d;font-size:0.95rem;margin-bottom:4px;">🎯 Quer testar primeiro na Loja Demonstração?</strong>
-                <p style="margin:0 0 10px;font-size:0.86rem;color:#166534;">Entre com 1 clique para ver como cadastrar produtos com fotos, mudar logo/cores e testar a IA (ou digite Usuário: <code>demo</code> · Senha: <code>Demo@2026</code>).</p>
+                <p style="margin:0 0 10px;font-size:0.86rem;color:#166534;">Entre com 1 clique para ver produtos, logo e a IA. A senha de demonstração não aparece nesta tela.</p>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" id="btn-entrar-demo-apresentacao" style="margin:0;flex:1;min-width:210px;min-height:44px;background:#14532D;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;"><i class="fa-solid fa-key"></i> Entrar na Loja Demo (1 clique)</button>
                     <a href="loja/loja-demonstracao-acheiaki/" target="_blank" style="display:inline-flex;align-items:center;justify-content:center;padding:0 14px;min-height:44px;background:#fff;color:#14532d;border:1px solid #86efac;border-radius:10px;font-weight:700;text-decoration:none;font-size:0.88rem;">Ver Vitrine Demo</a>
@@ -686,15 +686,62 @@
 
             const btnDemoEntrar = document.getElementById('btn-entrar-demo-apresentacao');
             if (btnDemoEntrar) {
-                btnDemoEntrar.addEventListener('click', function () {
+                btnDemoEntrar.addEventListener('click', async function () {
+                    if (btnDemoEntrar.dataset.busy === '1') return;
                     modoEntrar();
                     const uEl = document.getElementById('entrar-empresa-user');
                     const pEl = document.getElementById('entrar-empresa-pass');
+                    const errEl = document.getElementById('entrar-empresa-erro');
                     if (uEl) uEl.value = 'demo';
-                    if (pEl) pEl.value = 'Demo@2026';
-                    if (formEntrar) {
-                        if (typeof formEntrar.requestSubmit === 'function') formEntrar.requestSubmit();
-                        else formEntrar.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                    if (pEl) pEl.value = '';
+                    if (errEl) errEl.hidden = true;
+                    const rotulo = btnDemoEntrar.innerHTML;
+                    btnDemoEntrar.dataset.busy = '1';
+                    btnDemoEntrar.disabled = true;
+                    btnDemoEntrar.textContent = 'Entrando...';
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(function () { ctrl.abort(); }, 15000);
+                    try {
+                        const r = await fetch('login.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                user: 'demo',
+                                pass: 'Demo@2026',
+                                tenant: 'loja-demonstracao-acheiaki'
+                            }),
+                            signal: ctrl.signal
+                        });
+                        const d = await r.json();
+                        if (!d || !d.success) {
+                            if (errEl) {
+                                errEl.textContent = (d && d.message) || 'Não foi possível entrar na loja de demonstração.';
+                                errEl.hidden = false;
+                            }
+                            return;
+                        }
+                        sessionStorage.setItem('admin_logado', 'true');
+                        sessionStorage.setItem('admin_user', d.user || 'demo');
+                        sessionStorage.setItem('admin_pass', d.token || '');
+                        sessionStorage.setItem('admin_role', d.role || 'lojista');
+                        sessionStorage.setItem('admin_nome', d.nome || 'Lanchonete Demonstração AcheIAki');
+                        sessionStorage.setItem('pedidozap_tenant_slug', d.tenant || 'loja-demonstracao-acheiaki');
+                        try { sessionStorage.setItem('admin_permissoes', JSON.stringify(d.permissoes || {})); } catch (err) {}
+                        window.location.href = d.url_admin || 'admin.html?tenant=loja-demonstracao-acheiaki';
+                    } catch (err) {
+                        if (errEl) {
+                            errEl.textContent = (err && err.name === 'AbortError')
+                                ? 'A entrada na demonstração demorou demais. Tente de novo.'
+                                : 'Erro de conexão ao entrar na demonstração.';
+                            errEl.hidden = false;
+                        }
+                    } finally {
+                        clearTimeout(timer);
+                        if (!window.location.href.includes('admin.html')) {
+                            btnDemoEntrar.dataset.busy = '0';
+                            btnDemoEntrar.disabled = false;
+                            btnDemoEntrar.innerHTML = rotulo;
+                        }
                     }
                 });
                 const modoUrl = new URLSearchParams(window.location.search).get('modo');

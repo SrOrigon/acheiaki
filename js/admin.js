@@ -545,11 +545,11 @@ async function iniciarAdmin() {
         guiaDemo.style.cssText = 'margin:0 0 14px;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,#ecfdf5,#fff7ed);border:1px solid #86efac;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;';
         guiaDemo.innerHTML = '<div style="flex:1;min-width:240px;">'
             + '<strong style="color:#14532d;font-size:0.98rem;">🎯 Loja Demonstração Interativa (Somente prévia local)</strong><br>'
-            + '<span style="font-size:0.86rem;color:#334155;">Teste à vontade: alterações ficam apenas nesta prévia do navegador e não afetam lojas reais.</span>'
+            + '<span style="font-size:0.86rem;color:#334155;">O cardápio de exemplo é o da lanchonete de demonstração. O que você mudar aqui vale só até recarregar a página e não afeta lojas reais.</span>'
             + '</div>'
             + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
             + '<button type="button" onclick="var t=document.querySelector(\'#admin-tabs [data-tab=cardapio]\');if(t)t.click();" style="background:#ea580c;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:0.84rem;">📸 Testar Produtos</button>'
-            + '<a href="' + (window.location.pathname.indexOf('/loja/') !== -1 ? '../../cadastro.html?modo=cadastrar' : 'cadastro.html?modo=cadastrar') + '" style="background:#15803d;color:#fff;border-radius:9px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:0.84rem;display:inline-flex;align-items:center;">🚀 Criar minha loja grátis</a>'
+            + '<a href="' + (window.location.pathname.indexOf('/loja/') !== -1 ? '../../cadastro.html?modo=cadastrar' : 'cadastro.html?modo=cadastrar') + '" style="background:#15803d;color:#fff;border-radius:9px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:0.84rem;display:inline-flex;align-items:center;">Criar minha loja — 30 dias grátis</a>'
             + '</div>';
         const headerEl = document.querySelector('.admin-header');
         if (headerEl && headerEl.parentNode) headerEl.parentNode.insertBefore(guiaDemo, headerEl.nextSibling);
@@ -572,8 +572,51 @@ async function iniciarAdmin() {
     const dadosIniciais = (typeof CARDAPIO_DADOS !== 'undefined') ? CARDAPIO_DADOS : { hamburgueres: [], porcoes: [], bebidas: [], acai: [], combos: [], promocoes: [] };
     const configIniciais = (typeof APP_CONFIG !== 'undefined') ? APP_CONFIG : {};
 
-    let dadosLocais = dadosSalvosPreview ? JSON.parse(dadosSalvosPreview) : JSON.parse(JSON.stringify(dadosIniciais));
-    let configLocais = configSalvaPreview ? JSON.parse(configSalvaPreview) : JSON.parse(JSON.stringify(configIniciais));
+    function arredondarPreco(valor) {
+        const n = Number(String(valor == null ? '' : valor).replace(',', '.'));
+        if (!Number.isFinite(n)) return 0;
+        return Math.round(n * 100) / 100;
+    }
+
+    function precoCampo(valor) {
+        const n = arredondarPreco(valor);
+        return n > 0 ? n.toFixed(2) : '';
+    }
+
+    function arredondarPrecosCardapio(menu) {
+        Object.keys(menu || {}).forEach((chave) => {
+            if (!Array.isArray(menu[chave])) return;
+            menu[chave].forEach((item) => {
+                if (!item || typeof item !== 'object') return;
+                ['preco', 'precoOriginal'].forEach((campo) => {
+                    if (item[campo] === '' || item[campo] == null) return;
+                    item[campo] = arredondarPreco(item[campo]);
+                });
+                ['tamanhos', 'opcionais'].forEach((lista) => {
+                    (item[lista] || []).forEach((op) => {
+                        if (op && op.preco != null && op.preco !== '') op.preco = arredondarPreco(op.preco);
+                    });
+                });
+                (item.grupos || []).forEach((grupo) => {
+                    (grupo.itens || []).forEach((op) => {
+                        if (op && op.preco != null && op.preco !== '') op.preco = arredondarPreco(op.preco);
+                    });
+                });
+            });
+        });
+    }
+
+    const slugAdminBoot = (typeof TENANT !== 'undefined' && TENANT.slug) ? TENANT.slug : 'default';
+    const usarPreviewLocal = slugAdminBoot !== 'loja-demonstracao-acheiaki';
+    if (!usarPreviewLocal) {
+        try {
+            localStorage.removeItem(adminPreviewKey('dados_cardapio_preview'));
+            localStorage.removeItem(adminPreviewKey('config_preview'));
+        } catch (e) { /* segue o cardápio oficial da demonstração */ }
+    }
+    let dadosLocais = (usarPreviewLocal && dadosSalvosPreview) ? JSON.parse(dadosSalvosPreview) : JSON.parse(JSON.stringify(dadosIniciais));
+    arredondarPrecosCardapio(dadosLocais);
+    let configLocais = (usarPreviewLocal && configSalvaPreview) ? JSON.parse(configSalvaPreview) : JSON.parse(JSON.stringify(configIniciais));
 
     // --- INIT ---
     const inputTempoEspera = document.getElementById('input-tempo-espera');
@@ -958,6 +1001,7 @@ async function iniciarAdmin() {
                 });
             }
         });
+        if (typeof window.__akiAtualizarChecklist === 'function') window.__akiAtualizarChecklist();
     }
 
     function createItemRow(category, item, index, isPromo) {
@@ -986,7 +1030,7 @@ async function iniciarAdmin() {
             extraFieldsHtml = `
                 <textarea placeholder="Descrição da Promoção" style="width:100%; margin-bottom:5px; font-size:0.85em; resize:vertical; height:60px;" onchange="window.atualizarItem('${category}', ${index}, 'descricao', this.value)">${safeVal(item.descricao)}</textarea>
                 <div style="display:flex; gap:10px;">
-                     <input type="number" step="0.50" placeholder="Preço Original (R$)" value="${item.precoOriginal || ''}" style="width: 120px; padding: 5px; border: 1px solid #ddd; border-radius: 4px; font-size:0.8em;" onchange="window.atualizarItem('${category}', ${index}, 'precoOriginal', this.value)" title="Preço 'De'">
+                     <input type="number" step="0.01" min="0" inputmode="decimal" placeholder="Preço Original (R$)" value="${precoCampo(item.precoOriginal)}" style="width: 120px; padding: 5px; border: 1px solid #ddd; border-radius: 4px; font-size:0.8em;" onchange="window.atualizarItem('${category}', ${index}, 'precoOriginal', this.value)" title="Preço 'De'">
                 </div>
                 <div style="margin-top:5px;">
                     <label style="font-size:0.8em;"><input type="checkbox" ${item.ativo !== false ? 'checked' : ''} onchange="window.atualizarItem('${category}', ${index}, 'ativo', this.checked)"> Ativo no Site</label>
@@ -1038,7 +1082,7 @@ async function iniciarAdmin() {
                 ${extraFieldsHtml}
                 <div style="display:flex; gap: 10px; align-items:center; margin-top: 5px;">
                     <span style="color:#888; font-size:0.9em;">R$</span>
-                    <input type="number" step="0.50" value="${item.preco}" style="width: 80px; padding: 5px; border: 1px solid #ddd; border-radius: 4px;" onchange="window.atualizarItem('${category}', ${index}, 'preco', this.value)">
+                    <input type="number" step="0.01" min="0" inputmode="decimal" value="${precoCampo(item.preco)}" style="width: 96px; padding: 5px; border: 1px solid #ddd; border-radius: 4px;" onchange="window.atualizarItem('${category}', ${index}, 'preco', this.value)">
                 </div>
             </div>
             <div class="item-actions">
@@ -1155,7 +1199,10 @@ async function iniciarAdmin() {
                 if (icoEl) icoEl.textContent = ok ? '✅' : ((idx + 1) + '.');
             });
             const prodCnt = document.getElementById('aki-onb-prod-cnt');
-            if (prodCnt) prodCnt.textContent = p1 ? (totalProds + ' itens com preço cadastrados.') : ('Faltam ' + Math.max(1, 3 - totalProds) + ' itens com preço ou solicite montagem em 24h.');
+            if (prodCnt) {
+                prodCnt.textContent = totalProds + ' produto(s) cadastrado(s)'
+                    + (p1 ? '.' : (' — faltam ' + Math.max(1, 3 - totalProds) + ' com preço, ou peça a montagem em 24h.'));
+            }
             const txt = document.getElementById('aki-onb-progresso-txt');
             const bar = document.getElementById('aki-onb-progresso-bar');
             if (txt) txt.textContent = feitos + ' de 5 concluídos' + (feitos === 5 ? ' 🎉 Loja pronta para receber pedidos!' : '');
@@ -1267,7 +1314,9 @@ async function iniciarAdmin() {
     };
 
     window.atualizarItem = function (cat, index, field, value) {
-        if (field === 'preco' || field === 'precoOriginal' || field === 'peso') {
+        if (field === 'preco' || field === 'precoOriginal') {
+            value = (value !== '' && value !== null && typeof value !== 'boolean') ? arredondarPreco(value) : value;
+        } else if (field === 'peso') {
             value = (value !== '' && value !== null && typeof value !== 'boolean') ? parseFloat(value) : value;
         }
         dadosLocais[cat][index][field] = value;
@@ -1408,6 +1457,7 @@ async function iniciarAdmin() {
                 btnGerarArquivo.innerHTML = '<i class="fa-solid fa-save"></i> Salvar';
                 return;
             }
+            arredondarPrecosCardapio(dadosLocais);
             const payloadStr = JSON.stringify(dadosLocais);
             if (payloadStr.length > 4_500_000) {
                 showToast('O catálogo ficou muito pesado (fotos). Envie as fotos de novo pelo botão de foto ou use links de imagem.', 'error');

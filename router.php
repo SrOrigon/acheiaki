@@ -473,8 +473,13 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
         if (strpos($html, '<!--AKI_DPO_EMAIL-->') !== false) {
             $html = preg_replace('/<!--AKI_DPO_EMAIL-->.*?<!--\/AKI_DPO_EMAIL-->/s', htmlspecialchars($dpo, ENT_QUOTES, 'UTF-8'), $html) ?? $html;
         }
+        $cnpjDigitos = preg_replace('/\D/', '', $cnpjPlat);
+        $cnpjExibicao = $cnpjPlat;
+        if (strlen($cnpjDigitos) === 14) {
+            $cnpjExibicao = substr($cnpjDigitos, 0, 2) . '.' . substr($cnpjDigitos, 2, 3) . '.' . substr($cnpjDigitos, 5, 3) . '/' . substr($cnpjDigitos, 8, 4) . '-' . substr($cnpjDigitos, 12, 2);
+        }
         $partesId = ['<strong>Plataforma:</strong> ' . htmlspecialchars($razaoPlat !== '' ? ($razaoPlat . ' (' . $nomePlat . ')') : $nomePlat, ENT_QUOTES, 'UTF-8')];
-        $partesId[] = '<strong>CNPJ:</strong> ' . ($cnpjPlat !== '' ? htmlspecialchars($cnpjPlat, ENT_QUOTES, 'UTF-8') : 'Cadastro oficial em atualização no painel da empresa');
+        $partesId[] = '<strong>CNPJ:</strong> ' . htmlspecialchars($cnpjExibicao !== '' ? $cnpjExibicao : 'pendente de publicação no cadastro da operadora', ENT_QUOTES, 'UTF-8');
         if ($endPlat !== '') {
             $partesId[] = '<strong>Endereço comercial:</strong> ' . htmlspecialchars($endPlat, ENT_QUOTES, 'UTF-8');
         }
@@ -501,7 +506,7 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
                 . '<strong>Região:</strong> ' . htmlspecialchars($regiaoTxt, ENT_QUOTES, 'UTF-8') . ' · <strong>Horário:</strong> ' . htmlspecialchars($horAtPlat, ENT_QUOTES, 'UTF-8') . '</p></div>'
                 . '<div><strong style="display:block;color:#0F172A;margin-bottom:4px;font-size:0.95rem;">Empresa &amp; Privacidade (LGPD)</strong>'
                 . '<p style="margin:0;">' . ($razaoPlat !== '' ? '<strong>Razão Social:</strong> ' . htmlspecialchars($razaoPlat, ENT_QUOTES, 'UTF-8') . '<br>' : '')
-                . ($cnpjPlat !== '' ? '<strong>CNPJ:</strong> ' . htmlspecialchars($cnpjPlat, ENT_QUOTES, 'UTF-8') . '<br>' : '')
+                . '<strong>CNPJ:</strong> ' . htmlspecialchars($cnpjExibicao !== '' ? $cnpjExibicao : 'pendente de publicação no cadastro da operadora', ENT_QUOTES, 'UTF-8') . '<br>'
                 . ($endPlat !== '' ? '<strong>Endereço:</strong> ' . htmlspecialchars($endPlat, ENT_QUOTES, 'UTF-8') . '<br>' : '')
                 . '<strong>DPO / Privacidade:</strong> <a href="mailto:' . htmlspecialchars($dpo, ENT_QUOTES, 'UTF-8') . '" style="color:#4F46E5;font-weight:700;">' . htmlspecialchars($dpo, ENT_QUOTES, 'UTF-8') . '</a> · <a href="/termos.html" style="color:#4F46E5;">Termos</a> · <a href="/privacidade.html" style="color:#4F46E5;">Privacidade</a></p></div>'
                 . '</div></section>' . "\n</body>";

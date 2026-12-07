@@ -179,7 +179,8 @@ if ($acao === 'listar_lojas') {
         if ($ehDefaultVazio) {
             continue;
         }
-        if ($ocultarDemoVitrine && ($slugItem === 'loja-demonstracao-acheiaki' || !empty($l['eh_demo']))) {
+        $ehDemoItem = ($slugItem === 'loja-demonstracao-acheiaki' || !empty($l['eh_demo']));
+        if ($ocultarDemoVitrine && $ehDemoItem && $busca === '') {
             continue;
         }
         if ($soAbertas && !$l['aberto']) {
@@ -200,14 +201,54 @@ if ($acao === 'listar_lojas') {
 
         $itensMatch = [];
         if ($busca !== '') {
-            $matchNome = strpos(pz_territorio_norm($l['nome'] . ' ' . $l['nicho'] . ' ' . $l['bairro'] . ' ' . $l['cidade']), $busca) !== false;
+            $nichoKeyBusca = pz_territorio_norm((string) ($l['nicho'] ?? ''));
+            $partesLoja = [
+                (string) ($l['nome'] ?? ''),
+                (string) ($l['nicho'] ?? ''),
+                (string) ($rotulosNicho[$nichoKeyBusca] ?? ''),
+                (string) ($l['slogan'] ?? ''),
+                (string) ($l['bairro'] ?? ''),
+                (string) ($l['cidade'] ?? ''),
+            ];
+            $catsLoja = is_array($l['categorias'] ?? null) ? $l['categorias'] : [];
+            foreach ($catsLoja as $catSlug => $catMeta) {
+                $partesLoja[] = (string) $catSlug;
+                if (is_array($catMeta)) {
+                    $partesLoja[] = (string) ($catMeta['nome'] ?? '');
+                    $partesLoja[] = (string) ($catMeta['subtitulo'] ?? '');
+                }
+            }
+            $hayLoja = pz_territorio_norm(implode(' ', $partesLoja));
+            $sinonimosBusca = [
+                'lanche' => ['lanches', 'lanchonete', 'hamburguer', 'hamburgueres', 'burger', 'xburguer', 'sanduiche'],
+                'lanches' => ['lanche', 'lanchonete', 'hamburguer', 'burger'],
+                'burger' => ['hamburguer', 'hamburgueres', 'lanche', 'lanchonete', 'xburguer'],
+                'hamburguer' => ['lanche', 'lanches', 'lanchonete', 'burger', 'xburguer'],
+                'pizza' => ['pizzaria', 'pizzas'],
+                'acai' => ['acaiteria', 'sorvete'],
+            ];
+            $termosBusca = array_merge([$busca], $sinonimosBusca[$busca] ?? []);
+            $confere = static function (string $hay) use ($termosBusca): bool {
+                foreach ($termosBusca as $termo) {
+                    $termo = pz_territorio_norm($termo);
+                    if ($termo !== '' && strpos($hay, $termo) !== false) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            $matchLoja = $confere($hayLoja);
             foreach ($l['itens'] as $it) {
-                if (strpos(pz_territorio_norm($it['nome'] . ' ' . $it['descricao']), $busca) !== false) {
+                $hayItem = pz_territorio_norm(($it['nome'] ?? '') . ' ' . ($it['descricao'] ?? '') . ' ' . ($it['categoria'] ?? ''));
+                if ($confere($hayItem)) {
                     $itensMatch[] = $it;
                 }
             }
-            if (!$matchNome && empty($itensMatch)) {
+            if (!$matchLoja && empty($itensMatch)) {
                 continue;
+            }
+            if (empty($itensMatch)) {
+                $itensMatch = array_slice($l['itens'], 0, 4);
             }
         } else {
             $itensMatch = array_slice($l['itens'], 0, 4);

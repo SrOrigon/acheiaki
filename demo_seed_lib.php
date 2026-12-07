@@ -1,7 +1,7 @@
 <?php
 /**
- * Seed idempotente e seguro da Loja Demonstração AcheIAki (loja-demonstracao-acheiaki).
- * - Prepara vitrine multissetor (alimentação + varejo) com fotos reais, avaliações, cupom DIRETO10 e logo/banner.
+ * Seed idempotente e seguro da Lanchonete Demonstração AcheIAki (loja-demonstracao-acheiaki).
+ * - Cardápio só de lanchonete (lanches, porções, bebidas e sobremesa), cupom DIRETO10 e logo/banner.
  * - Garante acesso de demonstração para clientes testarem o Painel do Dono (usuário: demo / senha: Demo@2026)
  *   sem jamais afrouxar autenticação de lojas reais nem sobrescrever alterações feitas depois no painel.
  */
@@ -13,7 +13,7 @@ require_once __DIR__ . '/saas_lib.php';
 function pedidozap_garantir_loja_demo($forcar = false)
 {
     $slug = 'loja-demonstracao-acheiaki';
-    $versaoAlvo = 14;
+    $versaoAlvo = 15;
     $anterior = Database::getTenant();
 
     try {
@@ -49,9 +49,9 @@ function pedidozap_garantir_loja_demo($forcar = false)
         };
 
         $config = pedidozap_normalizar_config(is_array($cfgExist) ? $cfgExist : [], $slug);
-        $config['NOME_LOJA'] = 'Loja Demonstração AcheIAki';
-        $config['NICHO'] = 'comercio';
-        $config['SLOGAN'] = 'Vitrine demonstrativa Taxa Zero: alimentos, varejo, fotos reais e WhatsApp + IA ao vivo.';
+        $config['NOME_LOJA'] = 'Lanchonete Demonstração AcheIAki';
+        $config['NICHO'] = 'lanchonete';
+        $config['SLOGAN'] = 'Lanchonete de demonstração: lanches, porções e bebidas. Não é uma loja real.';
         $config['DESCRICAO_SEO'] = 'Loja demonstração interativa AcheIAki para testar pedidos, catálogo com fotos e painel do lojista.';
         $config['WHATSAPP_NUMBER'] = '5521999990000';
         $config['TEMPO_ESPERA'] = '30-45 min';
@@ -73,11 +73,11 @@ function pedidozap_garantir_loja_demo($forcar = false)
             ],
         ];
 
-        $config['TEXTOS']['HERO_TITULO'] = 'Loja Demonstração AcheIAki';
-        $config['TEXTOS']['HERO_SUBTITULO'] = 'Explore o catálogo com fotos, simule um pedido ou entre no Painel do Dono para testar como fica sua loja.';
+        $config['TEXTOS']['HERO_TITULO'] = 'Lanchonete Demonstração AcheIAki';
+        $config['TEXTOS']['HERO_SUBTITULO'] = 'Cardápio de lanchonete só para demonstração. Simule um pedido ou entre no painel para testar a sua loja.';
         $config['TEXTOS']['SECAO_OFERTAS'] = 'Ofertas em Destaque';
-        $config['TEXTOS']['SECAO_DESTAQUES'] = 'Mais Pedidos na Vitrine';
-        $config['TEXTOS']['SECAO_CARDAPIO'] = 'Explore nosso Catálogo';
+        $config['TEXTOS']['SECAO_DESTAQUES'] = 'Mais Pedidos';
+        $config['TEXTOS']['SECAO_CARDAPIO'] = 'Cardápio da lanchonete';
         $config['TEXTOS']['SECAO_AVALIACOES'] = 'Avaliações de quem já usa o sistema';
 
         $config['ENDERECO'] = [
@@ -157,15 +157,11 @@ function pedidozap_garantir_loja_demo($forcar = false)
         ];
 
         $catsDemo = [
-            'promocoes' => ['nome' => 'Promoções', 'subtitulo' => 'Ofertas com cupom DIRETO10', 'emoji' => '🏷️', 'icone' => 'fa-tags', 'cor' => '#dc2626', 'ativo' => true],
-            'eletronicos' => ['nome' => 'Eletrônicos', 'subtitulo' => 'Áudio, cabos e acessórios', 'emoji' => '📱', 'icone' => 'fa-mobile-screen-button', 'cor' => '#231915', 'ativo' => true],
-            'moda' => ['nome' => 'Moda & Estilo', 'subtitulo' => 'Roupas e calçados', 'emoji' => '👕', 'icone' => 'fa-shirt', 'cor' => '#b45309', 'ativo' => true],
-            'petshop' => ['nome' => 'Pet Shop', 'subtitulo' => 'Rações e brinquedos', 'emoji' => '🐾', 'icone' => 'fa-paw', 'cor' => '#15803d', 'ativo' => true],
-            'beleza' => ['nome' => 'Beleza & Kits', 'subtitulo' => 'Skincare e presentes', 'emoji' => '✨', 'icone' => 'fa-wand-magic-sparkles', 'cor' => '#db2777', 'ativo' => true],
-            'lanches' => ['nome' => 'Lanches', 'subtitulo' => 'Artesanais na hora', 'emoji' => '🍔', 'icone' => 'fa-burger', 'cor' => '#f97136', 'ativo' => true],
-            'porcoes' => ['nome' => 'Porções', 'subtitulo' => 'Crocantes para dividir', 'emoji' => '🍟', 'icone' => 'fa-bowl-food', 'cor' => '#f59e0b', 'ativo' => true],
+            'promocoes' => ['nome' => 'Promoções', 'subtitulo' => 'Combos da lanchonete', 'emoji' => '🏷️', 'icone' => 'fa-tags', 'cor' => '#dc2626', 'ativo' => true],
+            'lanches' => ['nome' => 'Lanches', 'subtitulo' => 'Hambúrgueres na hora', 'emoji' => '🍔', 'icone' => 'fa-burger', 'cor' => '#f97136', 'ativo' => true],
+            'porcoes' => ['nome' => 'Porções', 'subtitulo' => 'Para acompanhar', 'emoji' => '🍟', 'icone' => 'fa-bowl-food', 'cor' => '#f59e0b', 'ativo' => true],
             'bebidas' => ['nome' => 'Bebidas', 'subtitulo' => 'Sempre geladas', 'emoji' => '🥤', 'icone' => 'fa-martini-glass-citrus', 'cor' => '#2563eb', 'ativo' => true],
-            'sobremesas' => ['nome' => 'Sobremesas', 'subtitulo' => 'Doces especiais', 'emoji' => '🍰', 'icone' => 'fa-cake-candles', 'cor' => '#be185d', 'ativo' => true],
+            'sobremesas' => ['nome' => 'Sobremesas', 'subtitulo' => 'Doces da casa', 'emoji' => '🍰', 'icone' => 'fa-cake-candles', 'cor' => '#be185d', 'ativo' => true],
         ];
         $config['CATEGORIAS'] = $catsDemo;
         foreach ($catsDemo as $cSlug => $cMeta) {
@@ -179,74 +175,13 @@ function pedidozap_garantir_loja_demo($forcar = false)
         $cardapio = [
             'promocoes' => [
                 [
-                    'id' => 'promo-fone-tws',
-                    'nome' => 'Fone Bluetooth TWS + Case Carregadora',
-                    'descricao' => 'Som estéreo nítido, microfone integrado e até 18h de bateria com estojo portátil.',
-                    'preco' => 79.90,
-                    'precoOriginal' => 119.90,
-                    'imagem' => 'assets/images/demo-fone.webp',
-                    'promocao' => true,
-                    'destaque' => true,
-                    'ativo' => true,
-                ],
-                [
                     'id' => 'promo-xbacon-combo',
                     'nome' => 'Combo X-Bacon Artesanal + Batata',
-                    'descricao' => 'Blend 160g, cheddar cremoso, bacon crocante + porção média de batata frita.',
+                    'descricao' => 'Blend 160g, cheddar cremoso, bacon crocante e porção média de batata frita.',
                     'preco' => 34.90,
                     'precoOriginal' => 42.00,
-                    'imagem' => $img('demo3', 'assets/images/xbacon.webp'),
+                    'imagem' => $img('promo-xbacon-combo', 'assets/images/xbacon.webp'),
                     'promocao' => true,
-                    'destaque' => true,
-                    'ativo' => true,
-                ],
-            ],
-            'eletronicos' => [
-                [
-                    'id' => 'demo-fone-1',
-                    'nome' => 'Fone Bluetooth TWS Sem Fio',
-                    'descricao' => 'Conexão instantânea Bluetooth 5.3, toque inteligente e garantia direta da loja.',
-                    'preco' => 89.90,
-                    'imagem' => 'assets/images/demo-fone.webp',
-                    'maisPedido' => true,
-                    'ativo' => true,
-                ],
-            ],
-            'moda' => [
-                [
-                    'id' => 'demo-moda-1',
-                    'nome' => 'Camiseta Algodão Premium Terracota',
-                    'descricao' => 'Malha 100% algodão penteado, toque macio e caimento moderno (P, M, G e GG).',
-                    'preco' => 69.90,
-                    'imagem' => 'assets/images/demo-camiseta.webp',
-                    'tamanhos' => [
-                        ['nome' => 'Tamanho P', 'preco' => 69.90],
-                        ['nome' => 'Tamanho M', 'preco' => 69.90],
-                        ['nome' => 'Tamanho G', 'preco' => 69.90],
-                        ['nome' => 'Tamanho GG', 'preco' => 74.90],
-                    ],
-                    'maisPedido' => true,
-                    'ativo' => true,
-                ],
-            ],
-            'petshop' => [
-                [
-                    'id' => 'demo-pet-1',
-                    'nome' => 'Kit Ração Premium 3kg + Brinquedo Corda',
-                    'descricao' => 'Nutrição completa sem corantes artificiais + corda resistente para diversão do seu pet.',
-                    'preco' => 84.90,
-                    'imagem' => 'assets/images/demo-racao.webp',
-                    'ativo' => true,
-                ],
-            ],
-            'beleza' => [
-                [
-                    'id' => 'demo-beleza-1',
-                    'nome' => 'Kit Skincare Sérum Vitamina C + Hidratante',
-                    'descricao' => 'Tratamento facial completo para hidratação intensa e brilho natural. Ótima opção para presente.',
-                    'preco' => 94.90,
-                    'imagem' => 'assets/images/demo-kit-beleza.webp',
-                    'maisPedido' => true,
                     'ativo' => true,
                 ],
             ],
@@ -274,6 +209,7 @@ function pedidozap_garantir_loja_demo($forcar = false)
                     'preco' => 28.00,
                     'imagem' => $img('demo3', 'assets/images/xbacon.webp'),
                     'maisPedido' => true,
+                    'destaque' => true,
                     'ativo' => true,
                 ],
                 [
@@ -292,6 +228,7 @@ function pedidozap_garantir_loja_demo($forcar = false)
                     'descricao' => 'Sequinhos por fora e macios por dentro, servida quentinha com toque de sal e páprica.',
                     'preco' => 14.00,
                     'imagem' => $img('demo5', 'assets/images/batatagrande.webp'),
+                    'maisPedido' => true,
                     'ativo' => true,
                 ],
             ],
@@ -471,9 +408,9 @@ function pedidozap_garantir_loja_demo($forcar = false)
 
         // Garante registro comercial ativo e Scale IA no SaaS sem risco de bloqueio/shadowban
         pedidozap_salvar_registro_loja($slug, [
-            'nome_empresa' => 'Loja Demonstração AcheIAki',
+            'nome_empresa' => 'Lanchonete Demonstração AcheIAki',
             'razao_social' => 'AcheIAki Tecnologia e Vitrine Local LTDA',
-            'nicho' => 'comercio',
+            'nicho' => 'lanchonete',
             'login' => 'demo',
             'whatsapp' => '5521999990000',
             'cidade' => 'Rio de Janeiro',

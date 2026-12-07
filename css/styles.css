@@ -930,6 +930,67 @@ h6 {
     white-space: nowrap;
 }
 
+.carrinho-total-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    min-width: 0;
+}
+
+#carrinho-total-detalhe {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #E2E8F0;
+    white-space: nowrap;
+}
+
+.botao-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 999px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+}
+
+.botao-secundario[hidden] {
+    display: none !important;
+}
+
+#checkout-consent-wpp {
+    margin: 14px 0 4px;
+    padding: 12px 14px;
+    border: 1px solid #C7D2FE;
+    background: #EEF2FF;
+    border-radius: 12px;
+    color: #1E1B4B;
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+#checkout-consent-wpp label {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#checkout-consent-wpp input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
 @media (max-width: 768px) {
     .rodape-carrinho {
         padding: 11px 14px calc(11px + env(safe-area-inset-bottom));

@@ -763,10 +763,9 @@
         el.id = 'pz-banner-demo';
         el.setAttribute('role', 'status');
         el.style.cssText = 'background:linear-gradient(90deg,#14532d,#0f766e);color:#fff;padding:12px 16px;font-size:0.93rem;line-height:1.45;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;';
-        el.innerHTML = '<span><strong>🎯 Loja Demonstração AcheIAki</strong> · Veja como cadastrar produtos com fotos e testar o painel:</span>'
+        el.innerHTML = '<span><strong>🎯 Loja de demonstração</strong> · Cardápio de exemplo, não é uma loja real. Entre no painel com um clique, sem senha na tela.</span>'
             + '<button type="button" id="aki-btn-demo-painel" style="background:#F59E0B;color:#0F172A;border:none;border-radius:8px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:0.86rem;">Testar Painel do Dono (1 clique)</button>'
-            + '<a href="' + rootBase + 'cadastro.html?modo=cadastrar" style="background:#fff;color:#14532d;border-radius:8px;padding:7px 14px;font-weight:800;text-decoration:none;font-size:0.86rem;">🚀 Criar Minha Loja Grátis</a>'
-            + '<span style="font-size:0.8rem;opacity:0.92;">(Login demo: <code>demo</code> · Senha: <code>Demo@2026</code>)</span>';
+            + '<a href="' + rootBase + 'cadastro.html?modo=cadastrar" style="background:#fff;color:#14532d;border-radius:8px;padding:7px 14px;font-weight:800;text-decoration:none;font-size:0.86rem;">Criar minha loja — 30 dias grátis</a>';
         const body = document.body;
         if (body && body.firstChild) body.insertBefore(el, body.firstChild);
         else if (body) body.appendChild(el);
@@ -776,10 +775,13 @@
             btnDemo.addEventListener('click', async function () {
                 btnDemo.disabled = true;
                 btnDemo.textContent = 'Abrindo Painel Demo...';
+                const ctrlDemo = new AbortController();
+                const timerDemo = setTimeout(function () { ctrlDemo.abort(); }, 15000);
                 try {
                     const r = await fetch(rootBase + 'login.php', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
+                        signal: ctrlDemo.signal,
                         body: JSON.stringify({
                             user: 'demo',
                             pass: 'Demo@2026',
@@ -790,7 +792,7 @@
                     if (d && d.success) {
                         sessionStorage.setItem('admin_logado', 'true');
                         sessionStorage.setItem('admin_user', d.user || 'demo');
-                        sessionStorage.setItem('admin_pass', d.token || 'Demo@2026');
+                        sessionStorage.setItem('admin_pass', d.token || '');
                         sessionStorage.setItem('admin_role', d.role || 'lojista');
                         sessionStorage.setItem('admin_nome', d.nome || 'Loja Demonstração AcheIAki');
                         sessionStorage.setItem('pedidozap_tenant_slug', 'loja-demonstracao-acheiaki');
@@ -799,6 +801,9 @@
                         return;
                     }
                 } catch (e) { /* fallback abaixo */ }
+                finally { clearTimeout(timerDemo); }
+                btnDemo.disabled = false;
+                btnDemo.textContent = 'Testar Painel do Dono (1 clique)';
                 window.location.href = rootBase + 'cadastro.html?modo=entrar';
             });
         }

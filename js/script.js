@@ -137,7 +137,12 @@ function iniciarVitrine() {
         document.body.prepend(faixa);
     }
 
-    let carrinho = JSON.parse(localStorage.getItem(cartStorageKey)) || [];
+    let carrinhoBrutoSalvo = null;
+    try { carrinhoBrutoSalvo = localStorage.getItem(cartStorageKey); } catch (e) { carrinhoBrutoSalvo = null; }
+    let carrinho = [];
+    try { carrinho = carrinhoBrutoSalvo ? JSON.parse(carrinhoBrutoSalvo) : []; } catch (e) { carrinho = []; }
+    if (!Array.isArray(carrinho)) carrinho = [];
+    let carrinhoJaDefinido = carrinhoBrutoSalvo !== null;
     let checkoutTokenAtual = '';
     let enviandoPedido = false;
     function novoCheckoutToken() {
@@ -152,6 +157,27 @@ function iniciarVitrine() {
     function formatarMoeda(valor) {
         const n = Number(valor) || 0;
         return 'R$ ' + n.toFixed(2).replace('.', ',');
+    }
+
+    function telefoneLojaLegivel(num) {
+        const d = String(num || '').replace(/\D/g, '');
+        if (d.length === 13 && d.startsWith('55')) {
+            return '+55 ' + d.slice(2, 4) + ' ' + d.slice(4, 9) + '-' + d.slice(9);
+        }
+        if (d.length === 12 && d.startsWith('55')) {
+            return '+55 ' + d.slice(2, 4) + ' ' + d.slice(4, 8) + '-' + d.slice(8);
+        }
+        if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+        if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+        return d ? ('+' + d) : 'WhatsApp da loja';
+    }
+
+    function nomeDestinatarioPedido() {
+        return String((config && config.NOME_LOJA) || nomeLoja || 'a loja').trim() || 'a loja';
+    }
+
+    function escaparHtmlPedido(txt) {
+        return String(txt || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     let freteAtual = null;
@@ -305,6 +331,20 @@ function iniciarVitrine() {
         }
         aplicarLogistica();
         aplicarVisibilidadeCamposEntrega();
+    }
+
+    function garantirConsentimentoCheckout() {
+        const corpo = document.querySelector('#modal-confirmacao .modal-corpo-confirmacao');
+        if (!corpo || document.getElementById('checkout-consent-wpp')) return;
+        const nome = escaparHtmlPedido(nomeDestinatarioPedido());
+        const zap = escaparHtmlPedido(telefoneLojaLegivel(config && config.WHATSAPP_NUMBER));
+        const box = document.createElement('div');
+        box.id = 'checkout-consent-wpp';
+        box.innerHTML = '<p style="margin:0 0 8px;">Seus dados (nome, WhatsApp, endereço e itens) serão enviados para <strong>' + nome + '</strong>, no WhatsApp <strong>' + zap + '</strong>.</p>'
+            + '<label for="chk-consent-dados-loja"><input type="checkbox" id="chk-consent-dados-loja"> Autorizo esse envio para a loja acima.</label>';
+        const rodape = document.querySelector('#modal-confirmacao .modal-rodape');
+        if (rodape) corpo.insertBefore(box, null);
+        else corpo.appendChild(box);
     }
 
     function normalizarOpcionais(opcionais) {
@@ -496,6 +536,8 @@ function iniciarVitrine() {
     }
 
     function salvarCarrinho() {
+        if (!carrinhoJaDefinido && carrinho.length === 0) return;
+        carrinhoJaDefinido = true;
         try {
             localStorage.setItem(cartStorageKey, JSON.stringify(carrinho));
         } catch (e) { /* quota fallback */ }
@@ -641,6 +683,7 @@ function iniciarVitrine() {
         if (btnEsvaziar) btnEsvaziar.hidden = carrinho.length === 0;
 
         let totalFormatado = formatarMoeda(0);
+        let detalheBarra = '';
         if (carrinho.length === 0) {
             listaItensCarrinhoModal.innerHTML = `
                 <div class="carrinho-vazio">
@@ -659,13 +702,42 @@ function iniciarVitrine() {
             const bruto = Number((infoFrete && infoFrete.total != null) ? infoFrete.total : totalGeral);
             const totalComDesc = Math.max(0, Math.round((bruto - desc) * 100) / 100);
             totalFormatado = formatarMoeda(totalComDesc);
+            const subtotalItens = Math.max(0, Math.round((Number(infoFrete.subtotal != null ? infoFrete.subtotal : totalGeral) - desc) * 100) / 100);
+            const freteBarra = Number(infoFrete.valor || 0);
+            if (modoRecebimento === 'retirada') {
+                detalheBarra = 'retirada sem taxa';
+            } else if (freteBarra > 0) {
+                detalheBarra = '+ entrega ' + formatarMoeda(freteBarra);
+            }
             pintarResumoFrete();
         }
         spanTotalModal.textContent = totalFormatado;
 
-        // Atualiza a barra flutuante
         const carrinhoTotalFloat = document.getElementById('carrinho-total');
-        if (carrinhoTotalFloat) carrinhoTotalFloat.textContent = totalFormatado;
+        if (carrinhoTotalFloat) {
+            const mostraSoItens = detalheBarra.indexOf('entrega') === 0 || detalheBarra.charAt(0) === '+';
+            const subtotalBarra = carrinho.length
+                ? Math.max(0, Math.round((carrinho.reduce((acc, item) => acc + ((Number(item.precoTotal) || 0) * (Number(item.quantidade) || 1)), 0) - Number(cupomAplicado.desconto || 0)) * 100) / 100)
+                : 0;
+            carrinhoTotalFloat.textContent = mostraSoItens ? formatarMoeda(subtotalBarra) : totalFormatado;
+            let detalheEl = document.getElementById('carrinho-total-detalhe');
+            if (!detalheEl && carrinhoTotalFloat.parentNode) {
+                const coluna = document.createElement('span');
+                coluna.className = 'carrinho-total-col';
+                carrinhoTotalFloat.parentNode.insertBefore(coluna, carrinhoTotalFloat);
+                coluna.appendChild(carrinhoTotalFloat);
+                detalheEl = document.createElement('span');
+                detalheEl.id = 'carrinho-total-detalhe';
+                coluna.appendChild(detalheEl);
+            }
+            if (detalheEl) detalheEl.textContent = detalheBarra;
+        }
+        const ajudaBarra = document.getElementById('ajuda-carrinho-flutuante');
+        if (ajudaBarra) {
+            ajudaBarra.textContent = detalheBarra
+                ? ('A faixa mostra os itens. ' + detalheBarra + '.')
+                : 'Seu pedido fica nesta faixa. Toque em Ver pedido para continuar.';
+        }
 
         // Atualiza badge de contador se existir
         const infoCarrinhoFooter = document.querySelector('.carrinho-info');
@@ -747,6 +819,14 @@ function iniciarVitrine() {
 
         if (!formaPagamento) {
             showToast("Selecione uma forma de pagamento.", 'erro');
+            return;
+        }
+
+        garantirConsentimentoCheckout();
+        const chkConsent = document.getElementById('chk-consent-dados-loja');
+        if (!chkConsent || !chkConsent.checked) {
+            showToast('Marque a autorização para enviar seus dados ao WhatsApp de ' + nomeDestinatarioPedido() + '.', 'erro');
+            if (chkConsent) chkConsent.focus();
             return;
         }
 
@@ -1128,10 +1208,14 @@ function iniciarVitrine() {
                     const waUrl = (numeroWhatsApp && !wppApiEnviadoResp)
                         ? `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`
                         : '';
+                    const destNome = escaparHtmlPedido(nomeDestinatarioPedido());
+                    const destZap = escaparHtmlPedido(telefoneLojaLegivel(numeroWhatsApp));
                     corpoConf.innerHTML = '<div style="text-align:center;padding:18px 8px;">'
                         + '<div style="width:54px;height:54px;border-radius:999px;background:#DCFCE7;color:#14532D;display:grid;place-items:center;margin:0 auto 12px;font-size:1.5rem;"><i class="fa-solid fa-check"></i></div>'
-                        + '<h3 style="margin:0 0 8px;">Pedido enviado para a loja!</h3>'
-                        + '<p style="color:#475569;margin:0 0 16px;">Seu pedido já foi registrado no painel da loja' + (waUrl ? ' e pronto para enviar no WhatsApp.' : '.') + '</p>'
+                        + '<h3 style="margin:0 0 8px;">Pedido enviado para ' + destNome + '</h3>'
+                        + '<p style="color:#475569;margin:0 0 16px;">Destinatário: <strong>' + destNome + '</strong>'
+                        + (numeroWhatsApp ? (', WhatsApp <strong>' + destZap + '</strong>') : '')
+                        + '. Seu pedido já foi registrado no painel da loja' + (waUrl ? ' e está pronto para abrir no WhatsApp.' : '.') + '</p>'
                         + '<div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;">'
                         + (waUrl ? '<a href="' + waUrl + '" target="_blank" rel="noopener" class="botao-principal" style="background:#15803d;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;"><i class="fa-brands fa-whatsapp"></i> Abrir no WhatsApp</a>' : '')
                         + '<a href="' + destinoAposPedido + '" class="botao-principal" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Acompanhar meu pedido →</a>'
@@ -1236,16 +1320,18 @@ function iniciarVitrine() {
         });
     }
 
-    const btnEsvaziarCarrinho = document.getElementById('btn-esvaziar-carrinho');
-    if (btnEsvaziarCarrinho) {
-        btnEsvaziarCarrinho.addEventListener('click', () => {
+    if (modalCarrinho) {
+        modalCarrinho.addEventListener('click', (e) => {
+            const btn = e.target.closest('#btn-esvaziar-carrinho');
+            if (!btn || btn.hidden) return;
+            e.preventDefault();
+            e.stopPropagation();
             if (!carrinho.length) return;
-            if (window.confirm('Deseja esvaziar todo o carrinho?')) {
-                carrinho = [];
-                cupomAplicado = { codigo: '', desconto: 0 };
-                atualizarCarrinho();
-                showToast('Carrinho esvaziado.', 'info');
-            }
+            carrinhoJaDefinido = true;
+            carrinho = [];
+            cupomAplicado = { codigo: '', desconto: 0 };
+            atualizarCarrinho();
+            showToast('Carrinho esvaziado.', 'info');
         });
     }
 
@@ -1521,6 +1607,11 @@ function iniciarVitrine() {
             radiosPagVisiveis[0].dispatchEvent(new Event('change', { bubbles: true }));
         }
         modalEndereco.classList.add('escondido');
+        const rodapeConfirmacao = document.querySelector('#modal-confirmacao .modal-rodape');
+        if (rodapeConfirmacao) rodapeConfirmacao.style.display = '';
+        garantirConsentimentoCheckout();
+        const chkAbrir = document.getElementById('chk-consent-dados-loja');
+        if (chkAbrir) chkAbrir.checked = false;
         modalConfirmacao.classList.remove('escondido');
     });
 
@@ -1938,9 +2029,16 @@ function iniciarVitrine() {
         secaoDestaques.innerHTML = '';
 
         const destaques = [];
+        const idsPromo = {};
+        (cardapio.promocoes || []).forEach((item) => {
+            if (item && item.id != null) idsPromo[String(item.id)] = true;
+        });
         Object.keys(cardapio).forEach((chave) => {
+            if (chave === 'promocoes') return;
             (cardapio[chave] || []).forEach((item) => {
-                if (item && item.destaque && item.ativo !== false) destaques.push(item);
+                if (!item || item.ativo === false) return;
+                if (item.id != null && idsPromo[String(item.id)]) return;
+                if (item.maisPedido || item.destaque) destaques.push(item);
             });
         });
 
@@ -2323,14 +2421,15 @@ function iniciarVitrine() {
 
     if (window.PedidoZapOfflineCache && typeof window.PedidoZapOfflineCache.lerCarrinho === 'function') {
         window.PedidoZapOfflineCache.lerCarrinho(cartStorageKey).then((snap) => {
-            if (!snap || !Array.isArray(snap.carrinho)) return;
-            if (carrinho.length === 0 && snap.carrinho.length > 0) {
-                carrinho = snap.carrinho;
-                if (snap.enderecoCliente && Object.keys(snap.enderecoCliente).length) enderecoCliente = snap.enderecoCliente;
-                if (snap.cupomAplicado && snap.cupomAplicado.codigo) cupomAplicado = snap.cupomAplicado;
-                if (snap.modoRecebimento) modoRecebimento = snap.modoRecebimento;
-                atualizarCarrinho();
-            }
+            if (carrinhoJaDefinido) return;
+            if (!snap || !Array.isArray(snap.carrinho) || !snap.carrinho.length) return;
+            if (carrinho.length > 0) return;
+            carrinho = snap.carrinho;
+            carrinhoJaDefinido = true;
+            if (snap.enderecoCliente && Object.keys(snap.enderecoCliente).length) enderecoCliente = snap.enderecoCliente;
+            if (snap.cupomAplicado && snap.cupomAplicado.codigo) cupomAplicado = snap.cupomAplicado;
+            if (snap.modoRecebimento) modoRecebimento = snap.modoRecebimento;
+            atualizarCarrinho();
         }).catch(() => { });
 
         const tentarReenviarPendente = () => {
