@@ -407,7 +407,10 @@
                         <input type="checkbox" id="cad-aceite-termos" required style="width:20px;height:20px;min-height:auto;margin-top:2px;flex-shrink:0;accent-color:#14532D;">
                         <span>Li e aceito os <a href="termos.html" target="_blank" class="link">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" class="link">Política de Privacidade (LGPD)</a> e declaro verdadeiros os dados informados. *</span>
                     </label>
-                    <input type="checkbox" id="cad-aceite-ia" checked hidden>
+                    <label style="display:flex;align-items:flex-start;gap:10px;margin:0;font-weight:500;font-size:0.88rem;color:#475569;cursor:pointer;">
+                        <input type="checkbox" id="cad-aceite-ia" style="width:18px;height:18px;min-height:auto;margin-top:2px;flex-shrink:0;accent-color:#4F46E5;">
+                        <span>(Opcional) Autorizar recomendações e métricas por IA no painel da loja.</span>
+                    </label>
                 </div>
                 <input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <p id="erro" class="erro" hidden></p>
@@ -715,11 +718,36 @@
             }
 
             const cepInput = document.getElementById('cad-cep');
+            const wppInput = document.getElementById('whatsapp');
             const statusGps = document.getElementById('cad-gps-status');
+            if (wppInput) {
+                wppInput.addEventListener('input', function () {
+                    const dig = wppInput.value.replace(/\D/g, '').slice(0, 11);
+                    if (dig.length > 6) {
+                        wppInput.value = '(' + dig.slice(0, 2) + ') ' + dig.slice(2, dig.length > 10 ? 7 : 6) + '-' + dig.slice(dig.length > 10 ? 7 : 6);
+                    } else if (dig.length > 2) {
+                        wppInput.value = '(' + dig.slice(0, 2) + ') ' + dig.slice(2);
+                    } else {
+                        wppInput.value = dig;
+                    }
+                    if (dig.length > 0 && dig.length < 10) setFieldErr('whatsapp', 'WhatsApp incompleto — faltam ' + (10 - dig.length) + ' dígito(s) com DDD.');
+                    else setFieldErr('whatsapp', '');
+                });
+            }
             if (cepInput) {
+                cepInput.addEventListener('input', function () {
+                    const cep = cepInput.value.replace(/\D/g, '').slice(0, 8);
+                    cepInput.value = cep.length > 5 ? (cep.slice(0, 5) + '-' + cep.slice(5)) : cep;
+                    if (cep.length > 0 && cep.length < 8) setFieldErr('cad-cep', 'CEP incompleto — faltam ' + (8 - cep.length) + ' dígito(s).');
+                    else setFieldErr('cad-cep', '');
+                });
                 cepInput.addEventListener('blur', async function () {
                     const cep = cepInput.value.replace(/\D/g, '');
-                    if (cep.length !== 8) return;
+                    if (cep.length !== 8) {
+                        if (cep.length > 0) setFieldErr('cad-cep', 'CEP inválido — informe 8 dígitos.');
+                        return;
+                    }
+                    setFieldErr('cad-cep', '');
                     try {
                         const r = await fetch('https://viacep.com.br/ws/' + cep + '/json/');
                         const d = await r.json();
@@ -728,6 +756,7 @@
                             if (d.bairro && !document.getElementById('cad-bairro').value) document.getElementById('cad-bairro').value = d.bairro;
                             if (d.localidade && !document.getElementById('cad-cidade').value) document.getElementById('cad-cidade').value = d.localidade;
                             if (d.uf && !document.getElementById('cad-estado').value) document.getElementById('cad-estado').value = String(d.uf).toUpperCase();
+                            salvarRascunho();
                         }
                     } catch (e) { /* segue preenchimento manual */ }
                 });
@@ -820,6 +849,30 @@
                     const log = JSON.parse(localStorage.getItem('aki_cad_funil_log') || '[]');
                     log.push({ etapa: etapa, em: new Date().toISOString() });
                     localStorage.setItem('aki_cad_funil_log', JSON.stringify(log.slice(-30)));
+                } catch (e) {}
+                const evMap = {
+                    inicio: 'cad_inicio',
+                    etapa_1: 'cad_etapa_1',
+                    etapa_2: 'cad_etapa_2',
+                    etapa_3: 'cad_etapa_3',
+                    etapa_4: 'cad_etapa_4',
+                    concluido: 'cad_concluido'
+                };
+                const ev = evMap[etapa];
+                if (!ev) return;
+                const sentKey = 'aki_funil_ev_' + ev;
+                try {
+                    if (sessionStorage.getItem(sentKey)) return;
+                    sessionStorage.setItem(sentKey, '1');
+                } catch (e) {}
+                if (window.AcheIAkiLGPD && typeof window.AcheIAkiLGPD.podeUsarAnalytics === 'function' && !window.AcheIAkiLGPD.podeUsarAnalytics()) return;
+                try {
+                    fetch('funil_api.php?action=registrar', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ evento: ev }),
+                        keepalive: true
+                    }).catch(function () {});
                 } catch (e) {}
             }
 
@@ -944,6 +997,27 @@
             });
             document.querySelectorAll('#form-cadastro input, #form-cadastro select').forEach(function (el) {
                 el.addEventListener('change', salvarRascunho);
+                el.addEventListener('blur', function () {
+                    salvarRascunho();
+                    const id = el.id;
+                    if (id === 'cad-email') {
+                        const em = el.value.trim();
+                        setFieldErr('cad-email', (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) ? 'E-mail inválido — confira se falta @ ou domínio.' : '');
+                    } else if (id === 'login') {
+                        const lg = el.value.trim();
+                        setFieldErr('login', (lg.length > 0 && lg.length < 3) ? 'Usuário curto — mínimo 3 letras ou números.' : '');
+                    } else if (id === 'senha' || id === 'cad-senha-conf') {
+                        const s1 = (document.getElementById('senha') || {}).value || '';
+                        const s2 = (document.getElementById('cad-senha-conf') || {}).value || '';
+                        if (s1.length > 0 && s1.length < 6) setFieldErr('senha', 'Senha curta — faltam ' + (6 - s1.length) + ' caractere(s).');
+                        else setFieldErr('senha', '');
+                        if (s2.length > 0 && s1 !== s2) setFieldErr('cad-senha-conf', 'As senhas digitadas não coincidem.');
+                        else setFieldErr('cad-senha-conf', '');
+                    } else if (id === 'nome') {
+                        const nm = el.value.trim();
+                        setFieldErr('nome', (nm.length > 0 && nm.length < 3) ? 'Nome da loja curto — mínimo 3 letras.' : '');
+                    }
+                });
             });
 
             const btnSalvarLink = document.getElementById('btn-cad-salvar-link');
@@ -955,12 +1029,13 @@
                         const raw = localStorage.getItem(RASCUNHO_KEY) || '{}';
                         const tok = btoa(unescape(encodeURIComponent(raw)));
                         const urlRet = window.location.origin + window.location.pathname + '?modo=cadastrar#rascunho=' + tok;
+                        const wppRet = 'https://wa.me/?text=' + encodeURIComponent('Continue o cadastro da minha loja no AcheIAki de onde parei: ' + urlRet);
                         if (navigator.clipboard && navigator.clipboard.writeText) {
                             navigator.clipboard.writeText(urlRet).catch(function () {});
                         }
                         if (retMsg) {
                             retMsg.hidden = false;
-                            retMsg.innerHTML = 'Progresso salvo neste aparelho e link copiado! <a href="' + urlRet + '" class="link">Abrir link de continuação</a>';
+                            retMsg.innerHTML = 'Progresso salvo neste aparelho e link copiado! <a href="' + urlRet + '" class="link">Abrir link</a> · <a href="' + wppRet + '" target="_blank" rel="noopener" class="link" style="color:#14532D;">Enviar para meu WhatsApp</a>';
                         }
                     } catch (e) {}
                 });
@@ -1091,7 +1166,7 @@
                     login: loginVal,
                     senha: senhaVal,
                     aceitou_termos: true,
-                    termos_versao: '2026-12-v1',
+                    termos_versao: '2026-12-v2',
                     ia_personalizacao: aceitaIa,
                     website: document.getElementById('website').value,
                     perfil: null

@@ -124,8 +124,40 @@
             mostrarIntegracoes(data.integracoes || {});
             mostrarBanco(data.db_config || {});
             desenhar();
+            desenharFunil(data.funil || null);
             desenharIndicacoes(data.indicacoes || []);
         });
+    }
+
+    function desenharFunil(funil) {
+        const tb = document.getElementById('tabela-funil');
+        if (!tb) return;
+        if (!funil) {
+            tb.innerHTML = '<tr><td colspan="4">Nenhum evento do funil registrado ainda.</td></tr>';
+            return;
+        }
+        const rotulos = [
+            ['visita_vender', '1. Visitas na página de vendas'],
+            ['clique_demo', '2. Cliques na demo do painel'],
+            ['uso_simulador', '3. Uso do simulador de economia'],
+            ['cad_inicio', '4a. Início de cadastro'],
+            ['cad_etapa_1', '4b. Cadastro — Etapa 1 (Conta)'],
+            ['cad_etapa_2', '4c. Cadastro — Etapa 2 (Loja)'],
+            ['cad_etapa_3', '4d. Cadastro — Etapa 3 (Endereço)'],
+            ['cad_etapa_4', '4e. Cadastro — Etapa 4 (Plano/Aceite)'],
+            ['cad_concluido', '5. Cadastros concluídos'],
+            ['primeiro_produto', '6. Lojas com 1º produto salvo'],
+            ['primeiro_pedido', '7. Lojas com 1º pedido recebido'],
+        ];
+        const u7 = funil.ultimos_7_dias || {};
+        const sa = funil.semana_atual_contagens || {};
+        const tot = funil.totais || {};
+        tb.innerHTML = rotulos.map(([k, nome]) => (
+            '<tr><td><strong>' + escapar(nome) + '</strong></td>'
+            + '<td>' + Number(u7[k] || 0) + '</td>'
+            + '<td>' + Number(sa[k] || 0) + '</td>'
+            + '<td>' + Number(tot[k] || 0) + '</td></tr>'
+        )).join('');
     }
 
     function desenharIndicacoes(lista) {

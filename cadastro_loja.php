@@ -82,7 +82,7 @@ $resultado = pedidozap_criar_loja([
     'consentimento_lgpd' => [
         'termos_aceitos' => !empty($body['aceitou_termos']),
         'ia_personalizacao' => !array_key_exists('ia_personalizacao', $body) || !empty($body['ia_personalizacao']),
-        'versao_termos' => trim(strip_tags((string) ($body['termos_versao'] ?? '2026-12-v1'))),
+        'versao_termos' => trim(strip_tags((string) ($body['termos_versao'] ?? '2026-12-v2'))),
         'aceito_em' => date('c'),
         'ip_hash' => hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? '')),
     ],
@@ -99,6 +99,11 @@ if (!$resultado['success']) {
     http_response_code(400);
     echo json_encode($resultado, JSON_UNESCAPED_UNICODE);
     exit;
+}
+
+if (is_file(__DIR__ . '/funil_lib.php')) {
+    require_once __DIR__ . '/funil_lib.php';
+    pz_funil_registrar_evento('cad_concluido', (string) ($resultado['slug'] ?? ''));
 }
 
 $slug = $resultado['slug'];

@@ -88,6 +88,35 @@
         document.querySelectorAll('link[rel="icon"]').forEach((link) => {
             link.href = favicon;
         });
+        const nomeLojaCurto = texto(config.NOME_LOJA, 'Loja AcheIAki');
+        let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+        if (!appleIcon) {
+            appleIcon = document.createElement('link');
+            appleIcon.rel = 'apple-touch-icon';
+            document.head.appendChild(appleIcon);
+        }
+        try {
+            const absIcon = new URL(favicon, window.location.href).href;
+            appleIcon.href = absIcon;
+            setMeta('meta[name="apple-mobile-web-app-title"]', 'content', nomeLojaCurto);
+            if (window.Blob && window.URL && window.URL.createObjectURL) {
+                const manLink = document.querySelector('link[rel="manifest"]');
+                if (manLink && !manLink.dataset.akiBlobManifest) {
+                    const manObj = {
+                        name: nomeLojaCurto,
+                        short_name: nomeLojaCurto.slice(0, 14),
+                        start_url: window.location.href,
+                        display: 'standalone',
+                        theme_color: (id.CORES && id.CORES.primaria) || '#4F46E5',
+                        background_color: '#FFFFFF',
+                        icons: [{ src: absIcon, sizes: '192x192', type: 'image/png' }]
+                    };
+                    const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manObj)], { type: 'application/manifest+json' }));
+                    manLink.href = blobUrl;
+                    manLink.dataset.akiBlobManifest = '1';
+                }
+            }
+        } catch (e) {}
         document.querySelectorAll('[data-bind="hero"]').forEach((img) => {
             img.src = hero;
             img.alt = config.NOME_LOJA || 'Capa da loja';

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Router de produção para PHP built-in server (Railway / Docker).
  * Replica as regras de segurança e rewrite multi-tenant do .htaccess.
@@ -94,12 +95,32 @@ if ($decodedPath === '/robots.txt') {
     return true;
 }
 
+$akiEmitirHtml404 = static function (): void {
+    http_response_code(404);
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="robots" content="noindex,nofollow">'
+        . '<title>Página não encontrada (404) — AcheIAki</title>'
+        . '<link rel="icon" type="image/svg+xml" href="/assets/images/acheiaki-logo.svg"><link rel="stylesheet" href="/css/acheiaki-design.css">'
+        . '</head><body style="margin:0;min-height:100vh;background:#F8FAFC;color:#0F172A;font-family:Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;">'
+        . '<main style="max-width:540px;width:100%;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:20px;padding:32px 26px;text-align:center;box-shadow:0 16px 36px -18px rgba(15,23,42,0.18);">'
+        . '<img src="/assets/images/acheiaki-logo.svg" alt="AcheIAki" style="width:44px;height:44px;margin-bottom:10px;">'
+        . '<h1 style="margin:0 0 8px;font-size:1.55rem;color:#0F172A;">Ops! Página ou loja não encontrada</h1>'
+        . '<p style="margin:0 0 18px;color:#475569;font-size:0.96rem;line-height:1.5;">O endereço pode ter sido digitado incorretamente ou a loja saiu do ar temporariamente.</p>'
+        . '<form action="/" method="get" style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">'
+        . '<input type="search" name="q" aria-label="Buscar loja ou produto no AcheIAki" placeholder="Buscar lanche, pizza, loja ou bairro..." style="flex:1;min-width:190px;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;font-size:0.95rem;">'
+        . '<button type="submit" style="min-height:46px;padding:10px 18px;border:none;border-radius:12px;background:#4F46E5;color:#FFFFFF;font-weight:700;cursor:pointer;">Buscar</button></form>'
+        . '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
+        . '<a href="/" style="min-height:44px;padding:10px 18px;border-radius:12px;background:#0F172A;color:#FFFFFF;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;">Ir para a página inicial</a>'
+        . '<a href="/vender.html" style="min-height:44px;padding:10px 18px;border-radius:12px;background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;">Quero vender no AcheIAki</a>'
+        . '</div></main></body></html>';
+};
+
 // Helper leve para injetar SEO, Open Graph dinâmico (por domínio e por loja), JSON-LD e SSR para Googlebot
-$akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = null, bool $injectBaseRoot = false) {
+$akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = null, bool $injectBaseRoot = false) use ($akiEmitirHtml404) {
     $html = @file_get_contents($filePath);
     if ($html === false) {
-        http_response_code(404);
-        echo 'Página não encontrada.';
+        $akiEmitirHtml404();
         return;
     }
     try {
@@ -422,51 +443,57 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
             $html = preg_replace('/<\/head>/i', $meta, $html, 1) ?? $html;
         }
         $dpo = trim((string) ($saas['dpo_email'] ?? '')) ?: 'privacidade@acheiakionline.com';
-        $emCom = trim((string) ($saas['email_comercial'] ?? '')) ?: 'contato@acheiakionline.com';
-        $cnpjPlat = trim((string) ($saas['cnpj_plataforma'] ?? ''));
+        if (stripos($dpo, '@acheiaki.com.br') !== false) {
+            $dpo = 'privacidade@acheiakionline.com';
+        }
+        $emailCom = trim((string) ($saas['email_comercial'] ?? '')) ?: 'contato@acheiakionline.com';
+        if (stripos($emailCom, '@acheiaki.com.br') !== false) {
+            $emailCom = 'contato@acheiakionline.com';
+        }
         $razaoPlat = trim((string) ($saas['razao_social'] ?? ''));
-        $endPlat = trim((string) ($saas['endereco_comercial'] ?? ''));
-        $cidPlat = trim((string) ($saas['cidade_atendimento'] ?? ''));
-        $horPlat = trim((string) ($saas['horario_atendimento'] ?? '')) ?: 'Seg a Sáb · 08h às 20h';
+        $cnpjPlat = trim((string) ($saas['cnpj_plataforma'] ?? ''));
         $nomePlat = trim((string) ($saas['nome_plataforma'] ?? '')) ?: 'AcheIAki';
-        $zapPlat = preg_replace('/\D/', '', (string) ($saas['suporte_whatsapp'] ?? '')) ?: '5521988366537';
+        $endPlat = trim((string) ($saas['endereco_comercial'] ?? ''));
+        $cidAtPlat = trim((string) ($saas['cidade_atendimento'] ?? ''));
+        $horAtPlat = trim((string) ($saas['horario_atendimento'] ?? '')) ?: 'Seg a Sáb · 08h às 20h';
+        $zapPlat = preg_replace('/\D/', '', (string) ($saas['suporte_whatsapp'] ?? ''));
+
         if (strpos($html, '<!--AKI_DPO_EMAIL-->') !== false) {
             $html = preg_replace('/<!--AKI_DPO_EMAIL-->.*?<!--\/AKI_DPO_EMAIL-->/s', htmlspecialchars($dpo, ENT_QUOTES, 'UTF-8'), $html) ?? $html;
         }
+        $partesId = ['<strong>Plataforma:</strong> ' . htmlspecialchars($razaoPlat !== '' ? ($razaoPlat . ' (' . $nomePlat . ')') : $nomePlat, ENT_QUOTES, 'UTF-8')];
+        $partesId[] = '<strong>CNPJ:</strong> ' . ($cnpjPlat !== '' ? htmlspecialchars($cnpjPlat, ENT_QUOTES, 'UTF-8') : 'Cadastro oficial em atualização no painel da empresa');
+        if ($endPlat !== '') {
+            $partesId[] = '<strong>Endereço comercial:</strong> ' . htmlspecialchars($endPlat, ENT_QUOTES, 'UTF-8');
+        }
+        $partesId[] = '<strong>E-mail comercial:</strong> ' . htmlspecialchars($emailCom, ENT_QUOTES, 'UTF-8');
+        $partesId[] = '<strong>E-mail LGPD (DPO):</strong> ' . htmlspecialchars($dpo, ENT_QUOTES, 'UTF-8');
+        if ($zapPlat !== '') {
+            $partesId[] = '<strong>WhatsApp comercial:</strong> +' . htmlspecialchars($zapPlat, ENT_QUOTES, 'UTF-8');
+        }
         if (strpos($html, '<!--AKI_IDENTIFICACAO_PLATAFORMA-->') !== false) {
-            $partesId = ['<strong>Plataforma:</strong> ' . htmlspecialchars($nomePlat, ENT_QUOTES, 'UTF-8')];
-            if ($razaoPlat !== '') {
-                $partesId[] = '<strong>Razão Social:</strong> ' . htmlspecialchars($razaoPlat, ENT_QUOTES, 'UTF-8');
-            }
-            $partesId[] = '<strong>CNPJ:</strong> ' . ($cnpjPlat !== '' ? htmlspecialchars($cnpjPlat, ENT_QUOTES, 'UTF-8') : 'Cadastro empresarial em atualização');
-            if ($endPlat !== '') {
-                $partesId[] = '<strong>Endereço comercial:</strong> ' . htmlspecialchars($endPlat, ENT_QUOTES, 'UTF-8');
-            }
-            if ($cidPlat !== '') {
-                $partesId[] = '<strong>Região de atendimento:</strong> ' . htmlspecialchars($cidPlat, ENT_QUOTES, 'UTF-8');
-            }
-            $partesId[] = '<strong>E-mail comercial:</strong> ' . htmlspecialchars($emCom, ENT_QUOTES, 'UTF-8');
-            $partesId[] = '<strong>Encarregado (DPO / LGPD):</strong> ' . htmlspecialchars($dpo, ENT_QUOTES, 'UTF-8');
-            $partesId[] = '<strong>WhatsApp comercial:</strong> +' . htmlspecialchars($zapPlat, ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars($horPlat, ENT_QUOTES, 'UTF-8') . ')';
-            $blocoId = '<div class="aviso-box"><strong>Identificação da Empresa &amp; Contato Oficial:</strong> ' . implode(' · ', $partesId) . '.</div>';
+            $blocoId = '<div class="aviso-box" id="identificacao-plataforma"><strong>Identificação da Plataforma (Controlador):</strong> ' . implode(' · ', $partesId) . '.</div>';
             $html = str_replace('<!--AKI_IDENTIFICACAO_PLATAFORMA-->', $blocoId, $html);
         }
-        // Injeta identificação empresarial + contato comercial no rodapé de páginas públicas
-        if ($tenantSlug === null && stripos($html, '</footer>') !== false && strpos($html, 'aki-footer-identidade') === false) {
-            $partesRodape = [
-                '<strong>' . htmlspecialchars($razaoPlat !== '' ? $razaoPlat : $nomePlat, ENT_QUOTES, 'UTF-8') . '</strong>',
-                'CNPJ: ' . htmlspecialchars($cnpjPlat !== '' ? $cnpjPlat : 'Em atualização cadastral', ENT_QUOTES, 'UTF-8'),
-                'Contato: <a href="mailto:' . htmlspecialchars($emCom, ENT_QUOTES, 'UTF-8') . '" style="color:#4F46E5;text-decoration:none;">' . htmlspecialchars($emCom, ENT_QUOTES, 'UTF-8') . '</a>',
-                'Privacidade: <a href="mailto:' . htmlspecialchars($dpo, ENT_QUOTES, 'UTF-8') . '" style="color:#4F46E5;text-decoration:none;">' . htmlspecialchars($dpo, ENT_QUOTES, 'UTF-8') . '</a>',
-                'WhatsApp: <a href="https://wa.me/' . htmlspecialchars($zapPlat, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener" style="color:#14532D;text-decoration:none;font-weight:700;">+' . htmlspecialchars($zapPlat, ENT_QUOTES, 'UTF-8') . '</a> (' . htmlspecialchars($horPlat, ENT_QUOTES, 'UTF-8') . ')',
-            ];
-            if ($endPlat !== '') {
-                $partesRodape[] = htmlspecialchars($endPlat, ENT_QUOTES, 'UTF-8');
-            }
-            $barraIdFooter = '<div id="aki-footer-identidade" style="width:100%;margin-top:10px;padding-top:10px;border-top:1px solid #E2E8F0;font-size:0.82rem;color:#475569;line-height:1.5;">'
-                . implode(' · ', $partesRodape)
-                . ' · <a href="/privacidade.html#identificacao" style="color:#4F46E5;text-decoration:none;">Quem faz o AcheIAki</a></div></footer>';
-            $html = preg_replace('/<\/footer>/i', $barraIdFooter, $html, 1) ?? $html;
+
+        if ($tenantSlug === null && in_array($baseFile, ['marketplace.html', 'vender.html', 'cadastro.html', 'termos.html', 'privacidade.html'], true) && strpos($html, 'id="aki-institucional-rodape"') === false) {
+            $regiaoTxt = $cidAtPlat !== '' ? $cidAtPlat : 'Comércio e delivery local no Brasil';
+            $wppHref = $zapPlat !== '' ? ('https://wa.me/' . $zapPlat) : 'https://wa.me/5521988366537';
+            $wppShow = $zapPlat !== '' ? ('+' . htmlspecialchars($zapPlat, ENT_QUOTES, 'UTF-8')) : '+55 21 98836-6537';
+            $rodapeEmpresa = '<section id="aki-institucional-rodape" aria-label="Quem faz o AcheIAki e Contato Comercial" style="max-width:1120px;margin:0 auto 92px;padding:20px 18px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;font-size:0.86rem;color:#334155;line-height:1.55;">'
+                . '<div id="quem-faz" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;">'
+                . '<div><strong style="display:block;color:#0F172A;margin-bottom:4px;font-size:0.95rem;">Quem faz o AcheIAki</strong>'
+                . '<p style="margin:0;">O <strong>AcheIAki</strong> nasceu para ajudar negócios de bairro (lanchonetes, pizzarias, mercados e lojas locais) a vender direto para o cliente sem pagar comissão por pedido.</p></div>'
+                . '<div id="contato"><strong style="display:block;color:#0F172A;margin-bottom:4px;font-size:0.95rem;">Contato Comercial &amp; Atendimento</strong>'
+                . '<p style="margin:0;"><strong>WhatsApp:</strong> <a href="' . $wppHref . '" target="_blank" rel="noopener" style="color:#4F46E5;font-weight:700;">' . $wppShow . '</a> · <strong>E-mail comercial:</strong> <a href="mailto:' . htmlspecialchars($emailCom, ENT_QUOTES, 'UTF-8') . '" style="color:#4F46E5;font-weight:700;">' . htmlspecialchars($emailCom, ENT_QUOTES, 'UTF-8') . '</a><br>'
+                . '<strong>Região:</strong> ' . htmlspecialchars($regiaoTxt, ENT_QUOTES, 'UTF-8') . ' · <strong>Horário:</strong> ' . htmlspecialchars($horAtPlat, ENT_QUOTES, 'UTF-8') . '</p></div>'
+                . '<div><strong style="display:block;color:#0F172A;margin-bottom:4px;font-size:0.95rem;">Empresa &amp; Privacidade (LGPD)</strong>'
+                . '<p style="margin:0;">' . ($razaoPlat !== '' ? '<strong>Razão Social:</strong> ' . htmlspecialchars($razaoPlat, ENT_QUOTES, 'UTF-8') . '<br>' : '')
+                . ($cnpjPlat !== '' ? '<strong>CNPJ:</strong> ' . htmlspecialchars($cnpjPlat, ENT_QUOTES, 'UTF-8') . '<br>' : '')
+                . ($endPlat !== '' ? '<strong>Endereço:</strong> ' . htmlspecialchars($endPlat, ENT_QUOTES, 'UTF-8') . '<br>' : '')
+                . '<strong>DPO / Privacidade:</strong> <a href="mailto:' . htmlspecialchars($dpo, ENT_QUOTES, 'UTF-8') . '" style="color:#4F46E5;font-weight:700;">' . htmlspecialchars($dpo, ENT_QUOTES, 'UTF-8') . '</a> · <a href="/termos.html" style="color:#4F46E5;">Termos</a> · <a href="/privacidade.html" style="color:#4F46E5;">Privacidade</a></p></div>'
+                . '</div></section>' . "\n</body>";
+            $html = preg_replace('/<\/body>/i', $rodapeEmpresa, $html, 1) ?? $html;
         }
     } catch (Throwable $e) {
         // segue normalmente sem bloquear o HTML
@@ -743,6 +770,10 @@ if (preg_match('#^/loja/([a-zA-Z0-9_-]+)(?:/([A-Za-z0-9_-]+\.html)?)?$#i', $deco
         try {
             require_once __DIR__ . '/tenant_init.php';
             require_once __DIR__ . '/saas_lib.php';
+            if ($slugLojaRota !== 'default' && $slugLojaRota !== 'loja-demonstracao-acheiaki' && !Database::tenantDataExists($slugLojaRota)) {
+                $akiEmitirHtml404();
+                return true;
+            }
             if (pedidozap_loja_bloqueada($slugLojaRota)) {
                 http_response_code(404);
                 header('X-Robots-Tag: noindex, nofollow, noarchive');
@@ -770,7 +801,7 @@ if (preg_match('#^/loja/([a-zA-Z0-9_-]+)(?:/([A-Za-z0-9_-]+\.html)?)?$#i', $deco
         $akiServeHtmlWithSeo($htmlFile, $slugLojaRota);
         return true;
     }
-    http_response_code(404);
+    $akiEmitirHtml404();
     return true;
 }
 
@@ -807,8 +838,5 @@ if (preg_match('#^/([a-zA-Z0-9_-]{2,64})/?$#', $decodedPath, $mCurto)) {
     }
 }
 
-http_response_code(404);
-header('X-Robots-Tag: noindex, nofollow');
-header('Content-Type: text/html; charset=utf-8');
-echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="robots" content="noindex,nofollow"><title>Página não encontrada — AcheIAki</title><link rel="icon" type="image/svg+xml" href="/assets/images/acheiaki-logo.svg"><link rel="stylesheet" href="/css/acheiaki-design.css"></head><body style="margin:0;font-family:Inter,system-ui,sans-serif;background:#F8FAFC;color:#0F172A;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center;"><main style="max-width:520px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:20px;padding:32px 24px;box-shadow:0 12px 30px rgba(15,23,42,0.06);"><img src="/assets/images/acheiaki-logo.svg" alt="AcheIAki" style="width:44px;height:44px;margin-bottom:10px;"><h1 style="margin:0 0 8px;font-size:1.5rem;">Página ou loja não encontrada</h1><p style="margin:0 0 20px;color:#475569;line-height:1.5;">O endereço pode ter mudado ou a loja não está mais disponível. Volte ao início para buscar lojas perto de você.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><a href="/" style="background:#4F46E5;color:#FFFFFF;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700;">Ver lojas no AcheIAki</a><a href="/vender.html" style="background:#FFFFFF;color:#0F172A;border:2px solid #CBD5E1;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700;">Para Lojistas</a></div></main></body></html>';
+$akiEmitirHtml404();
 return true;

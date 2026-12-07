@@ -563,12 +563,37 @@
                 }
             }
 
-            if (inp) inp.addEventListener('input', () => atualizarSimulador(inp.value));
-            if (rng) rng.addEventListener('input', () => atualizarSimulador(rng.value));
-            if (rngTaxa) rngTaxa.addEventListener('input', () => atualizarSimulador());
-            if (selPlano) selPlano.addEventListener('change', () => atualizarSimulador());
+            function trackFunil(ev) {
+                try {
+                    const k = 'aki_funil_' + ev;
+                    if (sessionStorage.getItem(k)) return;
+                    sessionStorage.setItem(k, '1');
+                } catch (e) {}
+                if (window.AcheIAkiLGPD && typeof window.AcheIAkiLGPD.podeUsarAnalytics === 'function' && !window.AcheIAkiLGPD.podeUsarAnalytics()) return;
+                fetch('funil_api.php?action=registrar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ evento: ev }),
+                    keepalive: true
+                }).catch(() => {});
+            }
+            trackFunil('visita_vender');
+            document.querySelectorAll('a[href*="modo=demo"]').forEach((a) => {
+                a.addEventListener('click', () => trackFunil('clique_demo'));
+            });
+            let timerSimTrack = null;
+            function agendarSimTrack() {
+                clearTimeout(timerSimTrack);
+                timerSimTrack = setTimeout(() => trackFunil('uso_simulador'), 500);
+            }
+
+            if (inp) inp.addEventListener('input', () => { atualizarSimulador(inp.value); agendarSimTrack(); });
+            if (rng) rng.addEventListener('input', () => { atualizarSimulador(rng.value); agendarSimTrack(); });
+            if (rngTaxa) rngTaxa.addEventListener('input', () => { atualizarSimulador(); agendarSimTrack(); });
+            if (selPlano) selPlano.addEventListener('change', () => { atualizarSimulador(); agendarSimTrack(); });
             atualizarSimulador(10000);
         })();
     </script>
+    <script src="js/lgpd-consent.js"></script>
 </body>
 </html>

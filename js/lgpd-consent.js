@@ -6,7 +6,7 @@
     'use strict';
 
     const STORAGE_KEY = 'acheiaki_lgpd_consent_v1';
-    const VERSAO_TERMOS = '2026-11';
+    const VERSAO_TERMOS = '2026-12-v2';
 
     function ler() {
         try {
@@ -79,6 +79,12 @@
     function podeUsarIA() {
         const reg = ler();
         return Boolean(reg && reg.ia_personalizacao === true);
+    }
+
+    function podeUsarAnalytics() {
+        const reg = ler();
+        if (!reg) return false;
+        return Boolean(reg.ia_personalizacao === true);
     }
 
     function garantirCss() {
@@ -182,6 +188,7 @@
         ler,
         salvar,
         podeUsarIA,
+        podeUsarAnalytics,
         abrirPreferencias,
         VERSAO_TERMOS
     };

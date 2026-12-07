@@ -150,11 +150,20 @@ try {
         }
     }
 
-    $nomeLoja = $data['config']['NOME_LOJA'] ?? 'Nome da Sua Loja';
+    $nomeLoja = $data['config']['NOME_LOJA'] ?? 'Loja';
     Database::registerTenant($tenant, [
         'nome_loja' => $nomeLoja,
         'whatsapp' => $data['config']['WHATSAPP_NUMBER'] ?? null,
     ]);
+    if (!empty($data['cardapio']) && is_array($data['cardapio']) && is_file(__DIR__ . '/funil_lib.php')) {
+        foreach ($data['cardapio'] as $arrCat) {
+            if (is_array($arrCat) && count($arrCat) > 0) {
+                require_once __DIR__ . '/funil_lib.php';
+                pz_funil_registrar_evento('primeiro_produto', (string) $tenant);
+                break;
+            }
+        }
+    }
 } catch (Exception $e) {
     $success = false;
     $messages[] = $e->getMessage();

@@ -271,11 +271,49 @@ function pedidozap_saas_config()
     if ($envDpo !== '') {
         $cfg['dpo_email'] = $envDpo;
     }
+    $envEmailCom = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_EMAIL_COMERCIAL') : '';
+    if ($envEmailCom !== '') {
+        $cfg['email_comercial'] = $envEmailCom;
+    }
+    $envRazao = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_RAZAO_SOCIAL') : '';
+    if ($envRazao !== '') {
+        $cfg['razao_social'] = $envRazao;
+    }
+    $envCnpj = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_CNPJ') : '';
+    if ($envCnpj !== '') {
+        $cfg['cnpj_plataforma'] = $envCnpj;
+    }
+    $envEndCom = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_ENDERECO_COMERCIAL') : '';
+    if ($envEndCom !== '') {
+        $cfg['endereco_comercial'] = $envEndCom;
+    }
+    $envCidAt = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_CIDADE_ATENDIMENTO') : '';
+    if ($envCidAt !== '') {
+        $cfg['cidade_atendimento'] = $envCidAt;
+    }
+    $envHorAt = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_HORARIO_ATENDIMENTO') : '';
+    if ($envHorAt !== '') {
+        $cfg['horario_atendimento'] = $envHorAt;
+    }
     if (stripos((string) ($cfg['dpo_email'] ?? ''), '@acheiaki.com.br') !== false) {
         $cfg['dpo_email'] = 'privacidade@acheiakionline.com';
     }
     if (stripos((string) ($cfg['email_comercial'] ?? ''), '@acheiaki.com.br') !== false) {
         $cfg['email_comercial'] = 'contato@acheiakionline.com';
+    }
+    $envMapaIdentidade = [
+        'ACHEIAKI_RAZAO_SOCIAL' => 'razao_social',
+        'ACHEIAKI_CNPJ' => 'cnpj_plataforma',
+        'ACHEIAKI_EMAIL_COMERCIAL' => 'email_comercial',
+        'ACHEIAKI_ENDERECO_COMERCIAL' => 'endereco_comercial',
+        'ACHEIAKI_CIDADE_ATENDIMENTO' => 'cidade_atendimento',
+        'ACHEIAKI_HORARIO_ATENDIMENTO' => 'horario_atendimento',
+    ];
+    foreach ($envMapaIdentidade as $envKey => $cfgKey) {
+        $vEnv = function_exists('pz_db_env_val') ? pz_db_env_val($envKey) : '';
+        if ($vEnv !== '') {
+            $cfg[$cfgKey] = $vEnv;
+        }
     }
     $envGsc = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_GSC_TOKEN') : '';
     if ($envGsc !== '') {

@@ -451,6 +451,10 @@ if (!empty($saveTx['success'])) {
         }
     }
     $slugSalvo = Database::getTenant();
+    if (is_file(__DIR__ . '/funil_lib.php')) {
+        require_once __DIR__ . '/funil_lib.php';
+        pz_funil_registrar_evento('primeiro_pedido', (string) $slugSalvo);
+    }
     pz_realtime_publicar($slugSalvo, 'pedido_criado', [
         'id' => $id,
         'cliente' => $registro['cliente'],

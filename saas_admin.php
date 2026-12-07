@@ -38,6 +38,9 @@ if ($acao === 'listar') {
     usort($indicacoesLista, static function ($a, $b) {
         return ((int) ($b['pedidos_indicacao'] ?? 1)) <=> ((int) ($a['pedidos_indicacao'] ?? 1));
     });
+    if (is_file(__DIR__ . '/funil_lib.php')) {
+        require_once __DIR__ . '/funil_lib.php';
+    }
     echo json_encode([
         'success' => true,
         'lojas' => pedidozap_resumo_lojas(),
@@ -47,6 +50,7 @@ if ($acao === 'listar') {
         'integracoes' => pedidozap_integracoes_publicas(),
         'db_config' => function_exists('pz_db_config_publica') ? pz_db_config_publica() : null,
         'indicacoes' => $indicacoesLista,
+        'funil' => function_exists('pz_funil_resumo_semanal') ? pz_funil_resumo_semanal() : null,
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
