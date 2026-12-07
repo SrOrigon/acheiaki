@@ -30,6 +30,17 @@ RUN mkdir -p /app/data /app/data/tenants /app/data/logs /app/data/cache /app/dat
     && chmod -R 775 /app/data /app/assets/lojas \
     && php /app/scripts/compress_assets.php
 
+RUN { \
+        echo 'display_errors = Off'; \
+        echo 'display_startup_errors = Off'; \
+        echo 'expose_php = Off'; \
+        echo 'log_errors = On'; \
+        echo 'error_log = /app/data/logs/php_error.log'; \
+        echo 'session.cookie_httponly = 1'; \
+        echo 'session.cookie_secure = 1'; \
+        echo 'session.cookie_samesite = Lax'; \
+    } > /usr/local/etc/php/conf.d/security.ini
+
 ENV PHP_CLI_SERVER_WORKERS=8
 ENV PZ_WORKER_DAEMON=1
 

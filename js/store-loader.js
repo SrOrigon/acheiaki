@@ -184,13 +184,14 @@
         }, 600);
     }
 
-    async function fetchWithTimeout(url, timeoutMs) {
+    async function fetchWithTimeout(url, timeoutMs, extraHeaders) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
+            const headers = Object.assign({ Accept: 'application/json' }, extraHeaders || {});
             return await fetch(url, {
                 cache: 'no-store',
-                headers: { Accept: 'application/json' },
+                headers: headers,
                 signal: controller.signal
             });
         } finally {
@@ -200,11 +201,22 @@
 
     async function loadFromApi(opts, slug) {
         const arquivoAtual = (global.location.pathname.split('/').pop() || 'index.html');
-        const ehInterno = /admin|painel|motoboy|cozinha|superadmin|rastreio/.test(arquivoAtual);
+        const ehInterno = /admin|painel|motoboy|cozinha|superadmin|rastreio|tutorial/.test(arquivoAtual);
         const url = apiUrl('get_public_store.php?v=' + Date.now() + (ehInterno ? '&interno=1' : ''));
+        const extraHeaders = {};
+        if (ehInterno) {
+            try {
+                const u = sessionStorage.getItem('admin_user') || '';
+                const p = sessionStorage.getItem('admin_pass') || '';
+                if (u && p) {
+                    extraHeaders['X-Admin-User'] = u;
+                    extraHeaders['X-Admin-Pass'] = p;
+                }
+            } catch (e) {}
+        }
         let response;
         try {
-            response = await fetchWithTimeout(url, 15000);
+            response = await fetchWithTimeout(url, 15000, extraHeaders);
         } catch (err) {
             if (err && err.name === 'AbortError') {
                 throw new Error('Tempo esgotado ao conectar ao servidor. Tente novamente.');

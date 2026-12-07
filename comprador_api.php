@@ -673,7 +673,11 @@ if ($acao === 'solicitar_otp') {
     }
 
     $appEnv = strtolower(trim((string) (function_exists('pz_db_env_val') ? pz_db_env_val('APP_ENV') : (getenv('APP_ENV') ?: ''))));
-    if ($appEnv === 'production' && !$enviadoWpp) {
+    $hostOtp = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+    $ehDevLocal = in_array($appEnv, ['local', 'development', 'dev'], true)
+        && in_array($hostOtp, ['localhost', '127.0.0.1'], true);
+
+    if (!$enviadoWpp && !$ehDevLocal) {
         http_response_code(503);
         echo json_encode([
             'success' => false,
@@ -688,9 +692,9 @@ if ($acao === 'solicitar_otp') {
         'expira_segundos' => 600,
         'message' => $enviadoWpp
             ? 'Código de 6 dígitos enviado para o seu WhatsApp!'
-            : 'Código gerado em modo de teste! Digite o código abaixo.',
+            : 'Código gerado em modo de desenvolvimento local.',
     ];
-    if ($appEnv !== 'production' && !$enviadoWpp) {
+    if ($ehDevLocal && !$enviadoWpp) {
         $resp['dev_codigo'] = $codigo;
     }
     echo json_encode($resp, JSON_UNESCAPED_UNICODE);

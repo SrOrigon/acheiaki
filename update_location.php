@@ -18,7 +18,23 @@ $lat = $data['lat'] ?? null;
 $lng = $data['lng'] ?? null;
 
 if ($id === '' || !is_numeric($lat) || !is_numeric($lng)) {
+    http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Parâmetros ausentes.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$latF = (float) $lat;
+$lngF = (float) $lng;
+if ($latF < -90.0 || $latF > 90.0 || $lngF < -180.0 || $lngF > 180.0) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Coordenadas inválidas.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$chaveEnt = (string) ($data['k'] ?? ($_GET['k'] ?? ''));
+if (!pz_entregador_ok($chaveEnt) && !pz_admin_ok()) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Apenas o entregador autenticado ou o painel da loja pode atualizar o GPS.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -30,17 +46,17 @@ foreach (Database::read('pedidos.json') as $order) {
     }
 }
 
-if (!$pedido || !pz_pode_ver_pedido($pedido, $data['c'] ?? ($_GET['c'] ?? ''), $data['k'] ?? ($_GET['k'] ?? ''))) {
+if (!$pedido) {
     http_response_code(404);
     echo json_encode(['success' => false, 'message' => 'Pedido não encontrado.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-if (Database::updateOrderLocation($id, (float) $lat, (float) $lng)) {
+if (Database::updateOrderLocation($id, $latF, $lngF)) {
     pz_realtime_publicar(Database::getTenant(), 'pedido_gps', [
         'id' => $id,
-        'lat' => (float) $lat,
-        'lng' => (float) $lng,
+        'lat' => $latF,
+        'lng' => $lngF,
     ]);
     echo json_encode(['success' => true]);
 } else {

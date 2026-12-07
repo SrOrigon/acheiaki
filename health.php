@@ -74,22 +74,36 @@ $workerInfo = [
     'mem_mb' => is_array($workerHbRaw) ? (float) ($workerHbRaw['mem_mb'] ?? 0) : 0,
 ];
 
-echo json_encode([
+$isMasterHealth = false;
+$uH = trim((string) ($_SERVER['HTTP_X_ADMIN_USER'] ?? $_GET['user'] ?? ''));
+$pH = (string) ($_SERVER['HTTP_X_ADMIN_PASS'] ?? $_GET['pass'] ?? '');
+if ($uH !== '' && $pH !== '' && function_exists('pedidozap_autorizado')) {
+    $isMasterHealth = pedidozap_autorizado($uH, $pH) === 'master';
+}
+
+$payloadHealth = [
     'status' => $critical ? 'critical' : ($warnings ? 'degraded' : 'ok'),
     'ready_for_traffic' => $ready,
     'service' => 'AcheIAki',
-    'php' => PHP_VERSION,
-    'persistencia_oficial' => $persistencia,
-    'sql_enabled' => $dbEnabled,
-    'sql_connected' => $dbOk,
-    'data_writable' => $dataGravavel,
-    'master_configured' => $masterOk,
-    'brand_icon_present' => $iconOk,
-    'cache' => pz_cache_backend_info(),
-    'queue' => pz_queue_stats(),
-    'worker' => $workerInfo,
-    'media' => pz_media_cdn_publico(),
-    'realtime' => pz_realtime_ws_publico(),
-    'warnings' => $warnings,
     'time' => date('c'),
-], JSON_UNESCAPED_UNICODE);
+];
+
+if ($isMasterHealth) {
+    $payloadHealth += [
+        'php' => PHP_VERSION,
+        'persistencia_oficial' => $persistencia,
+        'sql_enabled' => $dbEnabled,
+        'sql_connected' => $dbOk,
+        'data_writable' => $dataGravavel,
+        'master_configured' => $masterOk,
+        'brand_icon_present' => $iconOk,
+        'cache' => pz_cache_backend_info(),
+        'queue' => pz_queue_stats(),
+        'worker' => $workerInfo,
+        'media' => pz_media_cdn_publico(),
+        'realtime' => pz_realtime_ws_publico(),
+        'warnings' => $warnings,
+    ];
+}
+
+echo json_encode($payloadHealth, JSON_UNESCAPED_UNICODE);

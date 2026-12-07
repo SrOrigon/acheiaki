@@ -11,12 +11,16 @@ require_once __DIR__ . '/fiscal_lib.php';
 require_once __DIR__ . '/push_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Api-Key');
+pz_cors_same_origin('GET, POST, OPTIONS', 'Content-Type, Authorization, X-Api-Key');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
+    exit;
+}
+
+if (function_exists('pedidozap_limite_requisicao') && !pedidozap_limite_requisicao('pdv_api', 60, 60)) {
+    http_response_code(429);
+    echo json_encode(['success' => false, 'message' => 'Limite de requisições excedido.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -24,12 +28,6 @@ $acao = strtolower(trim((string) ($_GET['action'] ?? 'ping')));
 if ($acao === 'spec' || $acao === 'openapi') {
     $specFile = __DIR__ . '/openapi-pdv.json';
     echo is_file($specFile) ? @file_get_contents($specFile) : '{}';
-    exit;
-}
-if ($acao === 'mobile_guide') {
-    header('Content-Type: text/plain; charset=utf-8');
-    $mdFile = __DIR__ . '/mobile-capacitor/README-APPS-NATIVOS.md';
-    echo is_file($mdFile) ? @file_get_contents($mdFile) : 'Guia Capacitor não encontrado.';
     exit;
 }
 

@@ -73,7 +73,8 @@ $bloqueados = [
     '#^/\.#',
     '#^(?:/loja/[a-zA-Z0-9_-]+)?/(router\.php|auth_config\.php|verificar_sistema\.php|go_live_smoke\.php|worker\.php|db_pdo\.php|Database\.php|store_schema\.php|tenant_init\.php|pedido_acesso\.php|.*_lib\.php|check_braces\.js|configurar-producao\.html|openapi-pdv\.json|Dockerfile|Procfile|railway\.json|nixpacks\.toml|composer\.(json|lock)|\.env(?:\.example)?)$#i',
     '#^/loja/[a-zA-Z0-9_-]+/saas_admin\.php$#i',
-    '#\.(md|log|sql|bak|env|example|map|sh|ps1|yml|yaml)$#i',
+    '#^/(?!manifest\.json$)[a-zA-Z0-9._-]+\.json$#i',
+    '#\.(md|log|sql|sqlite|db|bak|env|example|map|sh|ps1|yml|yaml|csv|zip|tar|gz|ini|pem|key|crt|p12|pfx)$#i',
 ];
 foreach ($bloqueados as $re) {
     if (preg_match($re, $decodedPath)) {
@@ -87,12 +88,6 @@ foreach ($bloqueados as $re) {
 // Páginas operacionais/privadas nunca devem ser indexadas ou arquivadas por buscadores
 if (preg_match('#^(?:/loja/[a-zA-Z0-9_-]+)?/(admin|superadmin|painel|cozinha|motoboy|rastreio|atendimento|tutorial)\.html$#i', $decodedPath)) {
     header('X-Robots-Tag: noindex, nofollow, noarchive');
-} elseif (preg_match('#^/data\.csv$#i', $decodedPath) && is_file(__DIR__ . '/data.csv')) {
-    header('X-Robots-Tag: noindex, nofollow, noarchive');
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Cache-Control: no-cache, must-revalidate');
-    readfile(__DIR__ . '/data.csv');
-    return true;
 } elseif (preg_match('#^/loja/[a-zA-Z0-9_-]+/(categoria|hamburgueres|porcoes|bebidas|combos|acai)\.html$#i', $decodedPath)) {
     header('X-Robots-Tag: noindex, follow');
 } elseif (preg_match('#^/(categoria|hamburgueres|porcoes|bebidas|combos|acai)\.html$#i', $decodedPath) && empty($_GET['tenant']) && empty($_GET['loja'])) {

@@ -17,6 +17,12 @@ if (!is_array($body)) {
 $acao = strtolower(trim((string) ($_GET['action'] ?? $body['action'] ?? 'registrar')));
 
 if ($acao === 'registrar') {
+    require_once __DIR__ . '/saas_lib.php';
+    if (function_exists('pedidozap_limite_requisicao') && !pedidozap_limite_requisicao('funil_registrar', 60, 60)) {
+        http_response_code(429);
+        echo json_encode(['success' => false, 'message' => 'Muitas requisições.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
     $evento = trim((string) ($body['evento'] ?? $_GET['evento'] ?? ''));
     $tenant = strtolower(trim((string) ($body['tenant'] ?? '')));
     if (!in_array($evento, pz_funil_eventos_validos(), true)) {

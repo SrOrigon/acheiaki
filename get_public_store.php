@@ -17,7 +17,7 @@ try {
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
-pz_cors_same_origin('GET, OPTIONS', 'Content-Type');
+pz_cors_same_origin('GET, OPTIONS', 'Content-Type, X-Admin-User, X-Admin-Pass');
 header('Cache-Control: public, max-age=10, stale-while-revalidate=30');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -49,7 +49,15 @@ if ($tenant !== 'default' && !Database::tenantDataExists($tenant)) {
     exit;
 }
 
-$internoReq = !empty($_GET['interno']);
+$internoReq = false;
+if (!empty($_GET['interno'])) {
+    require_once __DIR__ . '/auth_lib.php';
+    $uInt = trim((string) ($_SERVER['HTTP_X_ADMIN_USER'] ?? $_GET['user'] ?? ''));
+    $pInt = (string) ($_SERVER['HTTP_X_ADMIN_PASS'] ?? $_GET['pass'] ?? '');
+    if ($uInt !== '' && $pInt !== '' && pedidozap_autorizado($uInt, $pInt) !== false) {
+        $internoReq = true;
+    }
+}
 $cacheKeyPub = 'pub_store_json_' . $tenant . ($internoReq ? '_int' : '');
 $json = pz_cache_get($cacheKeyPub, null);
 if (!is_string($json) || $json === '') {
@@ -66,6 +74,11 @@ if (!is_string($json) || $json === '') {
     }
 
     $config = pedidozap_normalizar_config(is_array($config) ? $config : [], $tenant);
+    // Garante que nenhum segredo interno vaze no payload público
+    unset($config['IA_PESSOAL'], $config['API_KEY'], $config['WEBHOOK_SECRET'], $config['MP_ACCESS_TOKEN'], $config['WPP_TOKEN']);
+    if (!$internoReq) {
+        unset($config['TUTORIAL']);
+    }
     $cardapio = is_array($cardapio) ? $cardapio : [];
     $cardapio = pedidozap_filtrar_cardapio_publico($cardapio, $config);
 

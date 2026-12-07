@@ -13,6 +13,11 @@ if ($file === '' || !preg_match('/^[a-zA-Z0-9._-]+\.(jpg|jpeg|png|webp|gif|svg)$
     http_response_code(404);
     exit;
 }
+$extCheck = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+if ($extCheck === 'svg' && $tenant !== 'assets') {
+    http_response_code(403);
+    exit;
+}
 
 $mimeMap = [
     'jpg' => 'image/jpeg',

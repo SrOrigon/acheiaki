@@ -55,7 +55,9 @@ function pz_wpp_verificar_segredo_webhook($slugHint = '')
     }
     if ($segredoPlat === '' && $segredoLoja === '') {
         $appEnvWpp = strtolower(trim((string) (function_exists('pz_db_env_val') ? pz_db_env_val('APP_ENV') : getenv('APP_ENV'))));
-        return $appEnvWpp !== 'production';
+        $hostWpp = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+        return in_array($appEnvWpp, ['local', 'development', 'dev'], true)
+            && in_array($hostWpp, ['localhost', '127.0.0.1'], true);
     }
     $recebido = trim((string) (
         $_GET['secret']
@@ -90,8 +92,7 @@ if ($method === 'GET') {
         $int = pedidozap_integracoes_config();
         $segredoPlat = trim((string) ($int['wpp_webhook_secret'] ?? ''));
         $segredoLoja = $slugGet !== '' ? trim((string) (pz_wpp_ler_config($slugGet)['webhook_secret'] ?? '')) : '';
-        $okToken = ($segredoPlat === '' && $segredoLoja === '')
-            || ($segredoPlat !== '' && hash_equals($segredoPlat, $verifyToken))
+        $okToken = ($segredoPlat !== '' && hash_equals($segredoPlat, $verifyToken))
             || ($segredoLoja !== '' && hash_equals($segredoLoja, $verifyToken));
         if (!$okToken) {
             http_response_code(403);
