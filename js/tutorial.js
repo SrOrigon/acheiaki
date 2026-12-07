@@ -139,8 +139,15 @@ async function iniciarTutorial() {
             const id = p.id || slugId(p.titulo, 'passo-' + i);
             const feito = !!prog[id];
             const href = destinoPasso(p);
+            const planoTxt = String(p.plano || '').trim();
+            const planoCls = planoTxt.toLowerCase().includes('scale') && !planoTxt.toLowerCase().includes('pro')
+                ? ' scale'
+                : (planoTxt.toLowerCase().includes('todos') ? ' todos' : '');
+            const tagPlano = planoTxt
+                ? '<span class="plano-tag' + planoCls + '">' + escapar(planoTxt) + '</span>'
+                : '';
             return '<article class="passo' + (feito ? ' feito' : '') + '" data-id="' + escapar(id) + '">'
-                + '<h2><span class="num">' + (i + 1) + '</span><span>' + escapar(p.titulo || 'Passo ' + (i + 1)) + '</span></h2>'
+                + '<h2><span class="num">' + (i + 1) + '</span><span>' + escapar(p.titulo || 'Passo ' + (i + 1)) + '</span>' + tagPlano + '</h2>'
                 + '<p style="margin:0;color:#4b5563;">' + escapar(p.texto || '') + '</p>'
                 + '<div class="acoes">'
                 + '<a class="btn btn-prim" href="' + escapar(href) + '">' + escapar(btnIr) + '</a>'

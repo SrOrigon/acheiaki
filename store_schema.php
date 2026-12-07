@@ -36,65 +36,114 @@ function pedidozap_default_tutorial_passos()
         [
             'id' => 'identidade',
             'titulo' => 'Nome, logo e cores',
-            'texto' => 'Coloque o nome que o cliente vê, envie a logo e escolha as cores. Depois toque em Salvar no topo.',
+            'texto' => 'Coloque o nome que o cliente vê, envie a logo e escolha as cores da sua vitrine. Depois toque em Salvar no topo.',
             'aba' => 'identidade',
             'link' => '',
+            'plano' => 'Todos os planos',
         ],
         [
             'id' => 'whatsapp',
             'titulo' => 'WhatsApp e horário',
-            'texto' => 'Informe o número com DDD e os horários em que a loja abre e fecha.',
+            'texto' => 'Informe seu número com DDD e os horários em que a loja abre e fecha. Os pedidos chegam com 0% de comissão sobre vendas.',
             'aba' => 'contato',
             'link' => '',
+            'plano' => 'Todos os planos',
         ],
         [
             'id' => 'cardapio',
             'titulo' => 'Produtos, preços e fotos',
-            'texto' => 'Cadastre seus produtos, pratos ou serviços com preço e foto na aba Meus Produtos.',
+            'texto' => 'Cadastre seus produtos, pratos ou serviços com preço e foto na aba Meus Produtos (até 30 no Start, até 80 no Pro e ilimitados no Scale IA).',
             'aba' => 'cardapio',
             'link' => '',
+            'plano' => 'Todos os planos',
         ],
         [
             'id' => 'entrega',
             'titulo' => 'Entrega e taxa',
-            'texto' => 'Defina se entrega, se o cliente busca na loja e quanto cobra de frete.',
+            'texto' => 'Defina se entrega, se o cliente busca na loja e quanto cobra de frete por bairro ou distância.',
             'aba' => 'frete',
             'link' => '',
+            'plano' => 'Todos os planos',
         ],
         [
             'id' => 'pagamento',
             'titulo' => 'Formas de pagamento',
-            'texto' => 'Marque PIX, dinheiro, cartão — o que você aceita no balcão e na entrega.',
+            'texto' => 'Marque PIX, dinheiro e cartão — o que você aceita no balcão e na entrega.',
             'aba' => 'pagamentos',
             'link' => '',
-        ],
-        [
-            'id' => 'relatorios',
-            'titulo' => 'Ver o que mais vendeu',
-            'texto' => 'Abra O que vendeu, escolha o mês e veja quais itens saíram mais e quais saíram menos.',
-            'aba' => 'relatorios',
-            'link' => '',
+            'plano' => 'Todos os planos',
         ],
         [
             'id' => 'pedidos',
-            'titulo' => 'Painel de pedidos',
-            'texto' => 'Quando alguém comprar, o pedido aparece aqui. Você arrasta ou toca no botão laranja para avançar.',
+            'titulo' => 'Painel de pedidos (Kanban)',
+            'texto' => 'Quando alguém comprar, o pedido aparece aqui em tempo real com aviso sonoro. Arraste ou toque no botão laranja para avançar o status (até 100 pedidos/mês no Start, 300 no Pro e ilimitados no Scale IA).',
             'aba' => '',
             'link' => 'painel.html',
+            'plano' => 'Todos os planos',
         ],
         [
             'id' => 'cozinha',
-            'titulo' => 'Preparo / Expedição e comanda',
-            'texto' => 'Copie o link da tela de preparo/expedição no painel de pedidos. A comanda imprime na térmica quando o pedido vai para separação ou preparo.',
+            'titulo' => 'Tela de Cozinha / Expedição e Impressão Térmica',
+            'texto' => 'No painel de pedidos, copie o Link do Preparo/Expedição e abra no tablet ou computador da cozinha. Ao mover o pedido para preparo, ele aparece lá e pode imprimir automaticamente na impressora térmica de 80 mm.',
             'aba' => 'comandas',
             'link' => '',
+            'plano' => 'Plano Pro+',
         ],
         [
-            'id' => 'teste',
-            'titulo' => 'Testar como cliente',
-            'texto' => 'Abra sua vitrine em outra aba e faça um pedido de teste. Confira se chegou no painel.',
-            'aba' => '',
-            'link' => 'index.html',
+            'id' => 'equipe',
+            'titulo' => 'Funcionários e Permissões (como a equipe acessa)',
+            'texto' => 'Em Equipe & Backup → Funcionários & RBAC, crie um login e senha para cada colaborador e escolha o perfil: Atendente (sem financeiro), Cozinha (pedidos e estoque), Entregador, Gerente ou Administrador. Como o funcionário entra: ele acessa o mesmo endereço da loja (ou o botão "Já tenho loja" no site), digita o usuário e senha que você criou e o sistema libera automaticamente apenas as telas da função dele. (Pro: até 3 funcionários · Scale IA: ilimitados).',
+            'aba' => 'equipe',
+            'link' => '',
+            'plano' => 'Plano Pro+',
+        ],
+        [
+            'id' => 'motoboy',
+            'titulo' => 'Entregadores e Rastreio Motoboy GPS',
+            'texto' => 'Cadastre seus entregadores na aba Entregadores e copie o Link do Entregador no painel de pedidos para enviar no WhatsApp do motoboy. Ele seleciona o pedido no celular e o cliente acompanha a entrega ao vivo no mapa.',
+            'aba' => 'entregadores',
+            'link' => '',
+            'plano' => 'Plano Scale IA',
+        ],
+        [
+            'id' => 'financeiro',
+            'titulo' => 'Caixa Diário, Financeiro e DRE',
+            'texto' => 'Abra e feche o caixa do dia, registre entradas/saídas e acompanhe o resumo de vendas e o DRE automático (lucro líquido real por período). No plano Start você acompanha o resumo básico em "O que vendeu".',
+            'aba' => 'financeiro',
+            'link' => '',
+            'plano' => 'Plano Pro+ / Scale IA',
+        ],
+        [
+            'id' => 'clientes_cupons',
+            'titulo' => 'Cupons, Recuperação de Carrinhos e Exportação CSV',
+            'texto' => 'Crie cupons de desconto e recupere carrinhos abandonados pelo WhatsApp em 1 clique (até 30/mês no Pro e até 1.000/mês no Scale IA). No Scale IA você também exporta toda a sua base de clientes em CSV.',
+            'aba' => 'clientes',
+            'link' => '',
+            'plano' => 'Plano Pro+ / Scale IA',
+        ],
+        [
+            'id' => 'estoque_cmv',
+            'titulo' => 'Estoque, Ficha Técnica e CMV',
+            'texto' => 'Cadastre ingredientes/insumos e monte a ficha técnica de cada produto para saber o custo real (CMV), controlar margem de lucro e baixar estoque automaticamente a cada venda.',
+            'aba' => 'estoque',
+            'link' => '',
+            'plano' => 'Plano Scale IA',
+        ],
+        [
+            'id' => 'assistente_ia',
+            'titulo' => 'Assistente Automático 24h (motor próprio)',
+            'texto' => 'O Scale IA ativa o assistente automático 24h direto na vitrine e no painel usando o motor próprio do AcheIAki (sem precisar pagar chave de API externa): tira dúvidas de horário/entrega/pagamento, sugere produtos por intenção e gera textos prontos de resposta.',
+            'aba' => 'seguranca',
+            'link' => '',
+            'plano' => 'Plano Scale IA',
+        ],
+        [
+            'id' => 'plano_teste',
+            'titulo' => 'Acompanhar seu plano e testar como cliente',
+            'texto' => 'Na aba Meu Plano você vê seu consumo do mês (pedidos, produtos e recuperações) e pode mudar de plano quando precisar. Depois, abra sua vitrine em outra aba e faça um pedido de teste para ver tudo funcionando.',
+            'aba' => 'conta',
+            'link' => '',
+            'plano' => 'Todos os planos',
         ],
     ];
 }
@@ -602,20 +651,31 @@ function pedidozap_normalizar_config($saved, $tenant = 'default')
         foreach (pedidozap_default_tutorial_passos() as $tp) {
             $tutMap[$tp['id']] = $tp;
         }
+        $idsExistentes = [];
         foreach ($config['TUTORIAL']['passos'] as &$tpSalvo) {
             if (!is_array($tpSalvo)) continue;
             $tId = (string) ($tpSalvo['id'] ?? '');
+            if ($tId !== '') $idsExistentes[$tId] = true;
             if ($tId === 'cardapio' && stripos((string) ($tpSalvo['titulo'] ?? ''), 'Pratos') !== false) {
                 $tpSalvo = $tutMap['cardapio'];
             } elseif ($tId === 'cozinha' && stripos((string) ($tpSalvo['titulo'] ?? ''), 'Cozinha e comanda') !== false) {
                 $tpSalvo = $tutMap['cozinha'];
-            } elseif ($tId === 'relatorios' && stripos((string) ($tpSalvo['texto'] ?? ''), 'pratos') !== false) {
-                $tpSalvo = $tutMap['relatorios'];
-            } elseif ($tId === 'teste' && stripos((string) ($tpSalvo['texto'] ?? ''), 'cardápio') !== false) {
-                $tpSalvo = $tutMap['teste'];
+            } elseif ($tId === 'relatorios' && isset($tutMap['financeiro'])) {
+                $tpSalvo = $tutMap['financeiro'];
+                $idsExistentes['financeiro'] = true;
+            } elseif ($tId === 'teste' && isset($tutMap['plano_teste'])) {
+                $tpSalvo = $tutMap['plano_teste'];
+                $idsExistentes['plano_teste'] = true;
+            } elseif (isset($tutMap[$tId]) && empty($tpSalvo['plano']) && !empty($tutMap[$tId]['plano'])) {
+                $tpSalvo['plano'] = $tutMap[$tId]['plano'];
             }
         }
         unset($tpSalvo);
+        foreach (['equipe', 'motoboy', 'financeiro', 'clientes_cupons', 'estoque_cmv', 'assistente_ia', 'plano_teste'] as $novoId) {
+            if (empty($idsExistentes[$novoId]) && isset($tutMap[$novoId])) {
+                $config['TUTORIAL']['passos'][] = $tutMap[$novoId];
+            }
+        }
     }
     if (!isset($config['SIMPLICIDADE']) || !is_array($config['SIMPLICIDADE'])) {
         $config['SIMPLICIDADE'] = pedidozap_default_config()['SIMPLICIDADE'];

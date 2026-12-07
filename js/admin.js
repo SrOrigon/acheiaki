@@ -2194,12 +2194,17 @@ function ligarWhiteLabel() {
         { id: 'pagamentos', rotulo: 'Pagamento' },
         { id: 'cardapio', rotulo: 'Cardápio' },
         { id: 'segmento', rotulo: 'Tipo de comida' },
-        { id: 'relatorios', rotulo: 'Relatórios' },
-        { id: 'comandas', rotulo: 'Comandas' },
+        { id: 'relatorios', rotulo: 'O que vendeu' },
+        { id: 'comandas', rotulo: 'Preparo / Comanda' },
+        { id: 'equipe', rotulo: 'Equipe & Funcionários (RBAC)' },
+        { id: 'entregadores', rotulo: 'Entregadores & GPS' },
+        { id: 'financeiro', rotulo: 'Caixa & DRE' },
+        { id: 'clientes', rotulo: 'Clientes, Cupons & Recuperação' },
+        { id: 'estoque', rotulo: 'Estoque & CMV' },
         { id: 'atendimento', rotulo: 'Atendimento' },
         { id: 'tutorial', rotulo: 'Primeiros passos (edição)' },
-        { id: 'conta', rotulo: 'Mensalidade' },
-        { id: 'seguranca', rotulo: 'Senha' }
+        { id: 'conta', rotulo: 'Meu Plano' },
+        { id: 'seguranca', rotulo: 'Senha e Assistente IA' }
     ];
 
     function slugPassoTutorial(texto, fallback) {
