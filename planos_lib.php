@@ -204,8 +204,8 @@ function pz_planos_catalogo(?array $saasCfg = null): array
         'scale' => [
             'slug' => 'scale',
             'nome' => 'Scale IA',
-            'subtitulo' => 'Operação ilimitada + IA 24h + Topo das buscas',
-            'publico' => 'Para operações maiores: pedidos e produtos ilimitados sem taxa por venda, IA 24h e gestão completa.',
+            'subtitulo' => 'Operação ilimitada + Assistente automático 24h + Topo das buscas',
+            'publico' => 'Para operações maiores: pedidos e produtos ilimitados sem taxa por venda, assistente automático próprio 24h e gestão completa.',
             'badge' => 'Completo + IA',
             'recomendado' => false,
             'preco_mensal' => $pScale,
@@ -251,8 +251,8 @@ function pz_planos_catalogo(?array $saasCfg = null): array
             'itens_destaque' => [
                 'Pedidos e produtos ilimitados (sem taxa por venda)',
                 'Painel + Cozinha + Rastreio Motoboy + Selo Oficial no topo do bairro',
-                'Até 1.000 disparos ativos de WhatsApp/IA por mês inclusos (carrinhos, sumidos e resumo)',
-                'Agente IA 24h + Otimizador de descrições + Exportação CSV livre da base',
+                'Assistente automático 24h na vitrine e painel (motor próprio, sem custo de API externa)',
+                'Recuperação de carrinhos e recompra (até 1.000/mês via WhatsApp 1 clique ou API) + Exportação CSV',
                 'Caixa/DRE, Estoque CMV, NFC-e, PDV e sincronização Matriz → Filiais (1 assinatura/unidade)',
             ],
         ],
