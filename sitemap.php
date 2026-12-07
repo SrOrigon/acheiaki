@@ -33,12 +33,18 @@ header('X-Robots-Tag: all');
 $base = aki_seo_base_url();
 $hoje = gmdate('Y-m-d');
 
+// lastmod real (data do arquivo) — o Google ignora lastmod que muda todo dia sem alteração de conteúdo
+$aki_lastmod_arquivo = static function (string $arquivo) use ($hoje): string {
+    $mt = @filemtime(__DIR__ . '/' . $arquivo);
+    return $mt ? gmdate('Y-m-d', $mt) : $hoje;
+};
+
 $urls = [
     ['loc' => $base . '/', 'changefreq' => 'daily', 'priority' => '1.0', 'lastmod' => $hoje],
-    ['loc' => $base . '/vender.html', 'changefreq' => 'weekly', 'priority' => '0.9', 'lastmod' => $hoje],
-    ['loc' => $base . '/cadastro.html', 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => $hoje],
-    ['loc' => $base . '/termos.html', 'changefreq' => 'monthly', 'priority' => '0.3', 'lastmod' => $hoje],
-    ['loc' => $base . '/privacidade.html', 'changefreq' => 'monthly', 'priority' => '0.3', 'lastmod' => $hoje],
+    ['loc' => $base . '/vender.html', 'changefreq' => 'weekly', 'priority' => '0.9', 'lastmod' => $aki_lastmod_arquivo('vender.html')],
+    ['loc' => $base . '/cadastro.html', 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => $aki_lastmod_arquivo('cadastro.html')],
+    ['loc' => $base . '/termos.html', 'changefreq' => 'monthly', 'priority' => '0.3', 'lastmod' => $aki_lastmod_arquivo('termos.html')],
+    ['loc' => $base . '/privacidade.html', 'changefreq' => 'monthly', 'priority' => '0.3', 'lastmod' => $aki_lastmod_arquivo('privacidade.html')],
 ];
 
 $registro = pedidozap_ler_registro();

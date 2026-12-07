@@ -154,8 +154,20 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
         $baseFile = strtolower(basename($filePath));
 
         // Canonical consolidado (elimina duplicidade / vs /marketplace.html e /loja/{slug} vs /{slug} vs /loja/{slug}/index.html)
+        $paginasLojaSeo = ['index.html', 'categoria.html', 'hamburgueres.html', 'porcoes.html', 'bebidas.html', 'combos.html', 'acai.html'];
+        $tenantQsSeo = strtolower(trim((string) ($_GET['tenant'] ?? $_GET['loja'] ?? '')));
+        if ($tenantQsSeo !== '' && !preg_match('/^[a-z0-9][a-z0-9_-]{0,63}$/', $tenantQsSeo)) {
+            $tenantQsSeo = '';
+        }
         if ($tenantSlug !== null && $tenantSlug !== '') {
             $canonicalUrl = $baseUrl . '/loja/' . rawurlencode($tenantSlug) . '/';
+        } elseif ($tenantQsSeo !== '' && in_array($baseFile, $paginasLojaSeo, true)) {
+            // /index.html?tenant=x (URL legada) aponta para a URL limpa da loja, nunca para o template /index.html (noindex)
+            $canonicalUrl = $baseUrl . '/loja/' . rawurlencode($tenantQsSeo) . '/';
+            if ($baseFile !== 'index.html') {
+                header('X-Robots-Tag: noindex, follow');
+                $html = preg_replace('/(<meta[^>]+name=["\']robots["\'][^>]+content=["\'])[^"\']*(["\'])/i', '$1noindex, follow$2', $html, 1) ?? $html;
+            }
         } elseif ($reqPath === '/marketplace.html') {
             $canonicalUrl = $baseUrl . '/';
         } else {
@@ -501,6 +513,13 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
     header('Content-Type: text/html; charset=utf-8');
     echo $html;
 };
+
+// URLs duplicadas da home (/marketplace.html e /index.php) consolidadas com 301 na raiz canônica
+if (preg_match('#^/(marketplace\.html|index\.php)$#i', $decodedPath)) {
+    $qsHome = (string) ($_SERVER['QUERY_STRING'] ?? '');
+    header('Location: /' . ($qsHome !== '' ? '?' . $qsHome : ''), true, 301);
+    return true;
+}
 
 // Raiz abre o Marketplace AcheIAki com SEO e HTTPS canônico
 if ($decodedPath === '/' || $decodedPath === '') {

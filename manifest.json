@@ -2,7 +2,7 @@
   "name": "AcheIAki — Peça Comida Perto de Você",
   "short_name": "AcheIAki",
   "description": "Veja restaurantes e lanchonetes perto de você e peça direto da loja sem taxa escondida.",
-  "start_url": "marketplace.html",
+  "start_url": "/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

@@ -4,11 +4,11 @@
  * - API pública get_public_store.php em Network-First com fallback em cache por tenant
  * - Imagens de pratos/logos em Cache-First com atualização em segundo plano
  */
-const CACHE_NAME = 'acheiaki-app-v41';
+const CACHE_NAME = 'acheiaki-app-v42';
 const SHELL_ASSETS = [
   'index.html',
   'categoria.html',
-  'marketplace.html',
+  './',
   'rastreio.html',
   'css/styles.css',
   'css/acheiaki-design.css',
@@ -229,7 +229,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let payload = { title: 'AcheIAki', body: 'Você tem uma atualização.', url: 'marketplace.html' };
+  let payload = { title: 'AcheIAki', body: 'Você tem uma atualização.', url: '/' };
   try {
     if (event.data) {
       const parsed = event.data.json();
@@ -243,14 +243,14 @@ self.addEventListener('push', (event) => {
       body: payload.body || payload.mensagem || '',
       icon: 'assets/images/acheiaki-icon.jpg',
       badge: 'assets/images/acheiaki-icon.jpg',
-      data: { url: payload.url || 'marketplace.html' },
+      data: { url: payload.url || '/' },
     })
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification && event.notification.data && event.notification.data.url) || 'marketplace.html';
+  const targetUrl = (event.notification && event.notification.data && event.notification.data.url) || '/';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {

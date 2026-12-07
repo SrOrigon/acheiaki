@@ -28,22 +28,10 @@ echo "User-agent: *\n";
 echo "Allow: /\n";
 echo "Allow: /loja/\n";
 echo "Allow: /cidade/\n";
-echo "Disallow: /admin.html\n";
-echo "Disallow: /superadmin.html\n";
-echo "Disallow: /painel.html\n";
-echo "Disallow: /cozinha.html\n";
-echo "Disallow: /motoboy.html\n";
-echo "Disallow: /rastreio.html\n";
-echo "Disallow: /*/admin.html\n";
-echo "Disallow: /*/superadmin.html\n";
-echo "Disallow: /*/painel.html\n";
-echo "Disallow: /*/cozinha.html\n";
-echo "Disallow: /*/motoboy.html\n";
-echo "Disallow: /*/rastreio.html\n";
-echo "Disallow: /*/atendimento.html\n";
-echo "Disallow: /*/tutorial.html\n";
+// Paginas operacionais (admin, painel, cozinha, rastreio...) NAO ficam em Disallow: elas enviam
+// X-Robots-Tag noindex pelo router e o Google precisa rastrea-las para enxergar o noindex
+// (Disallow + noindex gera 'Indexada, mas bloqueada pelo robots.txt' no Search Console).
 echo "Disallow: /data/\n";
-echo "Disallow: /data.csv\n";
 echo "Disallow: /login.php\n";
 echo "Disallow: /save_order.php\n";
 echo "Disallow: /save_data.php\n";
@@ -71,7 +59,5 @@ echo "Disallow: /scripts/\n";
 echo "Disallow: /mobile-capacitor/\n";
 echo "Disallow: /configurar-producao.html\n";
 echo "Disallow: /openapi-pdv.json\n";
-echo "Disallow: /tutorial.html\n";
-echo "Disallow: /atendimento.html\n";
 echo "\n";
 echo "Sitemap: {$base}/sitemap.xml\n";

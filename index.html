@@ -13,7 +13,7 @@
             var path = window.location.pathname || '';
             var ehLojaUrl = /\/loja\/[a-z0-9_-]+/i.test(path);
             if (!ehLojaUrl && !window.__PZ_TENANT_SLUG__ && !params.get('tenant') && !params.get('loja') && !params.get('canal')) {
-                window.location.replace('marketplace.html' + window.location.search + window.location.hash);
+                window.location.replace('/' + window.location.search + window.location.hash);
             }
         })();
     </script>
