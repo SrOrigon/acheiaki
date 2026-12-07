@@ -467,7 +467,10 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
         $nomePlat = trim((string) ($saas['nome_plataforma'] ?? '')) ?: 'AcheIAki';
         $endPlat = trim((string) ($saas['endereco_comercial'] ?? ''));
         $cidAtPlat = trim((string) ($saas['cidade_atendimento'] ?? ''));
-        $horAtPlat = trim((string) ($saas['horario_atendimento'] ?? '')) ?: 'Seg a Sáb · 08h às 20h';
+        $horAtPlat = trim((string) ($saas['horario_atendimento'] ?? ''));
+        if ($horAtPlat === '' || $horAtPlat === 'Seg a Sáb · 08h às 20h') {
+            $horAtPlat = 'Plataforma ativa 24h (o horário de funcionamento de cada loja é definido pelo próprio comerciante)';
+        }
         $zapPlat = preg_replace('/\D/', '', (string) ($saas['suporte_whatsapp'] ?? ''));
 
         if (strpos($html, '<!--AKI_DPO_EMAIL-->') !== false) {

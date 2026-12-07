@@ -212,7 +212,7 @@ function pedidozap_saas_config()
         'cnpj_plataforma' => '70.388.131/0001-73',
         'endereco_comercial' => '',
         'cidade_atendimento' => '',
-        'horario_atendimento' => 'Seg a Sáb · 08h às 20h',
+        'horario_atendimento' => 'Plataforma ativa 24h (o horário de funcionamento de cada loja é definido pelo próprio comerciante)',
         'dominio_base' => 'acheiakionline.com',
         'google_site_verification' => '',
         'mensalidade_valor' => 49.90,
@@ -297,6 +297,9 @@ function pedidozap_saas_config()
     $envHorAt = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_HORARIO_ATENDIMENTO') : '';
     if ($envHorAt !== '') {
         $cfg['horario_atendimento'] = $envHorAt;
+    }
+    if (trim((string) ($cfg['horario_atendimento'] ?? '')) === '' || trim((string) ($cfg['horario_atendimento'] ?? '')) === 'Seg a Sáb · 08h às 20h') {
+        $cfg['horario_atendimento'] = 'Plataforma ativa 24h (o horário de funcionamento de cada loja é definido pelo próprio comerciante)';
     }
     if (stripos((string) ($cfg['dpo_email'] ?? ''), '@acheiaki.com.br') !== false || strcasecmp(trim((string) ($cfg['dpo_email'] ?? '')), 'privacidade@acheiakionline.com') === 0) {
         $cfg['dpo_email'] = 'srorigon@gmail.com';
