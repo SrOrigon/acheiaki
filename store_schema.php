@@ -723,16 +723,29 @@ function pedidozap_limpar_cardapio_para_salvar(array $cardapio, array $config)
             } else {
                 $item['imagem'] = $img;
             }
+            $normalizarPreco = static function ($valor) {
+                if (is_int($valor) || is_float($valor)) {
+                    return round((float) $valor, 2);
+                }
+                $limpo = str_replace(',', '.', trim((string) $valor));
+                return is_numeric($limpo) ? round((float) $limpo, 2) : null;
+            };
             foreach (['preco', 'precoOriginal'] as $campoPreco) {
                 if (isset($item[$campoPreco]) && $item[$campoPreco] !== '' && $item[$campoPreco] !== null) {
-                    $item[$campoPreco] = round((float) $item[$campoPreco], 2);
+                    $norm = $normalizarPreco($item[$campoPreco]);
+                    if ($norm !== null) {
+                        $item[$campoPreco] = $norm;
+                    }
                 }
             }
             foreach (['tamanhos', 'opcionais'] as $listaPreco) {
                 if (!empty($item[$listaPreco]) && is_array($item[$listaPreco])) {
                     foreach ($item[$listaPreco] as &$op) {
                         if (is_array($op) && isset($op['preco']) && $op['preco'] !== '' && $op['preco'] !== null) {
-                            $op['preco'] = round((float) $op['preco'], 2);
+                            $norm = $normalizarPreco($op['preco']);
+                            if ($norm !== null) {
+                                $op['preco'] = $norm;
+                            }
                         }
                     }
                     unset($op);
@@ -745,7 +758,10 @@ function pedidozap_limpar_cardapio_para_salvar(array $cardapio, array $config)
                     }
                     foreach ($grupo['itens'] as &$opGrupo) {
                         if (is_array($opGrupo) && isset($opGrupo['preco']) && $opGrupo['preco'] !== '' && $opGrupo['preco'] !== null) {
-                            $opGrupo['preco'] = round((float) $opGrupo['preco'], 2);
+                            $norm = $normalizarPreco($opGrupo['preco']);
+                            if ($norm !== null) {
+                                $opGrupo['preco'] = $norm;
+                            }
                         }
                     }
                     unset($opGrupo);

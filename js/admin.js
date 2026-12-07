@@ -1176,7 +1176,7 @@ async function iniciarAdmin() {
 
         function itemTemPreco(item) {
             if (!item || typeof item !== 'object') return false;
-            if (Number(item.preco || 0) > 0) return true;
+            if (arredondarPreco(item.preco) > 0) return true;
             const listasPreco = [];
             if (Array.isArray(item.tamanhos)) listasPreco.push(item.tamanhos);
             if (Array.isArray(item.opcionais)) listasPreco.push(item.opcionais);
@@ -1185,7 +1185,7 @@ async function iniciarAdmin() {
                     if (grupo && Array.isArray(grupo.itens)) listasPreco.push(grupo.itens);
                 });
             }
-            return listasPreco.some((lista) => lista.some((op) => op && Number(op.preco || 0) > 0));
+            return listasPreco.some((lista) => lista.some((op) => op && arredondarPreco(op.preco) > 0));
         }
 
         function atualizarProgresso5Passos() {
@@ -1229,7 +1229,7 @@ async function iniciarAdmin() {
         window.__akiAtualizarChecklist = atualizarProgresso5Passos;
         if (!window.__akiChecklistStoreReadyListener) {
             window.__akiChecklistStoreReadyListener = true;
-            document.addEventListener('pedidozap:store-ready', () => {
+            window.addEventListener('pedidozap:store-ready', () => {
                 if (typeof window.__akiAtualizarChecklist === 'function') window.__akiAtualizarChecklist();
             });
         }
