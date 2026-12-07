@@ -2094,9 +2094,9 @@
                     if (d && d.success) {
                         sessionStorage.setItem('admin_logado', 'true');
                         sessionStorage.setItem('admin_user', d.user || 'demo');
-                        sessionStorage.setItem('admin_pass', d.token || 'Demo@2026');
+                        sessionStorage.setItem('admin_pass', d.token || '');
                         sessionStorage.setItem('admin_role', d.role || 'lojista');
-                        sessionStorage.setItem('admin_nome', d.nome || 'Loja Demonstração AcheIAki');
+                        sessionStorage.setItem('admin_nome', d.nome || 'Lanchonete Demonstração AcheIAki');
                         sessionStorage.setItem('pedidozap_tenant_slug', 'loja-demonstracao-acheiaki');
                         try { sessionStorage.setItem('admin_permissoes', JSON.stringify(d.permissoes || {})); } catch (err) {}
                         window.location.href = 'loja/loja-demonstracao-acheiaki/admin.html?tab=cardapio';

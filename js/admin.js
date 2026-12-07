@@ -1141,7 +1141,7 @@ async function iniciarAdmin() {
             });
             const d = await r.json();
             if (d && d.codigo_erro === 'upgrade_plano') {
-                showToast(d.message || 'Recurso exclusivo do Plano Scale IA (R$ 150/mês).', 'error');
+                showToast(d.message || 'Recurso exclusivo do Plano Scale IA (R$ 169,90/mês).', 'error');
                 const abaConta = document.querySelector('#admin-tabs [data-tab="conta"]');
                 if (abaConta) abaConta.click();
                 return;

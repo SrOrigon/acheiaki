@@ -209,7 +209,7 @@ function pedidozap_saas_config()
         'suporte_whatsapp' => '',
         'email_comercial' => 'contato@acheiakionline.com',
         'dpo_email' => 'privacidade@acheiakionline.com',
-        'cnpj_plataforma' => '',
+        'cnpj_plataforma' => '70.388.131/0001-73',
         'endereco_comercial' => '',
         'cidade_atendimento' => '',
         'horario_atendimento' => 'Seg a Sáb · 08h às 20h',
@@ -230,6 +230,9 @@ function pedidozap_saas_config()
     ], $data);
     if (trim((string) ($cfg['dominio_base'] ?? '')) === '') {
         $cfg['dominio_base'] = 'acheiakionline.com';
+    }
+    if (trim((string) ($cfg['cnpj_plataforma'] ?? '')) === '') {
+        $cfg['cnpj_plataforma'] = '70.388.131/0001-73';
     }
     $cfg['planos_precos'] = array_merge(pz_planos_precos_padrao(), is_array($cfg['planos_precos'] ?? null) ? $cfg['planos_precos'] : []);
     $cfg['dias_teste_gratis'] = max(1, min(30, (int) ($cfg['dias_teste_gratis'] ?? 30)));

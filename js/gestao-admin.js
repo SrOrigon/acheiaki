@@ -191,7 +191,7 @@
                 boxTeto.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
                     <div>
                         <strong style="color:#9a3412;font-size:1.05rem;">${atingiu ? '🏆 Meta atingida! Você completou ' + cons.pedidos_mes + '/' + cons.max_pedidos_mes + ' pedidos do Plano ' + esc(cons.plano_nome) : '🚀 Sua loja está voando: ' + cons.pedidos_mes + ' de ' + cons.max_pedidos_mes + ' pedidos usados no mês (' + cons.pedidos_pct + '%)'}</strong>
-                        <p style="margin:4px 0 0;color:#7c2d12;font-size:0.9rem;">${atingiu ? 'Novos pedidos automáticos foram pausados no teto do plano. Libere agora para não perder vendas hoje!' : 'Faça upgrade para o Scale IA e venda ilimitado com IA 24h por R$ 150/mês (0% de comissão).'}</p>
+                        <p style="margin:4px 0 0;color:#7c2d12;font-size:0.9rem;">${atingiu ? 'Novos pedidos automáticos foram pausados no teto do plano. Libere agora para não perder vendas hoje!' : 'Faça upgrade para o Scale IA e venda ilimitado com IA 24h por R$ 169,90/mês (0% de comissão).'}</p>
                     </div>
                     <button type="button" class="fg-btn fg-btn-prim fg-ir-plano-pro" style="background:#ea580c;">Liberar no Plano ${cons.proximo_plano === 'pro' ? 'Pro' : 'Scale IA'} →</button>
                 </div>`;
