@@ -126,7 +126,7 @@
             + '<div style="width:100%;max-width:560px;background:#fff;border:1px solid rgba(20,23,31,0.08);border-radius:18px;padding:20px;box-shadow:0 12px 32px rgba(15,23,42,0.08);">'
             + '  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">'
             + '    <div style="width:20px;height:20px;border:2.5px solid #e5e7eb;border-top-color:#e85d04;border-radius:50%;animation:pz-spin .7s linear infinite;flex-shrink:0;"></div>'
-            + '    <strong style="font-size:0.96rem;">Preparando painel e dados da loja...</strong>'
+            + '    <strong style="font-size:0.96rem;">Carregando loja...</strong>'
             + '  </div>'
             + '  <div style="display:grid;gap:10px;">'
             + '    <div style="height:16px;border-radius:8px;background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);background-size:200% 100%;animation:pz-shimmer 1.1s infinite linear;"></div>'
@@ -228,8 +228,8 @@
                 const nome = slug.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
                 setGlobals({
                     TENANT_SLUG: slug,
-                    NOME_LOJA: 'Nome da Sua Loja',
-                    SLOGAN: nome,
+                    NOME_LOJA: nome || 'Loja',
+                    SLOGAN: '',
                     WHATSAPP_NUMBER: '',
                     ALTA_DEMANDA: false,
                     TEMPO_ESPERA: '40-60 min',
@@ -337,10 +337,13 @@
         } catch (e) { /* noop */ }
         const overlay = document.createElement('div');
         overlay.setAttribute('role', 'alert');
-        overlay.style.cssText = 'position:fixed;inset:0;background:#111827;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;z-index:99999;text-align:center;font-family:Roboto,sans-serif;';
-        overlay.innerHTML = '<div><h2 style="margin:0 0 12px;">Loja indisponível</h2>' +
-            '<p style="opacity:0.85;max-width:380px;margin:0 auto 16px;">' + (message || 'Não foi possível carregar o cardápio.') + '</p>' +
-            '<p><a href="/marketplace.html" style="display:inline-block;background:#e85d04;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px;">Ver outras lojas no Marketplace</a></p>' +
+        overlay.style.cssText = 'position:fixed;inset:0;background:#0F172A;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;z-index:99999;text-align:center;font-family:Inter,system-ui,sans-serif;';
+        overlay.innerHTML = '<div><h2 style="margin:0 0 12px;">Não foi possível carregar agora</h2>' +
+            '<p style="opacity:0.88;max-width:380px;margin:0 auto 18px;">' + (message || 'Verifique sua conexão e tente novamente.') + '</p>' +
+            '<p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
+            '<button type="button" onclick="window.location.reload()" style="background:#4F46E5;color:#fff;border:none;font-weight:700;padding:11px 18px;border-radius:10px;cursor:pointer;min-height:44px;">Tentar de novo</button>' +
+            '<a href="/" style="display:inline-flex;align-items:center;background:rgba(255,255,255,0.12);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px;min-height:44px;">Ver outras lojas</a>' +
+            '</p>' +
             (slug && slug !== 'default' ? '<p style="opacity:0.6;font-size:0.85em">Estabelecimento: <code>' + slug + '</code></p>' : '') +
             '</div>';
         document.body.appendChild(overlay);

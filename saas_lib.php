@@ -204,10 +204,15 @@ function pedidozap_saas_config()
 
     $cfg = array_merge([
         'nome_plataforma' => 'AcheIAki',
+        'razao_social' => '',
         'slogan_plataforma' => 'Lanches, Pizzarias e Comida perto de você',
         'suporte_whatsapp' => '',
+        'email_comercial' => 'contato@acheiakionline.com',
         'dpo_email' => 'privacidade@acheiakionline.com',
         'cnpj_plataforma' => '',
+        'endereco_comercial' => '',
+        'cidade_atendimento' => '',
+        'horario_atendimento' => 'Seg a Sáb · 08h às 20h',
         'dominio_base' => 'acheiakionline.com',
         'google_site_verification' => '',
         'mensalidade_valor' => 49.90,
@@ -345,8 +350,26 @@ function pedidozap_salvar_saas_config(array $config)
             $atual['dpo_email'] = $dpo;
         }
     }
+    if (array_key_exists('email_comercial', $config)) {
+        $emCom = trim((string) $config['email_comercial']);
+        if ($emCom === '' || filter_var($emCom, FILTER_VALIDATE_EMAIL)) {
+            $atual['email_comercial'] = $emCom;
+        }
+    }
+    if (array_key_exists('razao_social', $config)) {
+        $atual['razao_social'] = trim(strip_tags((string) $config['razao_social']));
+    }
     if (array_key_exists('cnpj_plataforma', $config)) {
         $atual['cnpj_plataforma'] = trim((string) $config['cnpj_plataforma']);
+    }
+    if (array_key_exists('endereco_comercial', $config)) {
+        $atual['endereco_comercial'] = trim(strip_tags((string) $config['endereco_comercial']));
+    }
+    if (array_key_exists('cidade_atendimento', $config)) {
+        $atual['cidade_atendimento'] = trim(strip_tags((string) $config['cidade_atendimento']));
+    }
+    if (array_key_exists('horario_atendimento', $config)) {
+        $atual['horario_atendimento'] = trim(strip_tags((string) $config['horario_atendimento']));
     }
     if (array_key_exists('dominio_base', $config)) {
         $dominio = strtolower(trim((string) $config['dominio_base']));
@@ -1756,7 +1779,15 @@ function pedidozap_criar_loja(array $dados)
     $nicho = (string) ($dados['nicho'] ?? 'lanchonete');
     $perfil = is_array($dados['perfil'] ?? null) ? $dados['perfil'] : null;
 
-    $cnpj = preg_replace('/\D/', '', (string) ($dados['cnpj'] ?? ($perfil['cnpj'] ?? '')));
+    $tipoDocumento = strtolower(trim((string) ($dados['tipo_documento'] ?? '')));
+    $docRaw = (string) ($dados['cnpj'] ?? ($dados['cpf'] ?? ($perfil['cnpj'] ?? '')));
+    $docDigits = preg_replace('/\D/', '', $docRaw);
+    if ($tipoDocumento === '') {
+        $tipoDocumento = (strlen($docDigits) === 11) ? 'cpf' : 'cnpj';
+    }
+    $ehCpf = ($tipoDocumento === 'cpf');
+    $cnpj = $ehCpf ? '' : $docDigits;
+    $cpfDoc = $ehCpf ? $docDigits : '';
     $razaoSocial = trim(strip_tags((string) ($dados['razao_social'] ?? ($perfil['razao_social'] ?? ''))));
     $whatsapp = preg_replace('/\D/', '', (string) ($dados['whatsapp'] ?? ($perfil['telefone'] ?? '')));
     $cep = preg_replace('/\D/', '', (string) ($dados['cep'] ?? ($perfil['endereco']['cep'] ?? '')));
@@ -1777,8 +1808,12 @@ function pedidozap_criar_loja(array $dados)
         if ($lenStr($nome) < 3) {
             return ['success' => false, 'message' => 'Informe o nome completo do estabelecimento (mínimo 3 caracteres).'];
         }
-        if (!pedidozap_validar_cnpj($cnpj)) {
-            return ['success' => false, 'message' => 'CNPJ obrigatório inválido. Confira os 14 dígitos do CNPJ da empresa.'];
+        if ($ehCpf) {
+            if (!function_exists('pedidozap_validar_cpf') || !pedidozap_validar_cpf($cpfDoc)) {
+                return ['success' => false, 'message' => 'CPF inválido. Confira os 11 dígitos do seu CPF (MEI/em formalização).'];
+            }
+        } elseif (!pedidozap_validar_cnpj($cnpj)) {
+            return ['success' => false, 'message' => 'CNPJ obrigatório inválido. Confira os 14 dígitos do CNPJ ou selecione CPF (em formalização).'];
         }
         if (strlen($whatsapp) < 10) {
             return ['success' => false, 'message' => 'WhatsApp da loja obrigatório com DDD (mínimo 10 dígitos).'];
@@ -1814,11 +1849,17 @@ function pedidozap_criar_loja(array $dados)
         return ['success' => false, 'message' => 'Já existe uma loja com esse endereço.'];
     }
 
-    // Evita duplicidade de CNPJ em lojas ativas
-    if ($cnpj !== '') {
+    // Evita duplicidade de CNPJ/CPF em lojas ativas
+    if ($cnpj !== '' || $cpfDoc !== '') {
         foreach ($regExist as $mExist) {
-            if (is_array($mExist) && preg_replace('/\D/', '', (string) ($mExist['cnpj'] ?? '')) === $cnpj) {
+            if (!is_array($mExist)) continue;
+            $cnpjEx = preg_replace('/\D/', '', (string) ($mExist['cnpj'] ?? ''));
+            $cpfEx = preg_replace('/\D/', '', (string) ($mExist['cpf'] ?? ''));
+            if ($cnpj !== '' && $cnpjEx === $cnpj) {
                 return ['success' => false, 'message' => 'Este CNPJ já está cadastrado no sistema. Entre no painel da sua loja ou fale com o suporte.'];
+            }
+            if ($cpfDoc !== '' && $cpfEx === $cpfDoc) {
+                return ['success' => false, 'message' => 'Este CPF já possui uma loja cadastrada. Entre no painel da sua loja ou fale com o suporte.'];
             }
         }
     }
@@ -1965,7 +2006,9 @@ function pedidozap_criar_loja(array $dados)
         'store_id' => $storeIdUnico,
         'nome_empresa' => $nome,
         'razao_social' => $razaoSocial,
+        'tipo_documento' => $tipoDocumento,
         'cnpj' => $cnpj,
+        'cpf' => $cpfDoc,
         'google_place_id' => $perfil ? (string) ($perfil['google_place_id'] ?? '') : '',
         'nicho' => $nicho,
         'login' => $login,

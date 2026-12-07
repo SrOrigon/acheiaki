@@ -1527,3 +1527,69 @@ body.mkt-body { margin: 0; background: var(--aki-canvas, var(--mkt-bg)); font-fa
     font-size: 0.9375rem;
     cursor: pointer;
 }
+
+.mkt-check.ativo {
+    background: #EEF2FF;
+    border-color: #4F46E5;
+    color: #3730A3;
+}
+
+.mkt-filtros select.filtro-ativo {
+    border-color: #4F46E5;
+    background: #EEF2FF;
+    color: #3730A3;
+}
+
+.aki-filtros-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #EEF2FF;
+    color: #3730A3;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.mkt-btn-limpar-filtros {
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #0F172A;
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+}
+
+.mkt-btn-limpar-filtros:hover {
+    background: #F1F5F9;
+}
+
+.mkt-tag.demo-badge {
+    background: #EEF2FF;
+    color: #3730A3;
+    border: 1px solid #C7D2FE;
+    font-weight: 800;
+}
+
+.aki-launch-notice {
+    background: #EEF2FF;
+    border: 1px solid #C7D2FE;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    color: #1E1B4B;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #F59E0B;
+    outline-offset: 2px;
+}

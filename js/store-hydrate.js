@@ -95,7 +95,7 @@
     }
 
     function aplicarSeo(config, cardapio) {
-        const nome = texto(config.NOME_LOJA, 'Nome da Sua Loja');
+        const nome = texto(config.NOME_LOJA, 'Loja AcheIAki');
         const descricao = texto(config.DESCRICAO_SEO, config.SLOGAN || nome);
         const pagina = paginaAtual();
         const paginaCfg = ((config.TEXTOS || {}).PAGINAS || {})[pagina] || {};
@@ -178,7 +178,7 @@
     }
 
     function aplicarTextos(config) {
-        const nome = texto(config.NOME_LOJA, 'Nome da Sua Loja');
+        const nome = texto(config.NOME_LOJA, 'Loja');
         const textos = config.TEXTOS || {};
         const pagina = paginaAtual();
         const paginaCfg = (textos.PAGINAS || {})[pagina] || {};
@@ -187,11 +187,11 @@
         setText('[data-bind="slogan"]', config.SLOGAN || '');
 
         const heroTitulo = pagina === 'home'
-            ? texto(textos.HERO_TITULO, 'Bem-vindo')
-            : texto(paginaCfg.titulo, textos.HERO_TITULO);
+            ? texto(textos.HERO_TITULO, nome)
+            : texto(paginaCfg.titulo, textos.HERO_TITULO || nome);
         const heroSub = pagina === 'home'
-            ? texto(textos.HERO_SUBTITULO, '')
-            : texto(paginaCfg.subtitulo, textos.HERO_SUBTITULO);
+            ? texto(textos.HERO_SUBTITULO, config.SLOGAN || '')
+            : texto(paginaCfg.subtitulo, textos.HERO_SUBTITULO || '');
         setText('[data-bind="hero-titulo"]', heroTitulo);
         setText('[data-bind="hero-subtitulo"]', heroSub);
         setText('[data-bind="secao-ofertas"]', textos.SECAO_OFERTAS || 'Ofertas do Dia');
@@ -719,6 +719,10 @@
     function aplicarDemonstracao(config) {
         const slug = (global.TENANT && global.TENANT.slug) || config.TENANT_SLUG || 'default';
         const ehDemoTenant = slug === 'default' || slug === 'loja-demonstracao-acheiaki';
+        const demoInlineBanner = document.getElementById('aki-demo-vitrine-banner');
+        if (demoInlineBanner) {
+            demoInlineBanner.hidden = !ehDemoTenant;
+        }
         if (!ehDemoTenant) {
             const antigo = document.getElementById('pz-banner-demo');
             if (antigo) antigo.remove();

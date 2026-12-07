@@ -121,15 +121,31 @@
         <section id="mkt-pane-descobrir" class="mkt-pane">
             <section class="mkt-hero">
                 <h1>Peça de lojas perto de você</h1>
-                <p>Você paga o preço da loja, sem taxa extra</p>
+                <p>Você paga o preço da loja, sem taxa extra — ou venda seus produtos com 0% de comissão.</p>
                 <div class="mkt-search-wrap">
                     <div class="mkt-search">
-                        <i class="fa-solid fa-magnifying-glass" style="color:#475569;"></i>
-                        <input type="search" id="mkt-busca" aria-label="Buscar loja ou produto" placeholder="Buscar lanche, pizza, mercado, remédio ou loja...">
+                        <i class="fa-solid fa-magnifying-glass" style="color:#475569;" aria-hidden="true"></i>
+                        <input type="search" id="mkt-busca" aria-label="Buscar produto, categoria, loja ou bairro" placeholder="Buscar lanche, pizza, mercado, loja ou bairro...">
+                        <button type="button" id="mkt-btn-gps-topo" style="background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE;border-radius:10px;min-height:44px;padding:0 12px;font-weight:700;font-size:0.86rem;cursor:pointer;white-space:nowrap;" title="Informar CEP, endereço ou bairro">
+                            <i class="fa-solid fa-location-dot" aria-hidden="true"></i> CEP / Bairro
+                        </button>
                         <button type="button" id="mkt-btn-buscar" class="mkt-btn-buscar">Buscar</button>
                     </div>
                 </div>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+                    <a href="#mkt-grid-lojas" style="background:#FFFFFF;color:#3730A3;border-radius:12px;padding:10px 18px;font-weight:800;font-size:0.92rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+                        <i class="fa-solid fa-bag-shopping"></i> Pedir agora
+                    </a>
+                    <a href="vender.html" style="background:#F59E0B;color:#0F172A;border-radius:12px;padding:10px 18px;font-weight:800;font-size:0.92rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+                        <i class="fa-solid fa-store"></i> Quero vender no AcheIAki
+                    </a>
+                </div>
             </section>
+
+            <div role="status" style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:14px;padding:11px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:0.9rem;color:#1E1B4B;">
+                <span><strong>🚀 Lançamento na sua região:</strong> Estamos cadastrando as primeiras lojas parceiras. Conheça a <strong>Loja Demonstração</strong> ou indique sua loja favorita abaixo!</span>
+                <a href="loja/loja-demonstracao-acheiaki/" style="color:#4338CA;font-weight:800;text-decoration:none;white-space:nowrap;">Ver Loja Demo →</a>
+            </div>
 
             <!-- O que você quer hoje? (6 cartões personalizados por IA) -->
             <section class="mkt-secao" aria-label="O que você quer hoje?">
@@ -179,6 +195,8 @@
                     <option value="taxa">Ordenar por: Menor entrega</option>
                     <option value="distancia">Ordenar por: Mais perto</option>
                 </select>
+                <span id="aki-filtros-ativos-badge" hidden style="display:inline-flex;align-items:center;gap:6px;background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE;border-radius:999px;padding:6px 12px;font-size:0.82rem;font-weight:700;"></span>
+                <button type="button" id="aki-filtros-limpar" hidden style="background:#FFF;color:#B91C1C;border:1px solid #FCA5A5;border-radius:999px;padding:6px 12px;font-size:0.82rem;font-weight:700;cursor:pointer;">Limpar filtros</button>
             </section>
 
             <section id="mkt-expansao-box" class="mkt-expansao-box" hidden></section>
@@ -193,11 +211,12 @@
             </section>
 
             <!-- Grid de Lojas -->
-            <section class="mkt-secao">
+            <section class="mkt-secao" id="mkt-lojas-secao">
                 <div class="mkt-sec-head">
                     <h2>Lojas perto de você</h2>
                     <span class="mkt-sec-sub" id="mkt-lojas-resumo">Lojas disponíveis na sua região</span>
                 </div>
+                <div id="mkt-demo-launch-notice" class="aki-launch-notice" hidden></div>
                 <section id="mkt-grid-lojas" class="mkt-grid">
                     <!--AKI_SSR_LOJAS_START-->
                     <div class="aki-empty-state" style="grid-column:1/-1;">
@@ -228,9 +247,13 @@
                         <label for="ind-contato-loja" style="display:block;font-size:0.875rem;font-weight:700;color:#0F172A;margin-bottom:6px;">WhatsApp ou Instagram (opcional)</label>
                         <input type="text" id="ind-contato-loja" placeholder="(21) 99999-9999 ou @loja" style="width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;background:#FFFFFF;font-family:inherit;">
                     </div>
+                    <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                        <label for="ind-website">Deixe em branco</label>
+                        <input type="text" id="ind-website" tabindex="-1" autocomplete="off">
+                    </div>
                     <button type="submit" class="mkt-btn-prim" style="background:#0F172A;color:#FFFFFF;">Indicar loja</button>
                 </form>
-                <p id="ind-loja-msg" class="mkt-msg" style="margin-top:8px;"></p>
+                <div id="ind-loja-msg" class="mkt-msg" role="status" aria-live="polite" style="margin-top:10px;"></div>
             </section>
         </section>
 

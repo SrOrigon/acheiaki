@@ -658,7 +658,11 @@
             return;
         }
 
-        const ordenadas = calcularCategoriasParaUsuario(algRes, nichosDisponiveis);
+        const setDisp = new Set((Array.isArray(nichosDisponiveis) ? nichosDisponiveis : []).map((n) => String(n || '').toLowerCase().trim()).filter(Boolean));
+        const ordenadasRaw = calcularCategoriasParaUsuario(algRes, nichosDisponiveis);
+        const ordenadas = setDisp.size > 0
+            ? ordenadasRaw.filter((c) => setDisp.has(c.nicho) || c.nicho === nichoAtivo)
+            : ordenadasRaw;
         let top5 = ordenadas.slice(0, 5);
         if (nichoAtivo && !top5.some((c) => c.nicho === nichoAtivo)) {
             const ativoObj = ordenadas.find((c) => c.nicho === nichoAtivo);
@@ -694,7 +698,7 @@
 
         const todasAtivo = nichoAtivo === '';
         const cardTodas = '<button type="button" class="aki-cat-card' + (todasAtivo ? ' ativo' : '') + '" data-nicho="" role="tab" aria-selected="' + (todasAtivo ? 'true' : 'false') + '">'
-            + '<span class="aki-cat-card-top"><strong>Outras lojas</strong></span>'
+            + '<span class="aki-cat-card-top"><strong>' + (top5.length ? 'Todas as lojas' : 'Ver todas as lojas') + '</strong></span>'
             + '<small>Todas as categorias e lojas</small>'
             + '</button>';
 
@@ -923,7 +927,11 @@
             ? '<img class="mkt-logo" src="' + esc(loja.logo_url) + '" alt="' + esc(loja.nome) + '">'
             : '<div class="mkt-logo" style="color:' + esc(loja.cor_primaria || '#ea1d2c') + '">' + esc((loja.nome || 'L').slice(0, 1).toUpperCase()) + '</div>';
 
+        const ehDemo = !!loja.eh_demonstracao || loja.slug === 'loja-demonstracao-acheiaki';
         const badges = [];
+        if (ehDemo) {
+            badges.push('<span class="mkt-tag demo-badge">Loja de demonstração · veja como fica a sua</span>');
+        }
         if (loja.entrega_estendida) {
             badges.push('<span class="mkt-tag estendida">Entrega regional até ' + loja.raio_entrega_km + ' km</span>');
         }
@@ -937,9 +945,11 @@
             ? 'Frete grátis'
             : ('Frete ' + brl(loja.taxa_entrega_base) + (loja.frete && loja.frete.modo === 'distancia' && loja.distancia_km == null ? ' (informe CEP)' : ''));
         const distTxt = loja.distancia_km != null ? ' · ' + loja.distancia_km + ' km' : '';
+        const horarioTxt = loja.horario_resumo ? (' · ' + loja.horario_resumo) : '';
         const pausaBadge = (loja.pausada_ate && Number(loja.pausada_ate) * 1000 > Date.now())
             ? 'Pausada (alta demanda)'
-            : (loja.aberto ? 'Aberta agora' : 'Fechada');
+            : ((loja.aberto ? 'Aberta agora' : 'Fechada') + horarioTxt);
+        const minTxt = Number(loja.pedido_minimo || 0) > 0 ? ('<span>Mín. ' + brl(loja.pedido_minimo) + '</span>') : '';
         const avalRec = (Array.isArray(loja.avaliacoes_recentes) && loja.avaliacoes_recentes.find((a) => a && a.comentario)) || null;
         const quoteHtml = avalRec
             ? '<div class="mkt-card-quote">“' + esc(String(avalRec.comentario).slice(0, 92)) + (String(avalRec.comentario).length > 92 ? '…' : '') + '” — <strong>' + esc(avalRec.cliente_nome || 'Cliente') + '</strong></div>'
@@ -966,12 +976,15 @@
                 : '')
             + '<span>' + esc(loja.tempo_espera_txt || ((loja.tempo_medio_min || 35) + ' min')) + '</span>'
             + '<span>' + esc(freteTxt + distTxt) + '</span>'
+            + minTxt
             + '</div>'
             + quoteHtml
             + '<div class="mkt-card-actions">'
             + '<button type="button" class="mkt-btn-outline" data-ver-loja="' + esc(loja.slug) + '">Detalhes</button>'
             + '<a class="mkt-btn-go" href="' + esc(loja.url_loja + (String(loja.url_loja).includes('?') ? '&' : '?') + 'origem=marketplace') + '" data-open-loja="' + esc(loja.slug) + '">'
-            + (['lanchonete', 'pizzaria', 'marmitaria', 'pensao', 'acai', 'confeitaria', 'bebidas'].includes(String(loja.nicho || '').toLowerCase()) ? 'Ver cardápio e pedir' : 'Ver catálogo e pedir')
+            + (ehDemo
+                ? 'Ver demonstração'
+                : (['lanchonete', 'pizzaria', 'marmitaria', 'pensao', 'acai', 'confeitaria', 'bebidas'].includes(String(loja.nicho || '').toLowerCase()) ? 'Ver cardápio e pedir' : 'Ver catálogo e pedir'))
             + '</a>'
             + '</div></div></article>';
     }
@@ -989,11 +1002,62 @@
         return mapa[k] || (nicho ? nicho.charAt(0).toUpperCase() + nicho.slice(1) : 'este segmento');
     }
 
+    function atualizarBadgeFiltrosAtivos(qtdResultados) {
+        const badge = $('aki-filtros-ativos-badge');
+        const btnLimpar = $('aki-filtros-limpar');
+        const chkAbertas = $('mkt-abertas');
+        const chkGratis = $('mkt-gratis');
+        const selCidade = $('mkt-cidade');
+        const selBairro = $('mkt-bairro');
+        if (chkAbertas && chkAbertas.closest('.mkt-check')) {
+            chkAbertas.closest('.mkt-check').classList.toggle('ativo', chkAbertas.checked);
+        }
+        if (chkGratis && chkGratis.closest('.mkt-check')) {
+            chkGratis.closest('.mkt-check').classList.toggle('ativo', chkGratis.checked);
+        }
+        if (selCidade) selCidade.classList.toggle('filtro-ativo', Boolean(selCidade.value));
+        if (selBairro) selBairro.classList.toggle('filtro-ativo', Boolean(selBairro.value));
+        const ativos = [];
+        if ($('mkt-busca') && $('mkt-busca').value.trim()) ativos.push('Busca');
+        if (STATE.nichoAtivo) ativos.push(rotuloNichoLegivel(STATE.nichoAtivo));
+        if (selCidade && selCidade.value) ativos.push(selCidade.value);
+        if (selBairro && selBairro.value) ativos.push(selBairro.value);
+        if (chkAbertas && chkAbertas.checked) ativos.push('Abertas');
+        if (chkGratis && chkGratis.checked) ativos.push('Entrega grátis');
+        if (badge) {
+            badge.hidden = ativos.length === 0;
+            const resTxt = (typeof qtdResultados === 'number') ? (' · ' + qtdResultados + ' loja(s)') : '';
+            badge.textContent = ativos.length ? ('Filtros (' + ativos.length + '): ' + ativos.join(' · ') + resTxt) : '';
+        }
+        if (btnLimpar) btnLimpar.hidden = ativos.length === 0;
+    }
+
     function renderizarGridLojas(lojas, gridEl) {
         if (!gridEl) return;
         const resumo = $('mkt-lojas-resumo');
-        if (gridEl === $('mkt-grid-lojas') && resumo) {
-            resumo.textContent = lojas.length ? (lojas.length + ' loja(s) perto de você') : 'Nenhuma loja encontrada neste filtro';
+        const noticeEl = $('mkt-demo-launch-notice');
+        const ordenadas = Array.isArray(lojas) ? lojas.slice().sort((a, b) => {
+            const aDemo = a && (a.eh_demonstracao || a.slug === 'loja-demonstracao-acheiaki') ? 1 : 0;
+            const bDemo = b && (b.eh_demonstracao || b.slug === 'loja-demonstracao-acheiaki') ? 1 : 0;
+            return aDemo - bDemo;
+        }) : [];
+        if (gridEl === $('mkt-grid-lojas')) {
+            atualizarBadgeFiltrosAtivos(ordenadas.length);
+            const reais = ordenadas.filter((l) => l && !l.eh_demonstracao && l.slug !== 'loja-demonstracao-acheiaki').length;
+            const demoCount = ordenadas.length - reais;
+            if (resumo) {
+                resumo.textContent = ordenadas.length
+                    ? (reais > 0 ? (reais + ' loja(s) parceira(s)' + (demoCount ? ' + 1 demonstração' : '')) : '1 loja de demonstração disponível')
+                    : 'Nenhuma loja encontrada neste filtro';
+            }
+            if (noticeEl) {
+                if (reais === 0 && demoCount > 0) {
+                    noticeEl.hidden = false;
+                    noticeEl.innerHTML = '<strong>Fase de lançamento local:</strong> as primeiras lojas parceiras da sua região estão sendo credenciadas. Explore abaixo a <strong>Loja de demonstração</strong> para ver como o sistema funciona ou <a href="cadastro.html?modo=cadastrar" style="color:#3730A3;font-weight:800;">cadastre sua empresa com 30 dias grátis</a>.';
+                } else {
+                    noticeEl.hidden = true;
+                }
+            }
         }
         if (!lojas.length) {
             // Aba Favoritos vazia
@@ -1036,7 +1100,7 @@
             });
             return;
         }
-        gridEl.innerHTML = lojas.map(cardLojaHtml).join('');
+        gridEl.innerHTML = ordenadas.map(cardLojaHtml).join('');
         ligarEventosGrid(gridEl);
     }
 
@@ -1756,6 +1820,16 @@
         ['mkt-cidade', 'mkt-bairro', 'mkt-ordenar', 'mkt-abertas', 'mkt-gratis'].forEach((id) => {
             if ($(id)) $(id).addEventListener('change', carregarMarketplace);
         });
+        if ($('aki-filtros-limpar')) {
+            $('aki-filtros-limpar').addEventListener('click', () => {
+                if ($('mkt-busca')) $('mkt-busca').value = '';
+                if ($('mkt-abertas')) $('mkt-abertas').checked = false;
+                if ($('mkt-gratis')) $('mkt-gratis').checked = false;
+                if ($('mkt-cidade')) $('mkt-cidade').value = '';
+                if ($('mkt-bairro')) $('mkt-bairro').value = '';
+                selecionarSegmento('');
+            });
+        }
 
         if ($('mkt-btn-local')) $('mkt-btn-local').addEventListener('click', () => {
             if (STATE.comprador && STATE.comprador.perfil_completo) trocarAba('conta');
@@ -2429,9 +2503,14 @@
                 const nomeLoja = ($('ind-nome-loja') && $('ind-nome-loja').value || '').trim();
                 const bairroLoja = ($('ind-bairro-loja') && $('ind-bairro-loja').value || '').trim();
                 const contatoLoja = ($('ind-contato-loja') && $('ind-contato-loja').value || '').trim();
+                const websiteTrap = ($('ind-website') && $('ind-website').value || '').trim();
                 const msgEl = $('ind-loja-msg');
                 if (!nomeLoja || nomeLoja.length < 2) {
                     if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = 'Digite o nome da loja para indicar.'; }
+                    return;
+                }
+                if (!bairroLoja || bairroLoja.length < 2) {
+                    if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = 'Informe o bairro ou cidade onde fica essa loja.'; }
                     return;
                 }
                 try {
@@ -2442,13 +2521,16 @@
                             nome_loja: nomeLoja,
                             bairro: bairroLoja,
                             contato: contatoLoja,
+                            website: websiteTrap,
                             quem_indicou: (STATE.comprador && STATE.comprador.nome) ? STATE.comprador.nome : 'Morador'
                         })
                     });
                     const d = await res.json();
                     if (msgEl) {
-                        msgEl.style.color = d.success ? '#15803d' : '#b91c1c';
-                        msgEl.textContent = d.message || (d.success ? 'Indicação enviada!' : 'Erro ao enviar.');
+                        msgEl.style.color = d.success ? '#14532D' : '#b91c1c';
+                        msgEl.innerHTML = d.success
+                            ? ('✅ <strong>Recebido!</strong> Vamos convidar <strong>' + esc(nomeLoja) + '</strong>' + (bairroLoja ? (' (' + esc(bairroLoja) + ')') : '') + ' para o AcheIAki.')
+                            : esc(d.message || 'Erro ao enviar.');
                     }
                     if (d.success) {
                         formInd.reset();

@@ -544,15 +544,25 @@ async function iniciarAdmin() {
         guiaDemo.id = 'aki-demo-admin-guia';
         guiaDemo.style.cssText = 'margin:0 0 14px;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,#ecfdf5,#fff7ed);border:1px solid #86efac;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;';
         guiaDemo.innerHTML = '<div style="flex:1;min-width:240px;">'
-            + '<strong style="color:#14532d;font-size:0.98rem;">🎯 Loja Demonstração Interativa (Painel do Dono)</strong><br>'
-            + '<span style="font-size:0.86rem;color:#334155;">Teste à vontade: suba fotos de produtos em <strong>Meus Produtos</strong>, mude cores/logo em <strong>Nome e Foto</strong> ou simule clientes em <strong>WhatsApp e Horário</strong>.</span>'
+            + '<strong style="color:#14532d;font-size:0.98rem;">🎯 Loja Demonstração Interativa (Somente prévia local)</strong><br>'
+            + '<span style="font-size:0.86rem;color:#334155;">Teste à vontade: alterações ficam apenas nesta prévia do navegador e não afetam lojas reais.</span>'
             + '</div>'
             + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
-            + '<button type="button" onclick="var t=document.querySelector(\'#admin-tabs [data-tab=cardapio]\');if(t)t.click();" style="background:#ea580c;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:0.84rem;">📸 Cadastrar Produto c/ Foto</button>'
-            + '<a href="' + (window.location.pathname.indexOf('/loja/') !== -1 ? '../../cadastro.html?modo=cadastrar' : 'cadastro.html?modo=cadastrar') + '" style="background:#15803d;color:#fff;border-radius:9px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:0.84rem;display:inline-flex;align-items:center;">🚀 Criar Minha Loja Oficial</a>'
+            + '<button type="button" onclick="var t=document.querySelector(\'#admin-tabs [data-tab=cardapio]\');if(t)t.click();" style="background:#ea580c;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:0.84rem;">📸 Testar Produtos</button>'
+            + '<a href="' + (window.location.pathname.indexOf('/loja/') !== -1 ? '../../cadastro.html?modo=cadastrar' : 'cadastro.html?modo=cadastrar') + '" style="background:#15803d;color:#fff;border-radius:9px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:0.84rem;display:inline-flex;align-items:center;">🚀 Criar minha loja grátis</a>'
             + '</div>';
         const headerEl = document.querySelector('.admin-header');
         if (headerEl && headerEl.parentNode) headerEl.parentNode.insertBefore(guiaDemo, headerEl.nextSibling);
+        if (headerEl && !document.getElementById('aki-demo-selo-perm')) {
+            const h1 = headerEl.querySelector('h1');
+            if (h1) {
+                const badgeDemo = document.createElement('span');
+                badgeDemo.id = 'aki-demo-selo-perm';
+                badgeDemo.style.cssText = 'display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE;font-size:0.75rem;font-weight:800;vertical-align:middle;';
+                badgeDemo.textContent = 'Demonstração · Comece pelos 4 botões';
+                h1.appendChild(badgeDemo);
+            }
+        }
     }
 
     // --- DATA ---
@@ -618,8 +628,32 @@ async function iniciarAdmin() {
         });
     }
 
+    function atualizarPreviaContatoCliente() {
+        const prevLink = document.getElementById('aki-wpp-preview-link');
+        const prevBox = document.getElementById('aki-contato-preview-texto');
+        const raw = String((inputWhatsApp && inputWhatsApp.value) || configLocais.WHATSAPP_NUMBER || '').replace(/\D/g, '');
+        const norm = raw.length >= 10 ? (raw.startsWith('55') ? raw : ('55' + raw)) : '';
+        if (prevLink) {
+            prevLink.textContent = norm ? ('Os pedidos e dúvidas vão abrir em: wa.me/' + norm) : 'Digite DDD + número para ativar os pedidos no WhatsApp.';
+        }
+        if (prevBox) {
+            const tempo = (inputTempoEspera && inputTempoEspera.value) || configLocais.TEMPO_ESPERA || '35-50 min';
+            const pags = configLocais.PAGAMENTOS || {};
+            const formas = [];
+            if (pags.pix !== false) formas.push('PIX' + (pags.chave_pix ? ' (' + pags.chave_pix + ')' : ''));
+            if (pags.credito !== false) formas.push('Crédito');
+            if (pags.debito !== false) formas.push('Débito');
+            if (pags.dinheiro !== false) formas.push('Dinheiro');
+            prevBox.innerHTML = '<strong>WhatsApp destino:</strong> ' + (norm ? '+' + norm : '<em>Não configurado</em>')
+                + ' · <strong>Prazo exibido:</strong> ' + tempo
+                + '<br><strong>Pagamentos exibidos na loja:</strong> ' + (formas.join(', ') || 'Definir em Pagamentos')
+                + '<br><span style="color:#14532D;">Obs.: Alterações neste número passam a valer para todos os pedidos após salvar e podem ser testadas com o botão "Enviar mensagem de teste".</span>';
+        }
+    }
+
     if (inputWhatsApp) {
         inputWhatsApp.value = configLocais.WHATSAPP_NUMBER || "";
+        let timerWppConfirm = null;
         inputWhatsApp.addEventListener('input', (e) => {
             // Trava: Apenas números
             let val = e.target.value.replace(/\D/g, '');
@@ -627,7 +661,15 @@ async function iniciarAdmin() {
             e.target.value = val;
             configLocais.WHATSAPP_NUMBER = val;
             salvarAlteracoesNoNavegador();
+            atualizarPreviaContatoCliente();
+            clearTimeout(timerWppConfirm);
+            if (val.length >= 10) {
+                timerWppConfirm = setTimeout(() => {
+                    showToast('Número ajustado para +' + (val.startsWith('55') ? val : ('55' + val)) + '. Use "Enviar mensagem de teste" para validar!', 'info');
+                }, 900);
+            }
         });
+        atualizarPreviaContatoCliente();
     }
 
     // --- DIAS FECHADO E HORÁRIOS ---
@@ -848,6 +890,12 @@ async function iniciarAdmin() {
             btn.innerHTML = '<i class="fa-solid fa-save"></i> Salvar agora';
             btn.style.backgroundColor = '#eab308'; // Amarelo alerta
         }
+        if (typeof window.__akiAtualizarChecklist === 'function') {
+            window.__akiAtualizarChecklist();
+        }
+        if (typeof atualizarPreviaContatoCliente === 'function') {
+            atualizarPreviaContatoCliente();
+        }
     }
 
 
@@ -892,9 +940,15 @@ async function iniciarAdmin() {
             const sectionCat = document.createElement('div');
             const meta = (configLocais.CATEGORIAS || {})[cat] || {};
             const label = (meta.emoji ? meta.emoji + ' ' : '') + (meta.nome || labelsCategorias[cat] || cat);
-            sectionCat.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;">
+            const itensCat = Array.isArray(dadosLocais[cat]) ? dadosLocais[cat] : [];
+            const qtdAtivosCat = itensCat.filter((it) => it && it.ativo !== false).length;
+            const todosAtivos = itensCat.length > 0 && qtdAtivosCat === itensCat.length;
+            sectionCat.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <h4 style="margin: 20px 0 10px; color: #f97136; text-transform: uppercase; font-size: 0.9em;">${label}</h4>
-                <button onclick="window.adicionarItem('${cat}')" class="btn-mini btn-edit" style="height:fit-content;">+ Novo Item</button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    ${itensCat.length ? `<button type="button" onclick="window.alternarMassaCategoria('${cat}')" class="btn-mini" style="background:${todosAtivos ? '#FEF3C7' : '#DCFCE7'};color:#0F172A;height:fit-content;">${todosAtivos ? 'Pausar todos (' + itensCat.length + ')' : 'Ativar todos (' + itensCat.length + ')'}</button>` : ''}
+                    <button onclick="window.adicionarItem('${cat}')" class="btn-mini btn-edit" style="height:fit-content;">+ Novo Item</button>
+                </div>
             </div>`;
             listaEditor.appendChild(sectionCat);
 
@@ -968,8 +1022,10 @@ async function iniciarAdmin() {
                 <label style="font-size:0.82em;background:${item.esgotado ? '#fee2e2' : '#f1f5f9'};color:${item.esgotado ? '#991b1b' : '#334155'};padding:4px 9px;border-radius:999px;font-weight:700;cursor:pointer;"><input type="checkbox" ${item.esgotado ? 'checked' : ''} onchange="window.atualizarItem('${category}', ${index}, 'esgotado', this.checked); window.__pzToggleEsgotadoServidor && window.__pzToggleEsgotadoServidor('${String(item.id || '')}', this.checked);"> ${item.esgotado ? 'ESGOTADO HOJE' : 'Marcar Esgotado'}</label>
             </div>`;
 
-        // Botão de excluir para todos
-        deleteBtnHtml = `<button class="btn-mini btn-delete" onclick="window.removerItem('${category}', ${index})" title="Apagar Item"><i class="fa-solid fa-trash"></i></button>`;
+        // Botão de duplicar e excluir para todos
+        const semPrecoBadge = Number(item.preco || 0) <= 0 ? '<span style="background:#FEF3C7;color:#92400E;font-size:0.74rem;font-weight:700;padding:2px 8px;border-radius:999px;">⚠️ Sem preço</span>' : '';
+        const semFotoBadge = (!item.imagem || String(item.imagem).includes('placeholder-logo.svg')) ? '<span style="background:#F1F5F9;color:#475569;font-size:0.74rem;font-weight:700;padding:2px 8px;border-radius:999px;">📷 Sem foto</span>' : '';
+        deleteBtnHtml = `<button type="button" class="btn-mini" style="background:#EEF2FF;color:#4338CA;margin-right:6px;" onclick="window.duplicarItem('${category}', ${index})" title="Duplicar item"><i class="fa-regular fa-copy"></i></button><button type="button" class="btn-mini btn-delete" onclick="window.removerItem('${category}', ${index})" title="Apagar Item"><i class="fa-solid fa-trash"></i></button>`;
 
         row.innerHTML = `
             <div class="produto-foto-col" style="width:140px;">
@@ -978,6 +1034,7 @@ async function iniciarAdmin() {
             </div>
             <div class="item-details" style="margin-left: 15px;">
                 <input type="text" value="${item.nome}" placeholder="Nome do Produto" style="font-weight: bold; border:1px solid #eee; padding:5px; width: 100%; margin-bottom: 5px;" onchange="window.atualizarItem('${category}', ${index}, 'nome', this.value)">
+                ${(semPrecoBadge || semFotoBadge) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px;">${semPrecoBadge}${semFotoBadge}</div>` : ''}
                 ${extraFieldsHtml}
                 <div style="display:flex; gap: 10px; align-items:center; margin-top: 5px;">
                     <span style="color:#888; font-size:0.9em;">R$</span>
@@ -1066,24 +1123,77 @@ async function iniciarAdmin() {
         if (!box) return;
         const slugAtual = (typeof TENANT !== 'undefined') ? TENANT.slug : 'default';
         const chaveOk = 'aki_express_ok_' + slugAtual;
+        const chaveLinkCopiado = 'aki_express_link_' + slugAtual;
         if (localStorage.getItem(chaveOk) === '1') return;
         const linkCurto = window.location.origin + (slugAtual === 'default' ? '/index.html' : ('/loja/' + encodeURIComponent(slugAtual) + '/'));
         const prev = document.getElementById('aki-exp-link-preview');
         if (prev) prev.textContent = linkCurto.replace(/^https?:\/\//, '');
         box.hidden = false;
+
+        function atualizarProgresso5Passos() {
+            const totalProds = Object.keys(dadosLocais || {}).reduce((acc, k) => {
+                const arr = Array.isArray(dadosLocais[k]) ? dadosLocais[k] : [];
+                return acc + arr.filter((it) => it && Number(it.preco || 0) > 0).length;
+            }, 0);
+            const hors = configLocais.HORARIOS || {};
+            const temHorarioAtivo = Object.keys(hors).some((k) => /^\d$/.test(k) && hors[k] && hors[k].ativo)
+                || Boolean((hors.TEXTO || configLocais.HORARIO || '').trim());
+            const numWpp = String((inputWhatsApp && inputWhatsApp.value) || configLocais.WHATSAPP_NUMBER || configLocais.WHATSAPP || '').replace(/\D/g, '');
+            const pags = configLocais.PAGAMENTOS || {};
+            const temPag = Boolean((pags.chave_pix || configLocais.CHAVE_PIX || '').trim() || pags.pix || pags.credito || pags.debito || pags.dinheiro || (Array.isArray(configLocais.FORMAS_PAGAMENTO) && configLocais.FORMAS_PAGAMENTO.length));
+            const p1 = totalProds >= 3;
+            const p2 = temHorarioAtivo;
+            const p3 = numWpp.length >= 10;
+            const p4 = temPag;
+            const p5 = localStorage.getItem(chaveLinkCopiado) === '1';
+            const checks = [p1, p2, p3, p4, p5];
+            const feitos = checks.filter(Boolean).length;
+            checks.forEach((ok, idx) => {
+                const stepEl = document.getElementById('aki-onb-step-' + (idx + 1));
+                const icoEl = document.getElementById('aki-onb-ico-' + (idx + 1));
+                if (stepEl) stepEl.style.borderColor = ok ? '#22C55E' : '#C7D2FE';
+                if (icoEl) icoEl.textContent = ok ? '✅' : ((idx + 1) + '.');
+            });
+            const prodCnt = document.getElementById('aki-onb-prod-cnt');
+            if (prodCnt) prodCnt.textContent = p1 ? (totalProds + ' itens com preço cadastrados.') : ('Faltam ' + Math.max(1, 3 - totalProds) + ' itens com preço ou solicite montagem em 24h.');
+            const txt = document.getElementById('aki-onb-progresso-txt');
+            const bar = document.getElementById('aki-onb-progresso-bar');
+            if (txt) txt.textContent = feitos + ' de 5 concluídos' + (feitos === 5 ? ' 🎉 Loja pronta para receber pedidos!' : '');
+            if (bar) bar.style.width = Math.round((feitos / 5) * 100) + '%';
+        }
+        window.__akiAtualizarChecklist = atualizarProgresso5Passos;
+        atualizarProgresso5Passos();
+
+        const bDisp = document.getElementById('aki-express-dispensar');
+        const stepsGrid = document.getElementById('aki-onb-steps-grid');
+        if (bDisp && stepsGrid) {
+            bDisp.addEventListener('click', () => {
+                const oculto = stepsGrid.style.display === 'none';
+                stepsGrid.style.display = oculto ? 'grid' : 'none';
+                bDisp.textContent = oculto ? 'Minimizar' : 'Mostrar 5 passos';
+            });
+        }
+
         const bZap = document.getElementById('aki-exp-wpp');
         if (bZap) bZap.addEventListener('click', () => {
             const t = document.querySelector('#admin-tabs [data-tab="contato"]');
             if (t) { t.click(); t.scrollIntoView({ behavior: 'smooth' }); }
         });
-        const bFrete = document.getElementById('aki-exp-frete');
-        if (bFrete) bFrete.addEventListener('click', () => {
-            if (typeof window.__pzMudarNivel === 'function') window.__pzMudarNivel('avancado');
-            const t = document.querySelector('#admin-tabs [data-tab="frete"]');
-            if (t) { t.click(); t.scrollIntoView({ behavior: 'smooth' }); }
+        const bTestWpp = document.getElementById('aki-btn-testar-wpp');
+        if (bTestWpp) bTestWpp.addEventListener('click', () => {
+            const num = String((inputWhatsApp && inputWhatsApp.value) || configLocais.WHATSAPP_NUMBER || configLocais.WHATSAPP || '').replace(/\D/g, '');
+            if (num.length < 10) {
+                showToast('Informe um WhatsApp válido com DDD antes de testar.', 'error');
+                return;
+            }
+            const norm = num.startsWith('55') ? num : ('55' + num);
+            if (!confirm('Confirmar envio de mensagem de teste para +' + norm + '?')) return;
+            window.open('https://wa.me/' + norm + '?text=' + encodeURIComponent('✅ Teste de recebimento do seu painel AcheIAki! Se esta mensagem chegou, seu número está configurado corretamente.'), '_blank', 'noopener');
         });
         const bCop = document.getElementById('aki-exp-copiar');
         if (bCop) bCop.addEventListener('click', () => {
+            localStorage.setItem(chaveLinkCopiado, '1');
+            atualizarProgresso5Passos();
             const finalizarCopia = () => {
                 const orig = bCop.textContent;
                 bCop.textContent = '✓ Link copiado!';
@@ -1204,6 +1314,30 @@ async function iniciarAdmin() {
         salvarAlteracoesNoNavegador();
     };
 
+    window.alternarMassaCategoria = function (cat) {
+        const arr = Array.isArray(dadosLocais[cat]) ? dadosLocais[cat] : [];
+        if (!arr.length) return;
+        const todosAtivos = arr.every((it) => it && it.ativo !== false);
+        arr.forEach((it) => {
+            if (it) it.ativo = !todosAtivos;
+        });
+        salvarAlteracoesNoNavegador();
+        renderizarEditor();
+        showToast(!todosAtivos ? ('Todos os itens de ' + cat + ' foram ativados.') : ('Categoria ' + cat + ' pausada temporariamente.'), 'success');
+    };
+
+    window.duplicarItem = function (cat, index) {
+        const orig = dadosLocais[cat] && dadosLocais[cat][index];
+        if (!orig) return;
+        const copia = JSON.parse(JSON.stringify(orig));
+        copia.id = Date.now();
+        copia.nome = (copia.nome || 'Item') + ' (cópia)';
+        dadosLocais[cat].splice(index + 1, 0, copia);
+        salvarAlteracoesNoNavegador();
+        renderizarEditor();
+        showToast('Item duplicado! Ajuste nome ou preço e toque em Salvar.', 'success');
+    };
+
     window.removerItem = function (cat, index) {
         if (confirm('Tem certeza que deseja apagar este item permanentemente?')) {
             dadosLocais[cat].splice(index, 1);
@@ -1248,6 +1382,11 @@ async function iniciarAdmin() {
 
     if (btnGerarArquivo) {
         btnGerarArquivo.addEventListener('click', async () => {
+            if (tenantAtual === 'loja-demonstracao-acheiaki') {
+                salvarAlteracoesNoNavegador();
+                showToast('Modo Demonstração: alterações salvas apenas na prévia do seu navegador. Crie sua loja grátis para publicar!', 'success');
+                return;
+            }
             // --- TRAVA DE SEGURANÇA FINAL ---
             const adminUser = sessionStorage.getItem('admin_user');
             const adminPass = sessionStorage.getItem('admin_pass');

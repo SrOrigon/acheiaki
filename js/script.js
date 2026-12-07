@@ -95,7 +95,7 @@ function iniciarVitrine() {
     const fidelidadeStorageKey = (typeof TENANT !== 'undefined')
         ? TENANT.storageKey('historicoFidelidadeAcheIAki')
         : 'historicoFidelidadeAcheIAki';
-    let nomeLoja = (config.NOME_LOJA || 'Nome da Sua Loja').trim();
+    let nomeLoja = (config.NOME_LOJA || 'Loja').trim();
     if (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.NOME_LOJA) {
         nomeLoja = String(APP_CONFIG.NOME_LOJA).trim();
     }
@@ -194,14 +194,15 @@ function iniciarVitrine() {
     }
 
     function htmlResumoValores(info) {
-        if (!info) return '';
-        const pendente = !info.ok && !info.foraDaArea && !info.abaixoDoMinimo && !enderecoCliente.rua;
+        if (!info || carrinho.length === 0) return '';
+        const pendente = modoRecebimento !== 'retirada' && !info.ok && !info.foraDaArea && !info.abaixoDoMinimo && !enderecoCliente.rua;
         if (pendente) {
             return '<p style="margin:0;">Subtotal: <strong>' + formatarMoeda(info.subtotal) + '</strong></p>'
-                + '<p style="margin:0;color:#6b7280;">A taxa de entrega entra depois do endereço.</p>';
+                + '<p style="margin:0;color:#6b7280;">A taxa de entrega entra após informar o endereço (ou escolha retirada grátis).</p>';
         }
         const desc = Number(cupomAplicado.desconto || 0);
-        const totalComDesc = Math.max(0, Number(info.total || 0) - desc);
+        const totalBruto = Math.round(Number(info.total || 0) * 100) / 100;
+        const totalComDesc = Math.max(0, Math.round((totalBruto - desc) * 100) / 100);
         const aviso = !info.ok
             ? '<p style="color:#b91c1c;margin:4px 0 0;">' + (info.detalhe || info.rotulo) + '</p>'
             : '';
@@ -238,6 +239,15 @@ function iniciarVitrine() {
         return info;
     }
 
+    function aplicarVisibilidadeCamposEntrega() {
+        const ehRetirada = modoRecebimento === 'retirada';
+        const camposWrap = document.getElementById('aki-end-campos-wrap');
+        if (camposWrap) camposWrap.style.display = ehRetirada ? 'none' : '';
+        if (btnConfirmarEndereco) {
+            btnConfirmarEndereco.textContent = ehRetirada ? 'Continuar com retirada' : 'Confirmar Endereço';
+        }
+    }
+
     function garantirBlocosFrete() {
         const rodapeCarrinho = document.querySelector('#modal-carrinho .modal-rodape');
         if (rodapeCarrinho && !document.getElementById('resumo-frete-carrinho')) {
@@ -252,7 +262,7 @@ function iniciarVitrine() {
             bloco.id = 'bloco-recebimento';
             bloco.innerHTML = '<h4>Como receber</h4>'
                 + '<div class="form-grupo-radio"><input type="radio" id="recebimento-entrega" name="modo-recebimento" value="entrega" checked><label for="recebimento-entrega">Quero receber em casa</label></div>'
-                + '<div class="form-grupo-radio"><input type="radio" id="recebimento-retirada" name="modo-recebimento" value="retirada"><label for="recebimento-retirada">Vou buscar na loja</label></div>'
+                + '<div class="form-grupo-radio"><input type="radio" id="recebimento-retirada" name="modo-recebimento" value="retirada"><label for="recebimento-retirada">Vou buscar na loja (sem taxa)</label></div>'
                 + '<div id="resumo-frete-confirmacao" style="margin:8px 0 12px;"></div>'
                 + '<p data-bind="chave-pix" style="display:none;font-size:0.9em;"></p>';
             const resumo = document.getElementById('resumo-pedido');
@@ -261,8 +271,12 @@ function iniciarVitrine() {
             bloco.querySelectorAll('input[name="modo-recebimento"]').forEach((radio) => {
                 radio.addEventListener('change', () => {
                     modoRecebimento = radio.value;
+                    const endRad = document.querySelector('input[name="modo-recebimento-endereco"][value="' + modoRecebimento + '"]');
+                    if (endRad) endRad.checked = true;
+                    aplicarVisibilidadeCamposEntrega();
                     calcularFreteAtual();
                     pintarResumoFrete();
+                    atualizarCarrinho();
                 });
             });
         }
@@ -276,17 +290,21 @@ function iniciarVitrine() {
             escolha.querySelectorAll('input').forEach((radio) => {
                 radio.addEventListener('change', () => {
                     modoRecebimento = radio.value;
+                    aplicarVisibilidadeCamposEntrega();
                     calcularFreteAtual();
                     const prev = document.getElementById('frete-preview');
                     if (prev && freteAtual) prev.textContent = freteAtual.rotulo + ': ' + formatarMoeda(freteAtual.valor);
+                    pintarResumoFrete();
+                    atualizarCarrinho();
                 });
             });
             const prev = document.createElement('p');
             prev.id = 'frete-preview';
-            prev.style.cssText = 'font-size:0.9em;margin-top:8px;';
+            prev.style.cssText = 'font-size:0.9em;margin-top:8px;font-weight:700;color:#0f766e;';
             formEndereco.appendChild(prev);
         }
         aplicarLogistica();
+        aplicarVisibilidadeCamposEntrega();
     }
 
     function normalizarOpcionais(opcionais) {
@@ -362,15 +380,71 @@ function iniciarVitrine() {
 
     // --- FUNÇÕES ---
 
-    function abrirModalUpsell() {
+    function encontrarCategoriaDoProduto(idProduto) {
+        const alvo = String(idProduto || '');
+        for (const cat in cardapio) {
+            const lista = cardapio[cat];
+            if (Array.isArray(lista) && lista.some((p) => p && String(p.id) === alvo)) {
+                return String(cat).toLowerCase();
+            }
+        }
+        return '';
+    }
+
+    function segmentoDoProduto(produto) {
+        if (!produto) return '';
+        const cat = encontrarCategoriaDoProduto(produto.id);
+        const catFood = ['lanches', 'hamburgueres', 'pizzas', 'porcoes', 'marmitas', 'pratos', 'executivos', 'guarnicoes', 'sopas', 'bordas', 'acai', 'complementos', 'bolos', 'doces', 'sobremesas', 'combos', 'bebidas', 'refrigerantes', 'cervejas', 'destilados', 'conveniencia'];
+        if (catFood.indexOf(cat) !== -1) return 'food';
+        const txt = String((produto.nome || '') + ' ' + (produto.descricao || '')).toLowerCase();
+        if (/(fone|bluetooth|tws|cabo|carregador|caixa de som|teclado|mouse|celular)/.test(txt)) return 'eletronicos';
+        if (/(camiseta|vestido|calça|tenis|tênis|sapato|moda)/.test(txt)) return 'moda';
+        if (/(ração|racao|pet|brinquedo.*pet|cachorro|gato)/.test(txt)) return 'petshop';
+        if (/(skincare|sérum|serum|maquiagem|batom|perfume|hidratante)/.test(txt)) return 'beleza';
+        if (cat && cat !== 'promocoes') return cat;
+        if (/(combo|burger|burguer|pizza|batata|frita|refrigerante|suco|brownie|açaí|acai|marmita)/.test(txt)) return 'food';
+        return String((config && config.NICHO) || 'geral').toLowerCase();
+    }
+
+    function abrirModalUpsell(produtoSugerido) {
+        if (!modalUpsell || !produtoSugerido) return;
+        const titEl = modalUpsell.querySelector('[data-bind="upsell-titulo"]');
+        const subEl = modalUpsell.querySelector('[data-bind="upsell-subtitulo"]');
+        const imgEl = modalUpsell.querySelector('[data-bind="upsell-imagem"]');
+        const upsellCfg = config.UPSELL || {};
+        const mesmoPadrao = String(upsellCfg.produto_id || '') === String(produtoSugerido.id || '');
+        if (titEl) {
+            titEl.textContent = (mesmoPadrao && upsellCfg.titulo) ? upsellCfg.titulo : ('Que tal levar também: ' + produtoSugerido.nome + '?');
+        }
+        if (subEl) {
+            subEl.textContent = (mesmoPadrao && upsellCfg.subtitulo)
+                ? upsellCfg.subtitulo
+                : (produtoSugerido.descricao ? produtoSugerido.descricao + ' · ' + formatarMoeda(produtoSugerido.preco) : formatarMoeda(produtoSugerido.preco));
+        }
+        if (imgEl && produtoSugerido.imagem) {
+            imgEl.src = produtoSugerido.imagem;
+            imgEl.alt = produtoSugerido.nome || 'Sugestão';
+        }
+        modalUpsell.dataset.upsellProdutoId = String(produtoSugerido.id || '');
         modalUpsell.classList.remove('escondido');
+    }
+
+    function podeOferecerUpsell(produtoBase) {
+        const upsell = config.UPSELL || {};
+        if (!upsell.ativo || !upsell.produto_id) return null;
+        if (String(upsell.produto_id) === String(produtoBase.id)) return null;
+        if (carrinho.some((item) => String(item.idProduto) === String(upsell.produto_id))) return null;
+        const cand = encontrarProdutoPorId(upsell.produto_id);
+        if (!cand || cand.ativo === false || cand.esgotado) return null;
+        if (segmentoDoProduto(produtoBase) !== segmentoDoProduto(cand)) return null;
+        return cand;
     }
 
     function handleProdutoClick(idProduto) {
         const produto = encontrarProdutoPorId(idProduto);
         if (!produto) return;
         if (produto.esgotado) {
-            showToast('Esgotado para hoje.', 'info');
+            showToast('Item esgotado para hoje.', 'info');
             return;
         }
 
@@ -381,40 +455,38 @@ function iniciarVitrine() {
             abrirModalCustomizacao(produto);
         } else {
             adicionarAoCarrinho(produto);
-
-            // Sugerir up-sell se for hambúrguer e NÃO tiver fritas ainda
-            const upsell = config.UPSELL || {};
-            const oferecer = upsell.ativo && upsell.produto_id && String(upsell.produto_id) !== String(produto.id);
-            const jaTem = carrinho.some((item) => String(item.idProduto) === String(upsell.produto_id));
-            if (oferecer && !jaTem && document.getElementById('modal-upsell')) {
-                setTimeout(() => abrirModalUpsell(), 400);
+            const upsellAlvo = podeOferecerUpsell(produto);
+            if (upsellAlvo && modalUpsell) {
+                setTimeout(() => abrirModalUpsell(upsellAlvo), 350);
             }
         }
     }
 
-    function adicionarAoCarrinho(produto, opcionaisSelecionados = [], tamanhoSelecionado = null) {
+    function adicionarAoCarrinho(produto, opcionaisSelecionados = [], tamanhoSelecionado = null, observacaoItem = '') {
         const opcionaisNorm = normalizarOpcionais(opcionaisSelecionados);
         const tamanhoNome = tamanhoSelecionado ? tamanhoSelecionado.nome : '';
+        const obsLimpa = String(observacaoItem || '').trim().slice(0, 160);
         const itemExistente = carrinho.find(item => {
             const mesmoProduto = String(item.idProduto) === String(produto.id);
             const mesmosOpcionais = chaveOpcionais(item.opcionais) === chaveOpcionais(opcionaisNorm);
-            return mesmoProduto && mesmosOpcionais && (item.tamanho || '') === tamanhoNome;
+            return mesmoProduto && mesmosOpcionais && (item.tamanho || '') === tamanhoNome && (item.observacao || '') === obsLimpa;
         });
 
         if (itemExistente) {
             itemExistente.quantidade++;
         } else {
-            const idUnicoCarrinho = Date.now();
+            const idUnicoCarrinho = Date.now() + Math.floor(Math.random() * 1000);
             const baseProduto = Object.assign({}, produto);
             if (tamanhoSelecionado) baseProduto.preco = Number(tamanhoSelecionado.preco) || 0;
             const precoBase = parseFloat(baseProduto.preco) || 0;
-            const precoTotalItem = calcularPrecoUnitario(baseProduto, opcionaisNorm);
+            const precoTotalItem = Math.round(calcularPrecoUnitario(baseProduto, opcionaisNorm) * 100) / 100;
             carrinho.push({
                 id: idUnicoCarrinho, idProduto: produto.id,
                 nome: produto.nome + (tamanhoNome ? ' (' + tamanhoNome + ')' : ''),
-                imagem: produto.imagem, precoBase, precoTotal: precoTotalItem, quantidade: 1,
+                imagem: produto.imagem || 'assets/images/placeholder-logo.svg', precoBase, precoTotal: precoTotalItem, quantidade: 1,
                 opcionais: opcionaisNorm,
                 tamanho: tamanhoNome,
+                observacao: obsLimpa,
                 pesoGramas: Number(produto.peso) || 0
             });
         }
@@ -471,10 +543,25 @@ function iniciarVitrine() {
         return [];
     }
 
+    function atualizarTextoBotaoCustomizacao(produto) {
+        if (!btnAdicionarCustomizado || !produto || !listaOpcionais) return;
+        const tamanhoEl = listaOpcionais.querySelector('input[name="tamanho-item"]:checked');
+        const base = tamanhoEl ? (parseFloat(tamanhoEl.dataset.preco) || 0) : (parseFloat(produto.preco) || 0);
+        let extras = 0;
+        listaOpcionais.querySelectorAll('input[type="checkbox"]:checked').forEach((chk) => {
+            extras += parseFloat(chk.dataset.preco) || 0;
+        });
+        const total = Math.round((base + extras) * 100) / 100;
+        btnAdicionarCustomizado.textContent = 'Adicionar — ' + formatarMoeda(total);
+    }
+
     function abrirModalCustomizacao(produto) {
         itemParaCustomizar = produto;
         nomeItemCustomizado.textContent = produto.nome;
         let html = '';
+        if (produto.tamanhos && produto.tamanhos.length) {
+            html += '<h4 style="margin:6px 0 8px;">Tamanho <span style="background:#EEF2FF;color:#3730A3;font-size:0.75em;padding:2px 8px;border-radius:999px;margin-left:6px;">Obrigatório</span></h4>';
+        }
         (produto.tamanhos || []).forEach((tamanho, indice) => {
             const preco = Number(tamanho.preco) || 0;
             html += '<label class="opcional-item"><input type="radio" name="tamanho-item" data-nome="'
@@ -484,8 +571,12 @@ function iniciarVitrine() {
         gruposDoProduto(produto).forEach((grupo, indice) => {
             const min = Number(grupo.min) || 0;
             const max = Number(grupo.max) || 30;
+            const obrigatorio = min > 0;
+            const badge = obrigatorio
+                ? '<span style="background:#FEE2E2;color:#991B1B;font-size:0.75em;padding:2px 8px;border-radius:999px;margin-left:6px;">Obrigatório</span>'
+                : '<span style="background:#F1F5F9;color:#475569;font-size:0.75em;padding:2px 8px;border-radius:999px;margin-left:6px;">Opcional</span>';
             const regra = min > 0 ? 'escolha de ' + min + ' a ' + max : 'até ' + max;
-            html += '<h4 style="margin:12px 0 6px;" data-grupo-titulo="' + indice + '">' + (grupo.nome || 'Complementos') + ' (' + regra + ')</h4>';
+            html += '<h4 style="margin:12px 0 6px;" data-grupo-titulo="' + indice + '">' + (grupo.nome || 'Complementos') + ' (' + regra + ')' + badge + '</h4>';
             (grupo.itens || []).forEach((opcional) => {
                 const preco = Number(opcional.preco) || 0;
                 html += '<div class="opcional-item"><label><input type="checkbox" data-grupo="' + indice
@@ -495,6 +586,11 @@ function iniciarVitrine() {
             });
         });
         listaOpcionais.innerHTML = html;
+        const obsInput = document.getElementById('custom-item-obs');
+        if (obsInput) obsInput.value = '';
+        listaOpcionais.querySelectorAll('input[name="tamanho-item"]').forEach((rad) => {
+            rad.addEventListener('change', () => atualizarTextoBotaoCustomizacao(produto));
+        });
         listaOpcionais.querySelectorAll('input[type="checkbox"]').forEach((chk) => {
             chk.addEventListener('change', () => {
                 const grupo = chk.dataset.grupo;
@@ -504,8 +600,10 @@ function iniciarVitrine() {
                     chk.checked = false;
                     showToast('Esse grupo aceita no máximo ' + max + '.', 'info');
                 }
+                atualizarTextoBotaoCustomizacao(produto);
             });
         });
+        atualizarTextoBotaoCustomizacao(produto);
         modalCustomizacao.classList.remove('escondido');
     }
 
@@ -522,6 +620,11 @@ function iniciarVitrine() {
         }
     }
 
+    function removerItemCarrinho(idUnico) {
+        carrinho = carrinho.filter(i => String(i.id) !== String(idUnico));
+        atualizarCarrinho();
+    }
+
     function atualizarCarrinho() {
         if (!listaItensCarrinhoModal || !spanTotalModal) return;
         listaItensCarrinhoModal.innerHTML = '';
@@ -529,11 +632,15 @@ function iniciarVitrine() {
         let totalItens = 0;
 
         carrinho.forEach(item => {
-            totalGeral += item.precoTotal * item.quantidade;
-            totalItens += item.quantidade;
+            totalGeral += (Number(item.precoTotal) || 0) * (Number(item.quantidade) || 1);
+            totalItens += (Number(item.quantidade) || 1);
             listaItensCarrinhoModal.innerHTML += criarItemCarrinhoHTML(item);
         });
 
+        const btnEsvaziar = document.getElementById('btn-esvaziar-carrinho');
+        if (btnEsvaziar) btnEsvaziar.hidden = carrinho.length === 0;
+
+        let totalFormatado = formatarMoeda(0);
         if (carrinho.length === 0) {
             listaItensCarrinhoModal.innerHTML = `
                 <div class="carrinho-vazio">
@@ -541,12 +648,20 @@ function iniciarVitrine() {
                     <p>Seu carrinho está vazio.</p>
                     <p style="font-size:1em">Toque em Pedir no item que você quer.</p>
                 </div>`;
+            freteAtual = { valor: 0, subtotal: 0, total: 0, ok: true, rotulo: 'Grátis', detalhe: '' };
+            ['resumo-frete-carrinho', 'resumo-frete-confirmacao'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = '';
+            });
+        } else {
+            const infoFrete = calcularFreteAtual();
+            const desc = Number(cupomAplicado.desconto || 0);
+            const bruto = Number((infoFrete && infoFrete.total != null) ? infoFrete.total : totalGeral);
+            const totalComDesc = Math.max(0, Math.round((bruto - desc) * 100) / 100);
+            totalFormatado = formatarMoeda(totalComDesc);
+            pintarResumoFrete();
         }
-
-        const infoFrete = calcularFreteAtual();
-        const totalFormatado = formatarMoeda(infoFrete.total || totalGeral);
         spanTotalModal.textContent = totalFormatado;
-        pintarResumoFrete();
 
         // Atualiza a barra flutuante
         const carrinhoTotalFloat = document.getElementById('carrinho-total');
@@ -581,8 +696,15 @@ function iniciarVitrine() {
             });
             opcionaisHTML += '</ul>';
         }
+        const obsHtml = item.observacao
+            ? `<p style="font-size:0.8em;color:#475569;margin:4px 0 0;">Obs: ${String(item.observacao).replace(/</g, '&lt;')}</p>`
+            : '';
+        const avisoIndisponivel = item._indisponivel
+            ? `<p style="font-size:0.8em;color:#b91c1c;font-weight:700;margin:4px 0 0;">⚠️ Item esgotado ou indisponível</p>`
+            : '';
         const precoUnit = Number(item.precoTotal) || 0;
-        return `<div class="item-carrinho" data-id="${item.id}"><img src="${item.imagem}" alt="${item.nome}" loading="lazy"><div class="item-info"><p>${item.nome}</p>${opcionaisHTML}<p style="font-weight: bold; margin-top: 5px;">${formatarMoeda(precoUnit)}</p></div><div class="item-acoes"><button class="btn-diminuir">-</button><span>${item.quantidade}</span><button class="btn-aumentar">+</button></div></div>`;
+        const imgSrc = item.imagem || 'assets/images/placeholder-logo.svg';
+        return `<div class="item-carrinho" data-id="${item.id}"><img src="${imgSrc}" alt="${item.nome}" loading="lazy"><div class="item-info"><p>${item.nome}</p>${opcionaisHTML}${obsHtml}${avisoIndisponivel}<p style="font-weight: bold; margin-top: 5px;">${formatarMoeda(precoUnit)}</p></div><div class="item-acoes"><button type="button" class="btn-diminuir" aria-label="Diminuir">-</button><span>${item.quantidade}</span><button type="button" class="btn-aumentar" aria-label="Aumentar">+</button><button type="button" class="btn-remover-item" title="Remover item" aria-label="Remover item" style="margin-left:4px;background:none;border:none;color:#dc2626;cursor:pointer;font-size:1em;padding:4px 6px;">&times;</button></div></div>`;
     }
 
     async function buscarCep(cep) {
@@ -608,8 +730,17 @@ function iniciarVitrine() {
 
     function enviarPedidoWhatsApp() {
         if (carrinho.length === 0) return;
+        const temIndisponivel = carrinho.some((it) => {
+            const pLive = encontrarProdutoPorId(it.idProduto);
+            return it._indisponivel || (pLive && (pLive.esgotado || pLive.ativo === false));
+        });
+        if (temIndisponivel) {
+            showToast('Há um item esgotado no carrinho. Remova-o antes de finalizar.', 'erro');
+            return;
+        }
 
-        const tipoEntrega = document.querySelector('input[name="tipo-entrega"]:checked').value;
+        const ehRetirada = modoRecebimento === 'retirada';
+        const tipoEntrega = (document.querySelector('input[name="tipo-entrega"]:checked') || { value: 'agora' }).value;
         const formaPagamento = document.querySelector('input[name="forma-pagamento"]:checked')?.value;
         const observacao = inputObservacao.value.trim();
         const troco = inputTroco.value.trim();
@@ -621,7 +752,6 @@ function iniciarVitrine() {
 
         if (formaPagamento === 'Dinheiro' && !troco) {
             showToast("Informe se precisa de troco ou se é justo.", 'info');
-            // Não bloqueia, mas avisa. Ou podemos bloquear se preferir.
         }
 
         let infoEntrega = "";
@@ -631,13 +761,13 @@ function iniciarVitrine() {
                 if (window.PedidoZapApresentacao && window.PedidoZapApresentacao.ativo()) {
                     showToast("Loja fora do horário — pedido liberado em Modo Análise.", 'info');
                 } else {
-                    showToast("A loja está fechada no momento. Selecione 'Agendar'.", 'erro');
+                    showToast("A loja está fechada no momento (" + proximoHorarioAbertura() + "). Selecione 'Agendar'.", 'erro');
                     return;
                 }
             }
-            infoEntrega = canalAtendente && modoRecebimento === 'retirada'
-                ? (atendimentoCfg.rotulo_entrega_manual || infoEntrega)
-                : "ENTREGA IMEDIATA";
+            infoEntrega = canalAtendente && ehRetirada
+                ? (atendimentoCfg.rotulo_entrega_manual || 'RETIRADA NO BALCÃO')
+                : (ehRetirada ? "RETIRADA IMEDIATA NA LOJA" : "ENTREGA IMEDIATA");
         } else if (tipoEntrega === 'agendar') {
             if (!inputHorario.value) { showToast("Selecione um horário.", 'erro'); return; }
 
@@ -684,24 +814,14 @@ function iniciarVitrine() {
         }
 
         // --- SISTEMA DE FIDELIZAÇÃO (POR TELEFONE) ---
-        // Recupera o histórico geral (objeto: { 'numero': qtd, ... })
         let historicoFidelidade = JSON.parse(localStorage.getItem(fidelidadeStorageKey)) || {};
-
-        // Usa apenas números para a chave
         const chaveCliente = enderecoCliente.celular.replace(/\D/g, '');
-
-        // Pega a contagem atual para este número ou inicia em 0
         let pedidosRealizados = historicoFidelidade[chaveCliente] || 0;
-
-        // Incrementa
         pedidosRealizados++;
-
-        // Salva de volta
         historicoFidelidade[chaveCliente] = pedidosRealizados;
         localStorage.setItem(fidelidadeStorageKey, JSON.stringify(historicoFidelidade));
 
         let mensagemFidelidade = "";
-        // Regra: A cada 5 pedidos ganha o cupom
         if (pedidosRealizados > 0 && pedidosRealizados % 5 === 0) {
             mensagemFidelidade = `\n🎁 *PARABÉNS!* Cliente fiel (${pedidosRealizados} pedidos). Ganhou: *CUPOM FIDELIDADE10* para o próximo!`;
             showToast("Parabéns! Você completou 5 pedidos e ganhou um cupom!", 'sucesso');
@@ -721,7 +841,7 @@ function iniciarVitrine() {
         carrinho.forEach(item => {
             const qtd = item.quantidade || 1;
             const unit = Number(item.precoTotal) || 0;
-            const subtotal = unit * qtd;
+            const subtotal = Math.round(unit * qtd * 100) / 100;
             const base = item.precoBase != null ? Number(item.precoBase) : unit;
             mensagem += `${qtd}x ${item.nome.toUpperCase()}\n`;
             if (base !== unit || (item.opcionais && item.opcionais.length)) {
@@ -731,6 +851,9 @@ function iniciarVitrine() {
                 const extra = op.preco > 0 ? ` (${formatarMoeda(op.preco)})` : '';
                 mensagem += `  + ${op.nome}${extra}\n`;
             });
+            if (item.observacao) {
+                mensagem += `  Obs.: ${item.observacao}\n`;
+            }
             mensagem += `  Unit: ${formatarMoeda(unit)} | Subtotal: ${formatarMoeda(subtotal)}\n`;
             mensagem += `  ----------------\n`;
         });
@@ -741,19 +864,24 @@ function iniciarVitrine() {
             return;
         }
         const descontoPedido = Number(cupomAplicado.desconto || 0);
-        const totalGeral = Math.max(0, Number(infoFrete.total || 0) - descontoPedido);
+        const totalGeral = Math.max(0, Math.round((Number(infoFrete.total || 0) - descontoPedido) * 100) / 100);
         mensagem += `\nSUBTOTAL: ${formatarMoeda(infoFrete.subtotal)}\n`;
         mensagem += `TAXA DE ENTREGA: ${formatarMoeda(infoFrete.valor)}`;
         if (infoFrete.detalhe) mensagem += ` (${infoFrete.detalhe})`;
         if (descontoPedido > 0) mensagem += `\nDESCONTO (${cupomAplicado.codigo}): -${formatarMoeda(descontoPedido)}`;
         mensagem += `\n*TOTAL: ${formatarMoeda(totalGeral)}*\n`;
         mensagem += `------------------------------\n`;
-        mensagem += `*ENTREGA*\n`;
-        mensagem += `${infoEntrega}\n`;
-        mensagem += `${enderecoCliente.rua}, ${enderecoCliente.numero}\n`;
-        if (enderecoCliente.complemento) mensagem += `COMPL: ${enderecoCliente.complemento}\n`;
-        mensagem += `${enderecoCliente.bairro} - ${enderecoCliente.cidade}\n`;
-        if (enderecoCliente.referencia) mensagem += `REF: ${enderecoCliente.referencia}\n`;
+        if (ehRetirada) {
+            mensagem += `*RETIRADA NA LOJA*\n`;
+            mensagem += `${infoEntrega}\n`;
+        } else {
+            mensagem += `*ENTREGA*\n`;
+            mensagem += `${infoEntrega}\n`;
+            mensagem += `${enderecoCliente.rua}${enderecoCliente.numero ? ', ' + enderecoCliente.numero : ''}\n`;
+            if (enderecoCliente.complemento) mensagem += `COMPL: ${enderecoCliente.complemento}\n`;
+            mensagem += `${enderecoCliente.bairro || ''}${enderecoCliente.cidade ? ' - ' + enderecoCliente.cidade : ''}\n`;
+            if (enderecoCliente.referencia) mensagem += `REF: ${enderecoCliente.referencia}\n`;
+        }
 
         mensagem += `------------------------------\n`;
         mensagem += `*PAGAMENTO*\n`;
@@ -986,18 +1114,41 @@ function iniciarVitrine() {
             }
             checkoutTokenAtual = novoCheckoutToken();
             carrinho = [];
-            salvarCarrinho();
-            setTimeout(() => {
-                if (canalAtendente && !abrirWhatsapp) {
-                    alert(atendimentoCfg.texto_sucesso || '');
-                    window.location.href = destinoAposPedido;
-                    return;
-                }
-                if (abrirWhatsapp && !wppApiEnviadoResp && numeroWhatsApp) {
-                    window.open(`https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`, '_blank');
-                }
+            atualizarCarrinho();
+            if (canalAtendente && !abrirWhatsapp) {
+                alert(atendimentoCfg.texto_sucesso || 'Pedido enviado para a loja!');
                 window.location.href = destinoAposPedido;
-            }, 600);
+                return;
+            }
+            showToast('Pedido enviado para a loja com sucesso!', 'sucesso');
+            if (modalConfirmacao) {
+                const corpoConf = modalConfirmacao.querySelector('.modal-corpo-confirmacao');
+                const rodConf = modalConfirmacao.querySelector('.modal-rodape');
+                if (corpoConf) {
+                    const waUrl = (numeroWhatsApp && !wppApiEnviadoResp)
+                        ? `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`
+                        : '';
+                    corpoConf.innerHTML = '<div style="text-align:center;padding:18px 8px;">'
+                        + '<div style="width:54px;height:54px;border-radius:999px;background:#DCFCE7;color:#14532D;display:grid;place-items:center;margin:0 auto 12px;font-size:1.5rem;"><i class="fa-solid fa-check"></i></div>'
+                        + '<h3 style="margin:0 0 8px;">Pedido enviado para a loja!</h3>'
+                        + '<p style="color:#475569;margin:0 0 16px;">Seu pedido já foi registrado no painel da loja' + (waUrl ? ' e pronto para enviar no WhatsApp.' : '.') + '</p>'
+                        + '<div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;">'
+                        + (waUrl ? '<a href="' + waUrl + '" target="_blank" rel="noopener" class="botao-principal" style="background:#15803d;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;"><i class="fa-brands fa-whatsapp"></i> Abrir no WhatsApp</a>' : '')
+                        + '<a href="' + destinoAposPedido + '" class="botao-principal" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Acompanhar meu pedido →</a>'
+                        + '</div></div>';
+                }
+                if (rodConf) rodConf.style.display = 'none';
+                if (abrirWhatsapp && !wppApiEnviadoResp && numeroWhatsApp) {
+                    setTimeout(() => { window.open(`https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`, '_blank'); }, 200);
+                }
+            } else {
+                setTimeout(() => {
+                    if (abrirWhatsapp && !wppApiEnviadoResp && numeroWhatsApp) {
+                        window.open(`https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`, '_blank');
+                    }
+                    window.location.href = destinoAposPedido;
+                }, 600);
+            }
         });
     }
 
@@ -1074,15 +1225,27 @@ function iniciarVitrine() {
 
     if (btnAdicionarUpsell && btnRecusarUpsell && modalUpsell) {
         btnAdicionarUpsell.addEventListener('click', () => {
-            const sugerido = (config.UPSELL && config.UPSELL.produto_id)
-                ? encontrarProdutoPorId(config.UPSELL.produto_id)
-                : null;
-            if (sugerido) adicionarAoCarrinho(sugerido);
+            const idAlvo = modalUpsell.dataset.upsellProdutoId || (config.UPSELL && config.UPSELL.produto_id) || '';
+            const sugerido = idAlvo ? encontrarProdutoPorId(idAlvo) : null;
+            if (sugerido && sugerido.ativo !== false && !sugerido.esgotado) adicionarAoCarrinho(sugerido);
             modalUpsell.classList.add('escondido');
         });
 
         btnRecusarUpsell.addEventListener('click', () => {
             modalUpsell.classList.add('escondido');
+        });
+    }
+
+    const btnEsvaziarCarrinho = document.getElementById('btn-esvaziar-carrinho');
+    if (btnEsvaziarCarrinho) {
+        btnEsvaziarCarrinho.addEventListener('click', () => {
+            if (!carrinho.length) return;
+            if (window.confirm('Deseja esvaziar todo o carrinho?')) {
+                carrinho = [];
+                cupomAplicado = { codigo: '', desconto: 0 };
+                atualizarCarrinho();
+                showToast('Carrinho esvaziado.', 'info');
+            }
         });
     }
 
@@ -1118,8 +1281,14 @@ function iniciarVitrine() {
         });
         const tamanhoEl = listaOpcionais.querySelector('input[name="tamanho-item"]:checked');
         const tamanho = tamanhoEl ? { nome: tamanhoEl.dataset.nome, preco: parseFloat(tamanhoEl.dataset.preco) || 0 } : null;
-        adicionarAoCarrinho(itemParaCustomizar, opcionaisSelecionados, tamanho);
+        const obsInput = document.getElementById('custom-item-obs');
+        const obsVal = obsInput ? obsInput.value.trim() : '';
+        adicionarAoCarrinho(itemParaCustomizar, opcionaisSelecionados, tamanho, obsVal);
         modalCustomizacao.classList.add('escondido');
+        const upsellAlvo = podeOferecerUpsell(itemParaCustomizar);
+        if (upsellAlvo && modalUpsell) {
+            setTimeout(() => abrirModalUpsell(upsellAlvo), 350);
+        }
     });
 
     if (listaItensCarrinhoModal) listaItensCarrinhoModal.addEventListener('click', (e) => {
@@ -1128,6 +1297,7 @@ function iniciarVitrine() {
         const idUnico = itemDiv.dataset.id;
         if (e.target.classList.contains('btn-aumentar')) aumentarQuantidade(idUnico);
         if (e.target.classList.contains('btn-diminuir')) diminuirQuantidade(idUnico);
+        if (e.target.classList.contains('btn-remover-item')) removerItemCarrinho(idUnico);
     });
 
     if (inputCep) inputCep.addEventListener('blur', () => {
@@ -1325,15 +1495,18 @@ function iniciarVitrine() {
 
         let resumoHTML = '';
         carrinho.forEach(item => {
+            const subIt = Math.round((Number(item.precoTotal) || 0) * (Number(item.quantidade) || 1) * 100) / 100;
             let linha = `<p><strong>${item.quantidade}x</strong> ${item.nome}`;
             const ops = item.opcionais || [];
             if (ops.length) {
                 linha += ` <span style="color:#666;font-size:0.9em;">(${ops.map(o => o.nome).join(', ')})</span>`;
             }
-            linha += ` — ${formatarMoeda(item.precoTotal)}</p>`;
+            if (item.observacao) {
+                linha += ` <span style="color:#475569;font-size:0.86em;">· Obs: ${String(item.observacao).replace(/</g, '&lt;')}</span>`;
+            }
+            linha += ` — ${formatarMoeda(subIt)}</p>`;
             resumoHTML += linha;
         });
-        resumoHTML += '<div style="margin-top:10px;border-top:1px solid #ddd;padding-top:8px;">' + htmlResumoValores(infoFrete) + '</div>';
 
         resumoPedidoDiv.innerHTML = resumoHTML;
         pintarResumoFrete();
@@ -1413,6 +1586,24 @@ function iniciarVitrine() {
         }
     });
 
+    function proximoHorarioAbertura() {
+        const regras = (config && config.HORARIOS) || {};
+        const nomesDias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        const fechados = Array.isArray(regras.FECHADO) ? regras.FECHADO.map(Number) : [];
+        const hoje = new Date();
+        for (let offset = 0; offset <= 7; offset++) {
+            const d = (hoje.getDay() + offset) % 7;
+            if (fechados.includes(d)) continue;
+            const ehFds = d === 0 || d === 5 || d === 6;
+            const h = ehFds ? (regras.FIM_DE_SEMANA || regras.SEMANA) : (regras.SEMANA || regras.FIM_DE_SEMANA);
+            if (!h || !h.inicio) continue;
+            if (offset === 0) return 'Abre hoje às ' + h.inicio;
+            if (offset === 1) return 'Abre amanhã às ' + h.inicio;
+            return 'Abre ' + nomesDias[d] + ' às ' + h.inicio;
+        }
+        return 'Veja o horário de atendimento';
+    }
+
     // --- BLOQUEIO DINÂMICO DE HORÁRIO ---
 
     function isLojaAberta() {
@@ -1479,15 +1670,10 @@ function iniciarVitrine() {
                 btnEnviarPedidoFinal.textContent = (textoBotaoConfirmar() || 'Confirmar Pedido') + ' (Teste)';
                 return;
             }
-            // Se fechada, força agendamento ou bloqueia tudo? 
-            // O pedido "Agora" deve ser bloqueado.
             if (document.getElementById('entrega-agora').checked) {
                 btnEnviarPedidoFinal.disabled = true;
                 btnEnviarPedidoFinal.classList.add('desabilitado');
-                btnEnviarPedidoFinal.textContent = atendimentoCfg.texto_loja_fechada || textoBotaoConfirmar() || btnEnviarPedidoFinal.textContent;
-
-                // Opção: Forçar seleção de agendamento?
-                // Vamos deixar o usuário escolher agendar
+                btnEnviarPedidoFinal.textContent = 'Fechada (' + proximoHorarioAbertura() + ') — Escolha Agendar';
             }
         } else {
             // Se aberta
@@ -1628,41 +1814,42 @@ function iniciarVitrine() {
 
     function criarItemProdutoHTML(produto) {
         const classeProduto = produto.ehPromocao ? "produto-promocao" : "produto";
-        const selo = produto.esgotado ? '<span style="display:inline-block;background:#fee2e2;color:#991b1b;border-radius:999px;padding:2px 8px;font-size:0.75em;">Esgotado hoje</span>' : '';
+        const selo = produto.esgotado ? '<span style="display:inline-block;background:#fee2e2;color:#991b1b;border-radius:999px;padding:2px 8px;font-size:0.75em;font-weight:700;">Esgotado hoje</span>' : '';
+        const imgPadrao = 'assets/images/placeholder-logo.svg';
+        const imgFinal = (produto.imagem && String(produto.imagem).trim()) ? produto.imagem : imgPadrao;
+        const btnDisabledAttr = produto.esgotado ? ' disabled aria-disabled="true" style="opacity:0.55;cursor:not-allowed;" title="Produto esgotado hoje"' : '';
 
         if (produto.ehPromocao) {
-            // ESTRUTURA PARA PROMOÇÃO (COM PREÇO 'DE')
             const displayPrecoOriginal = produto.precoOriginal ? `<span style="text-decoration: line-through; color: #999; font-size: 0.9em; margin-right: 5px;">R$ ${parseFloat(produto.precoOriginal).toFixed(2).replace('.', ',')}</span>` : '';
-            const imgUrl = (produto.imagem || 'assets/images/logo.jpeg').replace(/'/g, "\\'");
-            return `<div class="${classeProduto}" data-id="${produto.id}">
+            const imgUrl = imgFinal.replace(/'/g, "\\'");
+            return `<div class="${classeProduto}${produto.esgotado ? ' item-esgotado' : ''}" data-id="${produto.id}">
                         <div class="promo-img-wrapper">
                             <div class="promo-bg-blur" style="background-image: url('${imgUrl}');"></div>
-                            <img src="${produto.imagem || 'assets/images/logo.jpeg'}" alt="${produto.nome}" loading="lazy" onerror="this.src='assets/images/logo.jpeg'; this.onerror=null;">
+                            <img src="${imgFinal}" alt="${produto.nome}" loading="lazy" decoding="async" onerror="this.src='${imgPadrao}'; this.onerror=null;">
                         </div>
                         <div class="produto-info">
                             <h4>${produto.nome} ${selo}</h4>
-                            <p>${produto.descricao}</p>
+                            <p>${produto.descricao || ''}</p>
                             <div style="margin-top: 10px;">
                                 ${displayPrecoOriginal}
-                                <span class="produto-preco">R$ ${produto.preco.toFixed(2).replace('.', ',')}</span>
+                                <span class="produto-preco">R$ ${Number(produto.preco || 0).toFixed(2).replace('.', ',')}</span>
                             </div>
                         </div>
                         <div class="produto-acoes">
-                            <button class="btn-adicionar">+</button>
+                            <button type="button" class="btn-adicionar"${btnDisabledAttr}>${produto.esgotado ? 'Esgotado' : '+'}</button>
                         </div>
                     </div>`;
         } else {
-            // Nova estrutura Card Grande
-            return `<div class="${classeProduto}" data-id="${produto.id}">
-                    <img src="${produto.imagem}" alt="${produto.nome}" loading="lazy" onerror="this.src='assets/images/logo.jpeg'; this.onerror=null;">
+            return `<div class="${classeProduto}${produto.esgotado ? ' item-esgotado' : ''}" data-id="${produto.id}">
+                    <img src="${imgFinal}" alt="${produto.nome}" loading="lazy" decoding="async" onerror="this.src='${imgPadrao}'; this.onerror=null;">
                     <div class="produto-info">
                         <h4>${produto.nome} ${selo}</h4>
-                        <p>${produto.descricao}</p>
+                        <p>${produto.descricao || ''}</p>
                     </div>
                     <div class="produto-footer">
-                        <span class="produto-preco">R$ ${produto.preco.toFixed(2).replace('.', ',')}</span>
+                        <span class="produto-preco">R$ ${Number(produto.preco || 0).toFixed(2).replace('.', ',')}</span>
                         <div class="produto-acoes">
-                            <button class="btn-adicionar"><i class="fa-solid fa-plus"></i></button>
+                            <button type="button" class="btn-adicionar"${btnDisabledAttr}>${produto.esgotado ? 'Esgotado' : '<i class="fa-solid fa-plus"></i>'}</button>
                         </div>
                     </div>
                 </div>`;
@@ -1969,17 +2156,39 @@ function iniciarVitrine() {
     }
 
     // --- INICIALIZAÇÃO ---
+    function validarCarrinhoSalvo() {
+        if (!Array.isArray(carrinho) || !carrinho.length) return;
+        let teveAviso = false;
+        carrinho.forEach((it) => {
+            const p = encontrarProdutoPorId(it.idProduto);
+            if (!p || p.ativo === false || p.esgotado) {
+                it._indisponivel = true;
+                teveAviso = true;
+            } else {
+                it._indisponivel = false;
+            }
+        });
+        if (teveAviso) {
+            showToast('Algum item salvo no seu carrinho está esgotado hoje. Confira antes de concluir.', 'aviso');
+        }
+    }
+
     garantirBlocosFrete();
     if (window.PedidoZapHydrate) PedidoZapHydrate.apply(config, cardapio);
+    validarCarrinhoSalvo();
     renderizarPromocoes(); renderizarDestaques(); renderizarCardapio(); atualizarCarrinho();
 
     (function iniciarExperienciaSemAtrito() {
         const pausaBanner = document.getElementById('pz-loja-pausada-banner');
         const pausaAteMs = Number((config && config.PAUSADA_ATE) || 0) * 1000;
+        const fechadaBanner = document.getElementById('aki-loja-fechada-banner');
         if (pausaBanner && pausaAteMs > Date.now()) {
             const hVolta = new Date(pausaAteMs).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
             pausaBanner.textContent = '⏸️ Esta loja pausou novos pedidos temporariamente (alta demanda) e volta por volta das ' + hVolta + '.';
             pausaBanner.style.display = 'block';
+        } else if (fechadaBanner && !isLojaAberta()) {
+            fechadaBanner.hidden = false;
+            fechadaBanner.textContent = '🌙 Loja fechada no momento (' + proximoHorarioAbertura() + '). Você pode montar seu carrinho agora e agendar ou finalizar quando abrir.';
         }
 
         const tempoEl = document.getElementById('pz-tempo-vitrine');

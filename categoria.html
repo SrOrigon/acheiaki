@@ -7,7 +7,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="manifest" href="manifest.json">
-    <title>hamburgueres | Nome da Sua Loja</title>
+    <title>Catálogo Digital — AcheIAki</title>
     <meta name="description" content="Cardápio digital para pedidos pelo WhatsApp.">
     <meta name="keywords" content="">
     <meta name="robots" content="noindex, follow">
@@ -16,13 +16,13 @@
     <meta name="theme-color" content="#f97136">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://acheiakionline.com/categoria.html">
-    <meta property="og:title" content="Nome da Sua Loja">
+    <meta property="og:title" content="AcheIAki — Catálogo Digital">
     <meta property="og:description" content="Cardápio digital integrado ao AcheIAki.">
     <meta property="og:image" content="https://acheiakionline.com/assets/images/acheiaki-icon.jpg">
     <meta property="og:locale" content="pt_BR">
-    <meta property="og:site_name" content="Nome da Sua Loja">
+    <meta property="og:site_name" content="AcheIAki">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Nome da Sua Loja">
+    <meta name="twitter:title" content="AcheIAki — Catálogo Digital">
     <meta name="twitter:description" content="Cardápio digital integrado ao AcheIAki.">
     <meta name="twitter:image" content="https://acheiakionline.com/assets/images/acheiaki-icon.jpg">
 
@@ -52,7 +52,7 @@
             </div>
             <div class="pz-skel-status">
                 <div class="loader-spinner" aria-hidden="true"></div>
-                <p class="loader-text">Preparando categoria...</p>
+                <p class="loader-text">Carregando...</p>
             </div>
         </div>
     </div>
@@ -62,8 +62,8 @@
         <div class="container-header">
             <div class="logo-container">
                 <a href="index.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px;">
-                    <img src="assets/images/placeholder-logo.svg" data-bind="logo" alt="Nome da Sua Loja Logo" class="logo" width="45" height="45">
-                    <h1 data-bind="nome">Nome da Sua Loja</h1>
+                    <img src="assets/images/placeholder-logo.svg" data-bind="logo" alt="Logo da loja" class="logo" width="45" height="45">
+                    <h1 data-bind="nome"><span class="aki-skel-txt" style="display:inline-block;width:150px;height:1.1em;background:rgba(255,255,255,0.22);border-radius:6px;vertical-align:middle;" aria-label="Carregando"></span></h1>
                 </a>
             </div>
             <nav class="nav-desktop">
@@ -83,12 +83,16 @@
         <img src="assets/images/placeholder-hero.svg" alt="Capa da loja" class="hero-bg" data-bind="hero">
         <div class="hero-overlay"></div>
         <div class="hero-conteudo">
-            <h2 data-bind="hero-titulo">Bem-vindo à sua loja</h2>
-            <p data-bind="hero-subtitulo">Escolha seus favoritos e peça agora.</p>
+            <h2 data-bind="hero-titulo"><span class="aki-skel-txt" style="display:inline-block;width:200px;height:1.1em;background:rgba(255,255,255,0.25);border-radius:8px;" aria-label="Carregando"></span></h2>
+            <p data-bind="hero-subtitulo"></p>
         </div>
     </section>
 
     <main class="container-principal">
+        <div id="aki-demo-vitrine-banner" hidden style="background:#EEF2FF;border:1px solid #C7D2FE;color:#1E1B4B;padding:12px 16px;border-radius:14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:0.92rem;">
+            <span><strong>🎯 Loja de demonstração AcheIAki</strong> — simule pedidos livres sem taxa extra ou conheça como fica a vitrine da sua empresa.</span>
+            <a href="/cadastro.html?modo=cadastrar" style="background:#4F46E5;color:#fff;text-decoration:none;font-weight:700;padding:8px 14px;border-radius:10px;white-space:nowrap;">Criar minha loja grátis →</a>
+        </div>
 
         <!-- Busca Flutuante (Estilo Index) -->
         <section class="busca-e-filtros">
@@ -140,6 +144,10 @@
                 <button id="btn-fechar-custom-modal" class="btn-fechar">&times;</button>
             </div>
             <div id="lista-opcionais"></div>
+            <div class="form-grupo" style="padding:8px 22px 0;">
+                <label for="custom-item-obs" style="font-size:0.9rem;">Observação deste item (opcional)</label>
+                <input type="text" id="custom-item-obs" placeholder="Ex.: sem cebola, pouco sal, bem passado..." maxlength="160">
+            </div>
             <div class="modal-rodape">
                 <button id="btn-adicionar-customizado" class="botao-principal">Adicionar ao Carrinho</button>
             </div>
@@ -172,8 +180,11 @@
             </div>
             <div id="lista-itens-carrinho"></div>
             <div class="modal-rodape">
-                <p>Total: <span id="total-carrinho-modal">R$ 0,00</span></p><button id="btn-finalizar-modal"
-                    class="botao-principal">Continuar</button>
+                <p>Total: <span id="total-carrinho-modal">R$ 0,00</span></p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                    <button type="button" id="btn-esvaziar-carrinho" class="botao-secundario" hidden style="min-height:44px;padding:8px 14px;">Esvaziar</button>
+                    <button id="btn-finalizar-modal" class="botao-principal">Continuar</button>
+                </div>
             </div>
         </div>
     </div>
@@ -181,52 +192,54 @@
     <div id="modal-endereco" class="modal-overlay escondido">
         <div class="modal-conteudo">
             <div class="modal-cabecalho">
-                <h2>Endereço de Entrega</h2>
+                <h2>Entrega ou Retirada</h2>
                 <button id="btn-fechar-endereco-modal" class="btn-fechar">&times;</button>
             </div>
             <div class="modal-corpo-form">
                 <div class="form-grupo">
-                    <label for="input-nome">Nome Completo</label>
-                    <input type="text" id="input-nome" placeholder="Seu nome completo" required>
+                    <label for="input-nome">1. Nome Completo *</label>
+                    <input type="text" id="input-nome" placeholder="Seu nome completo" required autocomplete="name">
                 </div>
                 <div class="form-grupo">
-                    <label for="input-celular">Celular (WhatsApp)</label>
+                    <label for="input-celular">2. Celular (WhatsApp) *</label>
                     <input type="tel" id="input-celular" placeholder="(XX) XXXXX-XXXX" required autocomplete="tel"
                         inputmode="tel">
                 </div>
-                <div class="form-grupo">
-                    <label for="input-cep">CEP</label>
-                    <div class="input-com-icone">
-                        <input type="text" id="input-cep" placeholder="Apenas números" maxlength="9" required
-                            autocomplete="postal-code" inputmode="numeric">
-                        <div id="cep-spinner" class="spinner escondido"></div>
-                    </div>
-                </div>
-                <div class="form-grupo">
-                    <label for="input-rua">Rua</label>
-                    <input type="text" id="input-rua" placeholder="Sua rua" required autocomplete="address-line1">
-                </div>
-                <div class="form-grupo-horizontal">
+                <div id="aki-end-campos-wrap">
                     <div class="form-grupo">
-                        <label for="input-numero">Número</label>
-                        <input type="text" id="input-numero" placeholder="Nº" required inputmode="numeric">
+                        <label for="input-rua">3. Endereço completo (Rua, nº e bairro) *</label>
+                        <input type="text" id="input-rua" placeholder="Ex.: Rua das Flores, 120 — Centro" required autocomplete="street-address">
                     </div>
                     <div class="form-grupo">
-                        <label for="input-complemento">Complemento</label>
-                        <input type="text" id="input-complemento" placeholder="Apto, Bloco, etc.">
+                        <label for="input-cep">CEP (opcional)</label>
+                        <div class="input-com-icone">
+                            <input type="text" id="input-cep" placeholder="Apenas números" maxlength="9"
+                                autocomplete="postal-code" inputmode="numeric">
+                            <div id="cep-spinner" class="spinner escondido"></div>
+                        </div>
                     </div>
-                </div>
-                <div class="form-grupo">
-                    <label for="input-bairro">Bairro</label>
-                    <input type="text" id="input-bairro" placeholder="Seu bairro" required>
-                </div>
-                <div class="form-grupo">
-                    <label for="input-cidade">Cidade</label>
-                    <input type="text" id="input-cidade" placeholder="Sua cidade" required>
-                </div>
-                <div class="form-grupo">
-                    <label for="input-referencia">Ponto de Referência</label>
-                    <input type="text" id="input-referencia" placeholder="Opcional">
+                    <div class="form-grupo-horizontal">
+                        <div class="form-grupo">
+                            <label for="input-numero">Número</label>
+                            <input type="text" id="input-numero" placeholder="Nº" inputmode="numeric">
+                        </div>
+                        <div class="form-grupo">
+                            <label for="input-complemento">Complemento</label>
+                            <input type="text" id="input-complemento" placeholder="Apto, Bloco, etc.">
+                        </div>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="input-bairro">Bairro</label>
+                        <input type="text" id="input-bairro" placeholder="Seu bairro">
+                    </div>
+                    <div class="form-grupo">
+                        <label for="input-cidade">Cidade</label>
+                        <input type="text" id="input-cidade" placeholder="Sua cidade">
+                    </div>
+                    <div class="form-grupo">
+                        <label for="input-referencia">Ponto de Referência</label>
+                        <input type="text" id="input-referencia" placeholder="Opcional">
+                    </div>
                 </div>
             </div>
             <div class="modal-rodape">
@@ -290,15 +303,15 @@
 
     <footer class="rodape-informativo">
         <div class="rodape-coluna">
-            <h4 data-bind="nome">Nome da Sua Loja</h4>
+            <h4 data-bind="nome">Loja</h4>
             <p data-bind="rodape-frase"></p>
-            <p data-bind="endereco-1">Endereço da loja</p>
+            <p data-bind="endereco-1"></p>
             <p data-bind="endereco-2"></p>
             <p data-bind="rodape-telefone"></p>
         </div>
         <div class="rodape-coluna">
             <h4 data-bind="rodape-titulo-horario">Horário</h4>
-            <p data-bind="horario">Horário de funcionamento</p>
+            <p data-bind="horario"></p>
             <p data-bind="horario-folga" style="color: #fdba74; font-weight: bold;"></p>
         </div>
         <div class="rodape-coluna">
@@ -321,18 +334,18 @@
     <div id="modal-login" class="modal-overlay escondido">
         <div class="modal-conteudo" style="max-width: 400px; text-align: center;">
             <div class="modal-cabecalho">
-                <h2>Entrada do dono</h2>
+                <h2 id="login-titulo-modal">Entrar no painel da loja</h2>
                 <button id="btn-fechar-login" class="btn-fechar">&times;</button>
             </div>
             <div class="modal-corpo-form">
-                <p style="margin-bottom: 20px; color: #374151;">Usuário: <strong>Admin</strong><br>Senha: <strong>Admin</strong></p>
+                <p id="login-dica-modal" style="margin-bottom: 20px; color: #374151;">Digite o usuário e a senha que você criou no cadastro.</p>
                 <div class="form-grupo">
                     <label for="login-usuario">Usuário</label>
-                    <input type="text" id="login-usuario" value="Admin" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+                    <input type="text" id="login-usuario" placeholder="Seu usuário" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
                 </div>
                 <div class="form-grupo">
                     <label for="login-senha">Senha</label>
-                    <input type="password" id="login-senha" placeholder="Admin" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+                    <input type="password" id="login-senha" placeholder="Sua senha" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
                 </div>
                 <div id="login-erro" style="color: red; font-size: 0.9em; display: none; margin-bottom: 10px;">Usuário
                     ou senha incorretos.</div>

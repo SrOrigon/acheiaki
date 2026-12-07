@@ -110,8 +110,14 @@
             if (elSitemap) elSitemap.textContent = baseAtual + '/sitemap.xml';
             const elRobots = document.getElementById('aki-seo-robots-url');
             if (elRobots) elRobots.textContent = baseAtual + '/robots.txt';
+            const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+            setVal('saas-razao-social', saas.razao_social);
+            setVal('saas-email-comercial', saas.email_comercial || 'contato@acheiakionline.com');
+            setVal('saas-endereco-comercial', saas.endereco_comercial);
+            setVal('saas-cidade-atendimento', saas.cidade_atendimento);
+            setVal('saas-horario-atendimento', saas.horario_atendimento);
             const campoDpo = document.getElementById('saas-dpo-email');
-            if (campoDpo) campoDpo.value = saas.dpo_email || '';
+            if (campoDpo) campoDpo.value = saas.dpo_email || 'privacidade@acheiakionline.com';
             const campoCnpj = document.getElementById('saas-cnpj');
             if (campoCnpj) campoCnpj.value = saas.cnpj_plataforma || '';
             mostrarCobranca(saas);
@@ -432,7 +438,12 @@
             acao: 'salvar_saas',
             saas: {
                 nome_plataforma: document.getElementById('saas-nome').value.trim(),
+                razao_social: ((document.getElementById('saas-razao-social') || {}).value || '').trim(),
                 suporte_whatsapp: document.getElementById('saas-zap').value.trim(),
+                email_comercial: ((document.getElementById('saas-email-comercial') || {}).value || '').trim(),
+                endereco_comercial: ((document.getElementById('saas-endereco-comercial') || {}).value || '').trim(),
+                cidade_atendimento: ((document.getElementById('saas-cidade-atendimento') || {}).value || '').trim(),
+                horario_atendimento: ((document.getElementById('saas-horario-atendimento') || {}).value || '').trim(),
                 dominio_base: (document.getElementById('saas-dominio') || {}).value || '',
                 google_site_verification: ((document.getElementById('saas-gsc-token') || {}).value || '').trim(),
                 dpo_email: ((document.getElementById('saas-dpo-email') || {}).value || '').trim(),

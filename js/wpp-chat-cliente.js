@@ -343,9 +343,15 @@
             const fab = document.createElement('button');
             fab.id = 'aki-wpp-cliente-fab';
             fab.type = 'button';
-            fab.title = 'Falar com a loja dentro do sistema';
-            fab.style.cssText = 'position:fixed;right:16px;left:auto;bottom:calc(82px + env(safe-area-inset-bottom));z-index:14999;min-height:44px;padding:9px 15px;border:1px solid rgba(255,255,255,0.22);border-radius:999px;background:#15803d;color:#fff;font-size:0.88rem;font-weight:700;cursor:pointer;box-shadow:0 8px 22px -6px rgba(21,128,61,0.45);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;';
-            fab.innerHTML = '<i class="fa-brands fa-whatsapp" style="font-size:1.08rem;"></i> <span>Falar com a loja</span>';
+            fab.title = 'Falar com a loja';
+            fab.setAttribute('aria-label', 'Falar com a loja no WhatsApp');
+            const isNarrow = window.innerWidth <= 520;
+            fab.style.cssText = isNarrow
+                ? 'position:fixed;left:12px;right:auto;bottom:calc(86px + env(safe-area-inset-bottom));z-index:990;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,0.22);border-radius:999px;background:#15803d;color:#fff;font-size:1.25rem;cursor:pointer;box-shadow:0 8px 20px rgba(21,128,61,0.45);display:inline-flex;align-items:center;justify-content:center;'
+                : 'position:fixed;right:16px;left:auto;bottom:calc(86px + env(safe-area-inset-bottom));z-index:990;min-height:44px;padding:9px 15px;border:1px solid rgba(255,255,255,0.22);border-radius:999px;background:#15803d;color:#fff;font-size:0.88rem;font-weight:700;cursor:pointer;box-shadow:0 8px 22px -6px rgba(21,128,61,0.45);display:inline-flex;align-items:center;gap:7px;white-space:nowrap;';
+            fab.innerHTML = isNarrow
+                ? '<i class="fa-brands fa-whatsapp"></i>'
+                : '<i class="fa-brands fa-whatsapp" style="font-size:1.08rem;"></i> <span>Falar com a loja</span>';
             fab.addEventListener('click', () => abrir({}));
             document.body.appendChild(fab);
         }

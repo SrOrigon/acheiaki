@@ -17,11 +17,11 @@
             }
         })();
     </script>
-    <title>Nome da Sua Loja</title>
+    <title>Catálogo Digital — AcheIAki</title>
     <meta name="description" content="Catálogo digital para pedidos diretos pelo WhatsApp.">
     <meta name="keywords" content="">
     <meta name="robots" content="index, follow">
-    <meta name="author" content="Nome da Sua Loja">
+    <meta name="author" content="AcheIAki">
     <meta name="geo.region" content="BR">
     <meta name="geo.placename" content="">
     <link rel="icon" type="image/svg+xml" href="/assets/images/acheiaki-logo.svg">
@@ -87,7 +87,7 @@
             </div>
             <div class="pz-skel-status">
                 <div class="loader-spinner" aria-hidden="true"></div>
-                <p class="loader-text">Preparando cardápio...</p>
+                <p class="loader-text">Carregando...</p>
             </div>
         </div>
     </div>
@@ -97,9 +97,9 @@
     <header class="cabecalho">
         <div class="container-header">
             <a href="index.html" class="logo-container">
-                <img src="assets/images/placeholder-logo.svg" data-bind="logo" alt="Nome da Sua Loja Logo" class="logo"
+                <img src="assets/images/placeholder-logo.svg" data-bind="logo" alt="Logo da loja" class="logo"
                     width="45" height="45">
-                <h1 data-bind="nome">Nome da Sua Loja</h1>
+                <h1 data-bind="nome"><span class="aki-skel-txt" style="display:inline-block;width:160px;height:1.1em;background:rgba(255,255,255,0.22);border-radius:6px;vertical-align:middle;" aria-label="Carregando loja"></span></h1>
             </a>
             <nav class="nav-desktop">
                 <a href="#promocoes" data-cat="promocoes">Promoções</a>
@@ -119,14 +119,20 @@
             data-bind="hero">
         <div class="hero-overlay"></div>
         <div class="hero-conteudo">
-            <h2 data-bind="hero-titulo">Bem-vindo à sua loja</h2>
-            <p data-bind="hero-subtitulo">Escolha seus favoritos e peça agora.</p>
+            <h2 data-bind="hero-titulo"><span class="aki-skel-txt" style="display:inline-block;width:220px;height:1.1em;background:rgba(255,255,255,0.25);border-radius:8px;" aria-label="Carregando"></span></h2>
+            <p data-bind="hero-subtitulo"></p>
         </div>
     </section>
 
     <main class="container-principal">
 
+        <div id="aki-demo-vitrine-banner" hidden style="background:#EEF2FF;border:1px solid #C7D2FE;color:#1E1B4B;padding:12px 16px;border-radius:14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:0.92rem;">
+            <span><strong>🎯 Loja de demonstração AcheIAki</strong> — simule pedidos livres sem taxa extra ou conheça como fica a vitrine da sua empresa.</span>
+            <a href="/cadastro.html?modo=cadastrar" style="background:#4F46E5;color:#fff;text-decoration:none;font-weight:700;padding:8px 14px;border-radius:10px;white-space:nowrap;">Criar minha loja grátis →</a>
+        </div>
+
         <div id="pz-loja-pausada-banner" style="display:none;background:#fef2f2;border:2px solid #ef4444;color:#991b1b;padding:12px 16px;border-radius:14px;margin-bottom:14px;font-weight:700;text-align:center;"></div>
+        <div id="aki-loja-fechada-banner" hidden style="background:#FEF3C7;border:2px solid #F59E0B;color:#78350F;padding:12px 16px;border-radius:14px;margin-bottom:14px;font-weight:700;text-align:center;"></div>
 
         <section id="pz-frete-antes-carrinho" style="background:#ffffff;border:1px solid rgba(20,23,31,0.1);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 2px 8px rgba(15,23,42,0.04);">
             <div id="pz-frete-antes-info" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:0.9rem;color:#1e293b;">
@@ -164,6 +170,10 @@
 
         <!-- Barra de Pesquisa e Filtros -->
         <section class="busca-e-filtros">
+            <div class="container-busca" style="margin-bottom:12px;">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" id="input-busca" aria-label="Buscar item no cardápio" placeholder="Buscar produto ou sabor nesta loja...">
+            </div>
             <!-- Categorias -->
             <div class="filtros-categoria">
                 <a href="#promocoes" data-cat="promocoes" class="btn-filtro">🏷️ Promoções</a>
@@ -311,15 +321,15 @@
     </div>
     <footer class="rodape-informativo">
         <div class="rodape-coluna">
-            <h4 data-bind="nome">Nome da Sua Loja</h4>
+            <h4 data-bind="nome">Loja</h4>
             <p data-bind="rodape-frase"></p>
-            <p data-bind="endereco-1">Endereço da loja</p>
+            <p data-bind="endereco-1"></p>
             <p data-bind="endereco-2"></p>
             <p data-bind="rodape-telefone"></p>
         </div>
         <div class="rodape-coluna">
             <h4 data-bind="rodape-titulo-horario">Horário</h4>
-            <p data-bind="horario">Horário de funcionamento</p>
+            <p data-bind="horario"></p>
             <p data-bind="horario-folga" style="color: #fdba74; font-weight: bold;"></p>
         </div>
         <div class="rodape-coluna">
@@ -348,6 +358,10 @@
                 <button id="btn-fechar-custom-modal" class="btn-fechar">&times;</button>
             </div>
             <div id="lista-opcionais"></div>
+            <div class="form-grupo" style="padding:8px 22px 0;">
+                <label for="custom-item-obs" style="font-size:0.9rem;">Observação deste item (opcional)</label>
+                <input type="text" id="custom-item-obs" placeholder="Ex.: sem cebola, pouco sal, bem passado..." maxlength="160">
+            </div>
             <div class="modal-rodape">
                 <button id="btn-adicionar-customizado" class="botao-principal">Adicionar ao Carrinho</button>
             </div>
@@ -370,7 +384,10 @@
             <div id="lista-itens-carrinho"></div>
             <div class="modal-rodape">
                 <p>Total: <span id="total-carrinho-modal">R$ 0,00</span></p>
-                <button id="btn-finalizar-modal" class="botao-principal">Continuar</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                    <button type="button" id="btn-esvaziar-carrinho" class="botao-secundario" hidden style="min-height:44px;padding:8px 14px;">Esvaziar</button>
+                    <button id="btn-finalizar-modal" class="botao-principal">Continuar</button>
+                </div>
             </div>
         </div>
     </div>
@@ -378,7 +395,7 @@
     <div id="modal-endereco" class="modal-overlay escondido">
         <div class="modal-conteudo">
             <div class="modal-cabecalho">
-                <h2>Endereço de Entrega</h2>
+                <h2>Entrega ou Retirada</h2>
                 <button id="btn-fechar-endereco-modal" class="btn-fechar">&times;</button>
             </div>
             <div class="modal-corpo-form">
@@ -392,32 +409,34 @@
                 <div class="form-grupo"><label for="input-celular">2. WhatsApp com DDD *</label><input type="tel"
                         id="input-celular" placeholder="(21) 99999-9999" required autocomplete="tel" inputmode="tel">
                 </div>
-                <div class="form-grupo"><label for="input-rua">3. Endereço completo (Rua, nº e bairro) *</label><input type="text" id="input-rua"
-                        placeholder="Ex.: Rua Coronel Agostinho, 150 — Campo Grande" required autocomplete="street-address"></div>
-                <details id="aki-end-detalhes" style="margin:6px 0 4px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;">
-                    <summary style="cursor:pointer;font-size:0.86rem;font-weight:700;color:#475569;">CEP, complemento ou ponto de referência (opcional)</summary>
-                    <div style="margin-top:10px;">
-                        <div class="form-grupo">
-                            <label for="input-cep">CEP</label>
-                            <div class="input-com-icone"><input type="text" id="input-cep" placeholder="Apenas números (opcional)"
-                                    maxlength="9" autocomplete="postal-code" inputmode="numeric">
-                                <div id="cep-spinner" class="spinner escondido"></div>
+                <div id="aki-end-campos-wrap">
+                    <div class="form-grupo"><label for="input-rua">3. Endereço completo (Rua, nº e bairro) *</label><input type="text" id="input-rua"
+                            placeholder="Ex.: Rua Coronel Agostinho, 150 — Campo Grande" required autocomplete="street-address"></div>
+                    <details id="aki-end-detalhes" style="margin:6px 0 4px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;">
+                        <summary style="cursor:pointer;font-size:0.86rem;font-weight:700;color:#475569;">CEP, complemento ou ponto de referência (opcional)</summary>
+                        <div style="margin-top:10px;">
+                            <div class="form-grupo">
+                                <label for="input-cep">CEP</label>
+                                <div class="input-com-icone"><input type="text" id="input-cep" placeholder="Apenas números (opcional)"
+                                        maxlength="9" autocomplete="postal-code" inputmode="numeric">
+                                    <div id="cep-spinner" class="spinner escondido"></div>
+                                </div>
                             </div>
+                            <div class="form-grupo-horizontal">
+                                <div class="form-grupo"><label for="input-numero">Número</label><input type="text" id="input-numero"
+                                        placeholder="Nº (se não pôs acima)" inputmode="text"></div>
+                                <div class="form-grupo"><label for="input-complemento">Complemento</label><input type="text"
+                                        id="input-complemento" placeholder="Apto, Bloco, Casa"></div>
+                            </div>
+                            <div class="form-grupo"><label for="input-bairro">Bairro</label><input type="text" id="input-bairro"
+                                    placeholder="Ex.: Campo Grande"></div>
+                            <div class="form-grupo"><label for="input-cidade">Cidade</label><input type="text" id="input-cidade"
+                                    placeholder="Rio de Janeiro"></div>
+                            <div class="form-grupo"><label for="input-referencia">Ponto de Referência</label><input type="text"
+                                    id="input-referencia" placeholder="Opcional"></div>
                         </div>
-                        <div class="form-grupo-horizontal">
-                            <div class="form-grupo"><label for="input-numero">Número</label><input type="text" id="input-numero"
-                                    placeholder="Nº (se não pôs acima)" inputmode="text"></div>
-                            <div class="form-grupo"><label for="input-complemento">Complemento</label><input type="text"
-                                    id="input-complemento" placeholder="Apto, Bloco, Casa"></div>
-                        </div>
-                        <div class="form-grupo"><label for="input-bairro">Bairro</label><input type="text" id="input-bairro"
-                                placeholder="Ex.: Campo Grande"></div>
-                        <div class="form-grupo"><label for="input-cidade">Cidade</label><input type="text" id="input-cidade"
-                                placeholder="Rio de Janeiro"></div>
-                        <div class="form-grupo"><label for="input-referencia">Ponto de Referência</label><input type="text"
-                                id="input-referencia" placeholder="Opcional"></div>
-                    </div>
-                </details>
+                    </details>
+                </div>
             </div>
             <div class="modal-rodape" style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" id="btn-demo-endereco" hidden

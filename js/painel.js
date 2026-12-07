@@ -56,6 +56,21 @@ function atualizarBotaoSom() {
         : '<i class="fa-solid fa-bell-slash"></i> Som desligado';
 }
 
+(function initDemoBannerPainel() {
+    const slug = (typeof TENANT !== 'undefined' && TENANT.slug) ? TENANT.slug : '';
+    if (slug !== 'loja-demonstracao-acheiaki') return;
+    document.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('aki-demo-painel-bar')) return;
+        const bar = document.createElement('div');
+        bar.id = 'aki-demo-painel-bar';
+        bar.style.cssText = 'background:#EEF2FF;border:2px solid #4F46E5;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;';
+        bar.innerHTML = '<div style="font-size:0.92rem;color:#1E1B4B;"><strong>🎯 Modo Demonstração (Painel Kanban)</strong> — Visualize pedidos, som e etapas sem alterar lojas reais.</div>'
+            + '<a href="/cadastro.html?modo=cadastrar" style="background:#4F46E5;color:#FFFFFF;padding:8px 14px;border-radius:10px;font-weight:800;font-size:0.86rem;text-decoration:none;white-space:nowrap;">Criar minha loja grátis</a>';
+        const header = document.querySelector('.header');
+        if (header) header.insertBefore(bar, header.firstChild);
+    });
+})();
+
 function alternarSom() {
     localStorage.setItem('painel_som', somAtivo() ? '0' : '1');
     prepararAudio();
@@ -1341,6 +1356,20 @@ function touchEnd(e) {
 }
 
 function atualizarStatusBackend(id, status, statusAnteriorParaRollback, rastreioExterno, extras) {
+    const tenantAtualPainel = (typeof TENANT !== 'undefined' && TENANT.slug) ? TENANT.slug : 'default';
+    if (tenantAtualPainel === 'loja-demonstracao-acheiaki') {
+        let demoToast = document.getElementById('painel-zap-toast');
+        if (!demoToast) {
+            demoToast = document.createElement('div');
+            demoToast.id = 'painel-zap-toast';
+            demoToast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;background:#1E1B4B;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:0.88rem;box-shadow:0 10px 25px rgba(0,0,0,0.22);';
+            document.body.appendChild(demoToast);
+        }
+        demoToast.textContent = 'Modo Demonstração: pedido movido apenas na prévia do seu navegador.';
+        demoToast.hidden = false;
+        setTimeout(() => { if (demoToast) demoToast.hidden = true; }, 3200);
+        return;
+    }
     const chave = id + ':' + status + ':' + (rastreioExterno || '') + ':' + (extras && extras.entregador_id ? extras.entregador_id : '');
     if (statusSyncPendentes.has(chave)) return;
     statusSyncPendentes.add(chave);
@@ -1544,6 +1573,10 @@ if (sessionStorage.getItem('admin_logado')) {
 
     if (btnPausar) {
         btnPausar.addEventListener('click', async () => {
+            if ((typeof TENANT !== 'undefined' && TENANT.slug) === 'loja-demonstracao-acheiaki') {
+                alert('Modo Demonstração: na sua loja real você pode pausar recebimentos por 30 minutos com 1 toque sem alterar horários da vitrine oficial.');
+                return;
+            }
             const ate = Number((window.APP_CONFIG && window.APP_CONFIG.PAUSADA_ATE) || 0) * 1000;
             const querPausar = ate <= Date.now();
             const user = sessionStorage.getItem('admin_user') || '';

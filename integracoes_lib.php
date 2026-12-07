@@ -217,6 +217,25 @@ function pedidozap_validar_cnpj($cnpj)
     return ((int) $cnpj[12] === $d1) && ((int) $cnpj[13] === $d2);
 }
 
+function pedidozap_validar_cpf($cpf)
+{
+    $cpf = pedidozap_somente_digitos($cpf);
+    if (strlen($cpf) !== 11 || preg_match('/^(\d)\1{10}$/', $cpf)) {
+        return false;
+    }
+    for ($t = 9; $t < 11; $t++) {
+        $d = 0;
+        for ($c = 0; $c < $t; $c++) {
+            $d += (int) $cpf[$c] * (($t + 1) - $c);
+        }
+        $d = ((10 * $d) % 11) % 10;
+        if ((int) $cpf[$t] !== $d) {
+            return false;
+        }
+    }
+    return true;
+}
+
 function pedidozap_consultar_cnpj($cnpj)
 {
     $cfg = pedidozap_integracoes_config();

@@ -47,8 +47,7 @@ if ($nichoCadastro === '') {
     $nichoCadastro = 'lanchonete';
 }
 
-$exigirTermos = !empty($body['exigir_termos']) || !array_key_exists('aceitou_termos', $body) ? true : !empty($body['aceitou_termos']);
-if (array_key_exists('aceitou_termos', $body) && empty($body['aceitou_termos'])) {
+if (empty($body['aceitou_termos'])) {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'É obrigatório ler e aceitar os Termos de Uso e a Política de Privacidade (LGPD) para criar sua conta.'], JSON_UNESCAPED_UNICODE);
     exit;
@@ -57,7 +56,9 @@ if (array_key_exists('aceitou_termos', $body) && empty($body['aceitou_termos']))
 $resultado = pedidozap_criar_loja([
     'nome_empresa' => $body['nome_empresa'] ?? '',
     'razao_social' => $body['razao_social'] ?? '',
+    'tipo_documento' => $body['tipo_documento'] ?? '',
     'cnpj' => $body['cnpj'] ?? '',
+    'cpf' => $body['cpf'] ?? '',
     'nicho' => $nichoCadastro,
     'whatsapp' => $whatsapp,
     'login' => $body['login'] ?? '',
@@ -79,9 +80,9 @@ $resultado = pedidozap_criar_loja([
     'nivel_experiencia' => $body['nivel_experiencia'] ?? 'basico',
     'nivel_experiencia_confirmado' => array_key_exists('nivel_experiencia', $body),
     'consentimento_lgpd' => [
-        'termos_aceitos' => !empty($body['aceitou_termos']) || !array_key_exists('aceitou_termos', $body),
+        'termos_aceitos' => !empty($body['aceitou_termos']),
         'ia_personalizacao' => !array_key_exists('ia_personalizacao', $body) || !empty($body['ia_personalizacao']),
-        'versao_termos' => '2026-11',
+        'versao_termos' => trim(strip_tags((string) ($body['termos_versao'] ?? '2026-12-v1'))),
         'aceito_em' => date('c'),
         'ip_hash' => hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? '')),
     ],

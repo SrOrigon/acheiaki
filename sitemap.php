@@ -60,7 +60,7 @@ if (is_array($registro)) {
             continue;
         }
         $cidRaw = trim((string) ($meta['cidade'] ?? ''));
-        if ($cidRaw !== '') {
+        if ($cidRaw !== '' && $slugLimpo !== 'loja-demonstracao-acheiaki') {
             $cidSlug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $cidRaw) ?: $cidRaw), '-'));
             if ($cidSlug !== '') {
                 $cidadesSeo[$cidSlug] = true;

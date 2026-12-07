@@ -93,6 +93,18 @@
         .hp { position: absolute; left: -9999px; }
         .erro { color: #b91c1c; font-weight: 600; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 10px; }
         a.link { color: #4338CA; font-weight: 600; }
+        .cad-wizard-bar { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; }
+        .cad-wizard-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+        .cad-wizard-track { height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+        .cad-wizard-fill { height: 100%; background: #4F46E5; border-radius: 999px; transition: width 0.25s ease; }
+        .cad-wizard-dots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; font-size: 0.78rem; color: #64748B; text-align: center; font-weight: 600; }
+        .cad-wizard-dots span.ativo { color: #4F46E5; font-weight: 800; }
+        .cad-wizard-dots span.feito { color: #15803D; font-weight: 700; }
+        .cad-field-msg { display: block; font-size: 0.82rem; font-weight: 600; margin-top: 4px; color: #b91c1c; min-height: 1.1em; }
+        .cad-nav-row { display: flex; gap: 10px; justify-content: space-between; margin-top: 18px; flex-wrap: wrap; }
+        .cad-btn-sec { background: #FFFFFF; color: #0F172A; border: 2px solid #CBD5E1; }
+        .cad-btn-sec:hover { background: #F1F5F9; }
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
         @media (min-width: 641px) and (max-width: 1024px) {
             main { padding: 20px 20px 52px; max-width: 820px; }
             .aki-engines-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -112,7 +124,6 @@
         }
     </style>
     <link rel="stylesheet" href="css/assistente-ia.css">
-    <link rel="stylesheet" href="css/perfil-qualificado.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
@@ -171,186 +182,240 @@
             </div>
         </section>
 
-        <div id="pz-perfil-root" class="pz-perfil"></div>
-
         <div id="cad-demo-bar" hidden style="margin:12px 0;padding:10px 14px;border-radius:12px;background:#EEF2FF;border:1px dashed #F59E0B;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <span style="font-size:0.88rem;color:#3730A3;font-weight:700;">Modo Análise: crie uma loja de teste instantaneamente mantendo todas as regras CNPJ.</span>
+            <span style="font-size:0.88rem;color:#3730A3;font-weight:700;">Modo Análise: crie uma loja de teste instantaneamente.</span>
             <button type="button" id="btn-cad-demo-apresentacao" style="margin:0;padding:8px 12px;min-height:auto;font-size:0.85rem;background:#4F46E5;border-radius:8px;">Preencher empresa de teste</button>
         </div>
 
-        <form id="form-cadastro">
-            <h2 style="margin-top:0;font-size:1.25rem;color:#4338CA;">0. Como você prefere usar o painel da sua loja? *</h2>
-            <p style="margin:0 0 8px;color:#475563;font-size:0.92rem;">Já deixamos no <strong>Modo Fácil</strong> (tudo simples e guiado). Você pode trocar quando quiser lá dentro.</p>
-            <div class="pz-nivel-cards" id="cad-nivel-cards">
-                <label class="pz-nivel-card ativo" data-nivel-card="basico">
-                    <strong><span>🟢 Modo Fácil (Recomendado)</span> <input type="radio" name="nivel_experiencia" value="basico" checked required></strong>
-                    <small>Só o essencial na tela: produtos, preços, WhatsApp e pedidos sem complicação.</small>
-                </label>
-                <label class="pz-nivel-card" data-nivel-card="avancado">
-                    <strong><span>🛠️ Mais Opções</span> <input type="radio" name="nivel_experiencia" value="avancado"></strong>
-                    <small>Libera entrega por bairro, cupons de desconto, clientes e relatórios de vendas.</small>
-                </label>
-                <label class="pz-nivel-card" data-nivel-card="expert">
-                    <strong><span>⚙️ Completo (Estoque / PDV)</span> <input type="radio" name="nivel_experiencia" value="expert"></strong>
-                    <small>Controle completo de estoque, nota fiscal (NFC-e), caixa, funcionários e integrações.</small>
-                </label>
+        <form id="form-cadastro" novalidate>
+            <div class="cad-wizard-bar" aria-live="polite">
+                <div class="cad-wizard-head">
+                    <strong id="cad-etapa-titulo" style="color:#0F172A;font-size:0.98rem;">Etapa 1 de 4 — Sua conta</strong>
+                    <button type="button" id="btn-cad-salvar-link" class="cad-btn-sec" style="margin:0;min-height:36px;padding:6px 10px;font-size:0.82rem;border-radius:8px;">
+                        <i class="fa-regular fa-bookmark"></i> Salvar e continuar depois
+                    </button>
+                </div>
+                <div class="cad-wizard-track"><div id="cad-wizard-fill" class="cad-wizard-fill" style="width:25%;"></div></div>
+                <div class="cad-wizard-dots" id="cad-wizard-dots">
+                    <span class="ativo" data-dot="1">1. Conta</span>
+                    <span data-dot="2">2. Loja</span>
+                    <span data-dot="3">3. Endereço</span>
+                    <span data-dot="4">4. Plano</span>
+                </div>
+                <p id="cad-retomada-msg" style="margin:8px 0 0;font-size:0.84rem;color:#15803D;font-weight:600;" hidden></p>
             </div>
 
-            <h2 style="margin-top:16px;font-size:1.25rem;color:#3730A3;">1. Dados da sua empresa</h2>
-            <label for="nome">Nome do estabelecimento *</label>
-            <input id="nome" name="nome" required minlength="3" placeholder="Ex.: Mercado Central, Moda Bella ou Lanchonete Bom Sabor">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <div>
-                    <label for="cad-cnpj">CNPJ da empresa *</label>
-                    <input id="cad-cnpj" name="cnpj" inputmode="numeric" required maxlength="18" placeholder="00.000.000/0001-00">
-                </div>
-                <div>
-                    <label for="cad-razao">Razão Social (se houver)</label>
-                    <input id="cad-razao" name="razao_social" placeholder="Razão social da empresa">
-                </div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <div>
-                    <label for="nicho">Ramo / Tipo de loja *</label>
-                    <select id="nicho" name="nicho" required>
-                        <optgroup label="🍔 Alimentação e Lanches">
-                            <option value="lanchonete">Lanchonete / Hamburgueria</option>
-                            <option value="pizzaria">Pizzaria / Esfiharia</option>
-                            <option value="marmitaria">Marmitaria / Restaurante</option>
-                            <option value="pensao">Pensão / Comida caseira</option>
-                            <option value="acai">Açaí / Sorveteria</option>
-                            <option value="confeitaria">Doceria / Confeitaria</option>
-                        </optgroup>
-                        <optgroup label="🛍️ Lojas, Mercados e Comércio em Geral">
-                            <option value="bebidas">Distribuidora / Adega / Bebidas</option>
-                            <option value="mercado">Mercado / Mercearia / Hortifruti</option>
-                            <option value="farmacia">Farmácia / Drogaria</option>
-                            <option value="petshop">Pet Shop / Agropecuária</option>
-                            <option value="moda">Roupas / Calçados / Acessórios</option>
-                            <option value="eletronicos">Celulares / Eletrônicos / Informática</option>
-                            <option value="beleza">Cosméticos / Perfumaria / Beleza</option>
-                            <option value="papelaria">Papelaria / Presentes / Floricultura</option>
-                            <option value="ferragens">Ferragens / Material de Construção</option>
-                            <option value="comercio">Outra Loja / Comércio em Geral</option>
-                        </optgroup>
-                    </select>
-                </div>
-                <div>
-                    <label for="whatsapp">WhatsApp da loja (com DDD) *</label>
-                    <input id="whatsapp" name="whatsapp" inputmode="tel" required placeholder="Ex.: 21999999999">
-                </div>
-            </div>
+            <!-- ETAPA 1: SUA CONTA -->
+            <div class="cad-step-pane" data-step="1">
+                <p style="margin:0 0 10px;color:#475569;font-size:0.9rem;"><strong>30 dias grátis no plano Start sem cartão.</strong> No dia 31 você decide se quer continuar ou escolher outro plano.</p>
+                <label for="cad-email">Seu e-mail (para recibos e recuperação de acesso) *</label>
+                <input id="cad-email" name="email" type="email" autocomplete="email" required placeholder="seuemail@exemplo.com">
+                <span class="cad-field-msg" id="err-cad-email"></span>
 
-            <h2 style="margin:22px 0 6px;font-size:1.25rem;color:#3730A3;">2. Onde fica a sua loja</h2>
-            <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
-                <div style="flex:1;min-width:150px;">
-                    <label for="cad-cep">CEP *</label>
-                    <input id="cad-cep" name="cep" inputmode="numeric" required maxlength="9" placeholder="23050-360">
-                </div>
-                <button type="button" id="btn-cad-gps" style="margin-top:0;background:#14532D;min-height:52px;font-size:0.95rem;"><i class="fa-solid fa-location-crosshairs"></i> Usar minha localização (GPS) *</button>
-            </div>
-            <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
-                <div>
-                    <label for="cad-rua">Rua / Avenida *</label>
-                    <input id="cad-rua" name="rua" required placeholder="Ex.: Rua Coronel Agostinho">
-                </div>
-                <div>
-                    <label for="cad-numero">Número *</label>
-                    <input id="cad-numero" name="numero" required placeholder="Ex.: 150">
-                </div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr 90px;gap:10px;">
-                <div>
-                    <label for="cad-bairro">Bairro *</label>
-                    <input id="cad-bairro" name="bairro" required placeholder="Ex.: Campo Grande">
-                </div>
-                <div>
-                    <label for="cad-cidade">Cidade *</label>
-                    <input id="cad-cidade" name="cidade" required placeholder="Ex.: Rio de Janeiro">
-                </div>
-                <div>
-                    <label for="cad-estado">UF *</label>
-                    <input id="cad-estado" name="estado" required maxlength="2" style="text-transform:uppercase;" placeholder="RJ">
-                </div>
-            </div>
-            <input type="hidden" id="cad-lat" value="0">
-            <input type="hidden" id="cad-lng" value="0">
-            <p id="cad-gps-status" style="font-size:0.88rem;color:#4b5563;margin:6px 0 0;">Toque no botão verde acima (se estiver na loja) ou preencha o CEP e endereço para os clientes da sua cidade te encontrarem.</p>
+                <label for="login">Escolha um usuário de acesso *</label>
+                <input id="login" name="login" required minlength="3" autocomplete="username" placeholder="Ex.: maria">
+                <span class="cad-field-msg" id="err-login"></span>
 
-            <h2 style="margin:22px 0 6px;font-size:1.25rem;color:#3730A3;">3. Entrega, distância e pagamento</h2>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-                <div>
-                    <label for="cad-raio">Até quantos km entrega? *</label>
-                    <input id="cad-raio" type="number" min="1" max="300" step="1" required value="10" placeholder="Ex.: 10 ou 100">
-                </div>
-                <div>
-                    <label for="cad-tempo">Tempo médio (min) *</label>
-                    <input id="cad-tempo" type="number" min="10" max="180" required value="35" placeholder="35">
-                </div>
-                <div>
-                    <label for="cad-taxa">Valor da entrega (R$) *</label>
-                    <input id="cad-taxa" type="number" min="0" step="0.50" required value="0" placeholder="0 = grátis">
-                </div>
-            </div>
-            <p style="font-size:0.85rem;color:#4b5563;margin:4px 0 8px;">Coloque 0 na taxa se a entrega for grátis. Se você entrega longe (ex.: 50 km ou 100 km), digite essa distância acima.</p>
-            <label>Formas de pagamento aceitas (marque ao menos 1) *</label>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;">
-                <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;"><input type="checkbox" id="cad-pay-pix" checked style="width:auto;min-height:auto;"> PIX</label>
-                <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;"><input type="checkbox" id="cad-pay-debito" checked style="width:auto;min-height:auto;"> Débito</label>
-                <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;"><input type="checkbox" id="cad-pay-credito" checked style="width:auto;min-height:auto;"> Crédito</label>
-                <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;"><input type="checkbox" id="cad-pay-dinheiro" checked style="width:auto;min-height:auto;"> Dinheiro</label>
-            </div>
-
-            <h2 style="margin:22px 0 6px;font-size:1.2rem;color:#0F172A;">4. Acesso ao painel e e-mail de cobrança</h2>
-            <label for="cad-email">E-mail do responsável (para pagamento e recibos)</label>
-            <input id="cad-email" name="email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com">
-            <label for="login">Escolha um usuário de acesso *</label>
-            <input id="login" name="login" required minlength="3" autocomplete="username" placeholder="Ex.: maria">
-            <div style="display:grid;grid-template-columns:1fr;gap:10px;">
-                <div>
-                    <label for="senha">Crie uma senha (mínimo 6 caracteres) *</label>
-                    <div style="display:flex;gap:8px;align-items:stretch;">
-                        <input id="senha" name="senha" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" style="flex:1;">
-                        <button type="button" data-cad-ver="senha" style="margin-top:0;min-height:48px;background:#F8FAFC;color:#0F172A;border:1px solid rgba(20,23,31,0.16);padding:0 14px;font-size:0.92rem;font-weight:600;"><i class="fa-regular fa-eye"></i> Ver</button>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div>
+                        <label for="senha">Crie uma senha (mínimo 6 caracteres) *</label>
+                        <div style="display:flex;gap:8px;align-items:stretch;">
+                            <input id="senha" name="senha" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" style="flex:1;">
+                            <button type="button" data-cad-ver="senha" style="margin-top:0;min-height:48px;background:#F8FAFC;color:#0F172A;border:1px solid rgba(20,23,31,0.16);padding:0 12px;font-size:0.9rem;font-weight:600;"><i class="fa-regular fa-eye"></i></button>
+                        </div>
+                        <span class="cad-field-msg" id="err-senha"></span>
+                    </div>
+                    <div>
+                        <label for="cad-senha-conf">Confirme a senha *</label>
+                        <div style="display:flex;gap:8px;align-items:stretch;">
+                            <input id="cad-senha-conf" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a senha" style="flex:1;">
+                            <button type="button" data-cad-ver="cad-senha-conf" style="margin-top:0;min-height:48px;background:#F8FAFC;color:#0F172A;border:1px solid rgba(20,23,31,0.16);padding:0 12px;font-size:0.9rem;font-weight:600;"><i class="fa-regular fa-eye"></i></button>
+                        </div>
+                        <span class="cad-field-msg" id="err-cad-senha-conf"></span>
                     </div>
                 </div>
-                <div>
-                    <label for="cad-senha-conf">Confirme a senha *</label>
-                    <div style="display:flex;gap:8px;align-items:stretch;">
-                        <input id="cad-senha-conf" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a senha" style="flex:1;">
-                        <button type="button" data-cad-ver="cad-senha-conf" style="margin-top:0;min-height:48px;background:#F8FAFC;color:#0F172A;border:1px solid rgba(20,23,31,0.16);padding:0 14px;font-size:0.92rem;font-weight:600;"><i class="fa-regular fa-eye"></i> Ver</button>
-                    </div>
+
+                <label style="margin-top:10px;">Como prefere usar o painel? *</label>
+                <div class="pz-nivel-cards" id="cad-nivel-cards">
+                    <label class="pz-nivel-card ativo" data-nivel-card="basico">
+                        <strong><span>🟢 Modo Fácil (Recomendado)</span> <input type="radio" name="nivel_experiencia" value="basico" checked required></strong>
+                        <small>Só o essencial: produtos, preços, WhatsApp e pedidos.</small>
+                    </label>
+                    <label class="pz-nivel-card" data-nivel-card="avancado">
+                        <strong><span>🛠️ Mais Opções</span> <input type="radio" name="nivel_experiencia" value="avancado"></strong>
+                        <small>Libera entrega por bairro, cupons e relatórios.</small>
+                    </label>
+                    <label class="pz-nivel-card" data-nivel-card="expert">
+                        <strong><span>⚙️ Completo</span> <input type="radio" name="nivel_experiencia" value="expert"></strong>
+                        <small>Estoque, NFC-e, caixa, equipe e integrações.</small>
+                    </label>
+                </div>
+                <div class="cad-nav-row" style="justify-content:flex-end;">
+                    <button type="button" class="cad-btn-next" data-next="2" style="width:100%;">Continuar para Sua loja <i class="fa-solid fa-arrow-right"></i></button>
                 </div>
             </div>
-            <h2 style="margin:22px 0 6px;font-size:1.2rem;color:#0F172A;">5. Escolha seu plano (Lote 1: 50% OFF no 1º mês · 0% comissão) *</h2>
-            <p style="margin:0 0 10px;color:#475569;font-size:0.9rem;"><strong>Teste grátis de 30 dias no plano básico Start</strong> (sem precisar de cartão agora). Se quiser os recursos completos dos planos <strong>Pro</strong> ou <strong>Scale IA</strong> (ou continuar após os 30 dias), você ativa o pagamento dentro do painel. Para as <strong>20 primeiras lojas do bairro</strong>: <strong>50% OFF no 1º mês de pagamento</strong> + <strong>isenção da montagem do cardápio</strong>:</p>
-            <div id="cad-planos-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:14px;">
-                <label class="pz-nivel-card" data-plano-card="start">
-                    <strong><span>Start</span> <input type="radio" name="plano_escolhido" value="start"></strong>
-                    <div style="font-weight:800;color:#4F46E5;font-size:1.05rem;">R$ 49,90/mês</div>
-                    <small>Até 100 pedidos/mês e 30 produtos no catálogo, link curto e painel simples (sem cozinha/motoboy, robô ou CSV).</small>
-                </label>
-                <label class="pz-nivel-card ativo" data-plano-card="pro" style="border:2px solid #4F46E5;background:#EEF2FF;box-shadow:0 8px 20px rgba(79,70,229,0.14);">
-                    <strong><span>⭐ Pro (Mais escolhido)</span> <input type="radio" name="plano_escolhido" value="pro" checked></strong>
-                    <div style="font-weight:800;color:#4F46E5;font-size:1.05rem;">R$ 99,90/mês</div>
-                    <small>Até 300 pedidos/mês e 80 produtos, Tela de Cozinha, cupons, relatório mensal e até 30 recuperações de carrinho/mês.</small>
-                </label>
-                <label class="pz-nivel-card" data-plano-card="scale">
-                    <strong><span>Scale IA</span> <input type="radio" name="plano_escolhido" value="scale"></strong>
-                    <div style="font-weight:800;color:#4F46E5;font-size:1.05rem;">R$ 169,90/mês</div>
-                    <small>Pedidos e produtos ilimitados (sem taxa por venda), até 1.000 disparos ativos de WhatsApp/IA/mês, Selo Oficial, IA 24h, Motoboy ao vivo e DRE/Filiais.</small>
-                </label>
+
+            <!-- ETAPA 2: SUA LOJA -->
+            <div class="cad-step-pane" data-step="2" hidden>
+                <label for="nome">Nome do estabelecimento *</label>
+                <input id="nome" name="nome" required minlength="3" placeholder="Ex.: Mercado Central, Moda Bella ou Lanchonete Bom Sabor">
+                <span class="cad-field-msg" id="err-nome"></span>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div>
+                        <label for="cad-tipo-doc">Tipo de cadastro *</label>
+                        <select id="cad-tipo-doc" name="tipo_documento">
+                            <option value="cnpj">CNPJ (MEI, ME ou LTDA)</option>
+                            <option value="cpf">CPF (Em formalização)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="cad-cnpj" id="lbl-cad-doc">CNPJ da empresa (MEI/Empresa) *</label>
+                        <input id="cad-cnpj" name="cnpj" inputmode="numeric" required maxlength="18" placeholder="00.000.000/0001-00">
+                        <span class="cad-field-msg" id="err-cad-cnpj"></span>
+                    </div>
+                </div>
+                <input id="cad-razao" name="razao_social" type="hidden" value="">
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div>
+                        <label for="nicho">Ramo / Tipo de loja *</label>
+                        <select id="nicho" name="nicho" required>
+                            <optgroup label="🍔 Alimentação e Lanches">
+                                <option value="lanchonete">Lanchonete / Hamburgueria</option>
+                                <option value="pizzaria">Pizzaria / Esfiharia</option>
+                                <option value="marmitaria">Marmitaria / Restaurante</option>
+                                <option value="pensao">Pensão / Comida caseira</option>
+                                <option value="acai">Açaí / Sorveteria</option>
+                                <option value="confeitaria">Doceria / Confeitaria</option>
+                            </optgroup>
+                            <optgroup label="🛍️ Lojas, Mercados e Comércio em Geral">
+                                <option value="bebidas">Distribuidora / Adega / Bebidas</option>
+                                <option value="mercado">Mercado / Mercearia / Hortifruti</option>
+                                <option value="farmacia">Farmácia / Drogaria</option>
+                                <option value="petshop">Pet Shop / Agropecuária</option>
+                                <option value="moda">Roupas / Calçados / Acessórios</option>
+                                <option value="eletronicos">Celulares / Eletrônicos / Informática</option>
+                                <option value="beleza">Cosméticos / Perfumaria / Beleza</option>
+                                <option value="papelaria">Papelaria / Presentes / Floricultura</option>
+                                <option value="ferragens">Ferragens / Material de Construção</option>
+                                <option value="comercio">Outra Loja / Comércio em Geral</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="whatsapp">WhatsApp que recebe pedidos (com DDD) *</label>
+                        <input id="whatsapp" name="whatsapp" inputmode="tel" required placeholder="(21) 99999-9999">
+                        <span class="cad-field-msg" id="err-whatsapp"></span>
+                    </div>
+                </div>
+                <div class="cad-nav-row">
+                    <button type="button" class="cad-btn-prev cad-btn-sec" data-prev="1"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+                    <button type="button" class="cad-btn-next" data-next="3" style="flex:1;">Continuar para Endereço e entrega <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
             </div>
-            <div style="margin-top:16px;padding:14px;background:#F8FAFC;border:1px solid rgba(20,23,31,0.09);border-radius:12px;display:grid;gap:10px;">
-                <label style="display:flex;align-items:flex-start;gap:10px;margin:0;font-weight:500;font-size:0.94rem;cursor:pointer;">
-                    <input type="checkbox" id="cad-aceite-termos" checked required style="width:20px;height:20px;min-height:auto;margin-top:2px;flex-shrink:0;accent-color:#14532D;">
-                    <span>Aceito criar minha loja no AcheIAki e declaro serem verdadeiros o CNPJ e o endereço. <a href="termos.html" target="_blank" class="link">Termos</a> · <a href="privacidade.html" target="_blank" class="link">Privacidade</a> *</span>
-                </label>
-                <input type="checkbox" id="cad-aceite-ia" checked hidden>
+
+            <!-- ETAPA 3: ENDEREÇO E ENTREGA -->
+            <div class="cad-step-pane" data-step="3" hidden>
+                <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:150px;">
+                        <label for="cad-cep">CEP *</label>
+                        <input id="cad-cep" name="cep" inputmode="numeric" required maxlength="9" placeholder="23050-360">
+                        <span class="cad-field-msg" id="err-cad-cep"></span>
+                    </div>
+                    <button type="button" id="btn-cad-gps" style="margin-top:0;background:#14532D;min-height:52px;font-size:0.92rem;"><i class="fa-solid fa-location-crosshairs"></i> Usar GPS</button>
+                </div>
+                <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+                    <div>
+                        <label for="cad-rua">Rua / Avenida *</label>
+                        <input id="cad-rua" name="rua" required placeholder="Ex.: Rua Coronel Agostinho">
+                    </div>
+                    <div>
+                        <label for="cad-numero">Número *</label>
+                        <input id="cad-numero" name="numero" required placeholder="Ex.: 150">
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 90px;gap:10px;">
+                    <div>
+                        <label for="cad-bairro">Bairro *</label>
+                        <input id="cad-bairro" name="bairro" required placeholder="Ex.: Campo Grande">
+                    </div>
+                    <div>
+                        <label for="cad-cidade">Cidade *</label>
+                        <input id="cad-cidade" name="cidade" required placeholder="Ex.: Rio de Janeiro">
+                    </div>
+                    <div>
+                        <label for="cad-estado">UF *</label>
+                        <input id="cad-estado" name="estado" required maxlength="2" style="text-transform:uppercase;" placeholder="RJ">
+                    </div>
+                </div>
+                <input type="hidden" id="cad-lat" value="0">
+                <input type="hidden" id="cad-lng" value="0">
+                <p id="cad-gps-status" style="font-size:0.85rem;color:#4b5563;margin:4px 0 6px;">Digite o CEP para preencher rua e bairro automaticamente.</p>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+                    <div>
+                        <label for="cad-raio">Raio entrega (km) *</label>
+                        <input id="cad-raio" type="number" min="1" max="300" step="1" required value="10" placeholder="10">
+                    </div>
+                    <div>
+                        <label for="cad-tempo">Tempo médio (min) *</label>
+                        <input id="cad-tempo" type="number" min="10" max="180" required value="35" placeholder="35">
+                    </div>
+                    <div>
+                        <label for="cad-taxa">Taxa base (R$) *</label>
+                        <input id="cad-taxa" type="number" min="0" step="0.50" required value="0" placeholder="0">
+                    </div>
+                </div>
+                <div class="cad-nav-row">
+                    <button type="button" class="cad-btn-prev cad-btn-sec" data-prev="2"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+                    <button type="button" class="cad-btn-next" data-next="4" style="flex:1;">Continuar para Plano e aceite <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
             </div>
-            <input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <p id="erro" class="erro" hidden></p>
-            <button type="submit" style="width:100%;min-height:54px;font-size:1.06rem;background:#4F46E5;">Concluir cadastro e criar loja <i class="fa-solid fa-arrow-right"></i></button>
+
+            <!-- ETAPA 4: PLANO, PAGAMENTO E ACEITE -->
+            <div class="cad-step-pane" data-step="4" hidden>
+                <label style="margin-top:0;">Formas de pagamento aceitas pela sua loja *</label>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 12px;">
+                    <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;"><input type="checkbox" id="cad-pay-pix" checked style="width:auto;min-height:auto;"> PIX</label>
+                    <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;"><input type="checkbox" id="cad-pay-debito" checked style="width:auto;min-height:auto;"> Débito</label>
+                    <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;"><input type="checkbox" id="cad-pay-credito" checked style="width:auto;min-height:auto;"> Crédito</label>
+                    <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;"><input type="checkbox" id="cad-pay-dinheiro" checked style="width:auto;min-height:auto;"> Dinheiro</label>
+                </div>
+
+                <label>Escolha seu plano (Lote 1: 50% OFF no 1º mês · 0% comissão) *</label>
+                <p style="margin:2px 0 10px;color:#475569;font-size:0.88rem;"><strong>30 dias grátis no plano básico Start (sem cartão).</strong> Se quiser recursos do Pro ou Scale IA, ou continuar após o 31º dia, você ativa no painel.</p>
+                <div id="cad-planos-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:14px;">
+                    <label class="pz-nivel-card" data-plano-card="start">
+                        <strong><span>Start</span> <input type="radio" name="plano_escolhido" value="start"></strong>
+                        <div style="font-weight:800;color:#4F46E5;font-size:1.05rem;">R$ 49,90/mês</div>
+                        <small>Até 100 pedidos/mês e 30 produtos · painel simples.</small>
+                    </label>
+                    <label class="pz-nivel-card ativo" data-plano-card="pro" style="border:2px solid #4F46E5;background:#EEF2FF;box-shadow:0 8px 20px rgba(79,70,229,0.14);">
+                        <strong><span>⭐ Pro (Recomendado)</span> <input type="radio" name="plano_escolhido" value="pro" checked></strong>
+                        <div style="font-weight:800;color:#4F46E5;font-size:1.05rem;">R$ 99,90/mês</div>
+                        <small>Até 300 pedidos/mês, 80 produtos, Cozinha, cupons e relatórios.</small>
+                    </label>
+                    <label class="pz-nivel-card" data-plano-card="scale">
+                        <strong><span>Scale IA</span> <input type="radio" name="plano_escolhido" value="scale"></strong>
+                        <div style="font-weight:800;color:#4F46E5;font-size:1.05rem;">R$ 169,90/mês</div>
+                        <small>Pedidos e produtos ilimitados, IA 24h, Motoboy e DRE.</small>
+                    </label>
+                </div>
+
+                <div style="margin-top:12px;padding:14px;background:#F8FAFC;border:1px solid rgba(20,23,31,0.09);border-radius:12px;display:grid;gap:10px;">
+                    <label style="display:flex;align-items:flex-start;gap:10px;margin:0;font-weight:500;font-size:0.94rem;cursor:pointer;">
+                        <input type="checkbox" id="cad-aceite-termos" required style="width:20px;height:20px;min-height:auto;margin-top:2px;flex-shrink:0;accent-color:#14532D;">
+                        <span>Li e aceito os <a href="termos.html" target="_blank" class="link">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" class="link">Política de Privacidade (LGPD)</a> e declaro verdadeiros os dados informados. *</span>
+                    </label>
+                    <input type="checkbox" id="cad-aceite-ia" checked hidden>
+                </div>
+                <input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <p id="erro" class="erro" hidden></p>
+                <div class="cad-nav-row">
+                    <button type="button" class="cad-btn-prev cad-btn-sec" data-prev="3"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+                    <button type="submit" style="flex:1;min-height:54px;font-size:1.04rem;background:#4F46E5;">Concluir cadastro e criar loja <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
         </form>
 
         <section id="cad-pitch-vendas" class="aki-pitch" style="margin-top:24px;" aria-label="Como sua empresa vende mais sem pagar comissão">
@@ -434,13 +499,17 @@
             <div style="width:52px;height:52px;border-radius:999px;background:#DCFCE7;color:#14532D;display:grid;place-items:center;margin:0 auto 12px;font-size:1.35rem;"><i class="fa-solid fa-check"></i></div>
             <h2 style="margin:0 0 8px;font-size:1.6rem;">Sua loja foi criada!</h2>
             <p id="texto-pronto" style="color:#475569;margin:0 0 18px;"></p>
+            <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:14px;padding:14px;margin:0 auto 18px;max-width:460px;text-align:left;">
+                <strong style="display:block;color:#1E1B4B;margin-bottom:4px;">📸 Quer que nossa equipe monte seu cardápio?</strong>
+                <p style="margin:0 0 10px;color:#334155;font-size:0.9rem;">Envie foto, PDF ou planilha do seu cardápio no painel — montamos gratuitamente em <strong>até 24h</strong> (Lote 1).</p>
+                <a id="link-importar-cardapio" class="btn" href="#" style="margin-top:0;width:100%;background:#FFFFFF;color:#3730A3;border:1px solid #4F46E5;min-height:44px;font-size:0.92rem;">Enviar foto/PDF do cardápio (24h)</a>
+            </div>
             <div style="text-align:left;margin:0 auto 20px;max-width:460px;">
-                <strong style="display:block;margin-bottom:10px;color:#0F172A;">4 passos para começar a vender</strong>
+                <strong style="display:block;margin-bottom:10px;color:#0F172A;">Próximos passos nas próximas 24h</strong>
                 <ol style="margin:0;padding-left:1.2rem;color:#0F172A;line-height:1.65;">
-                    <li>Salvar WhatsApp, horário e taxa de entrega</li>
-                    <li>Cadastrar 8 produtos, cada um com preço e foto</li>
-                    <li>Fazer um pedido de teste na sua loja</li>
-                    <li>Enviar o link da loja no WhatsApp e no Instagram</li>
+                    <li>Confira WhatsApp, horário e chave PIX no painel</li>
+                    <li>Cadastre ou importe seus produtos (foto e preço)</li>
+                    <li>Faça 1 pedido de teste e compartilhe o link</li>
                 </ol>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto;">
@@ -449,6 +518,7 @@
                     <a id="link-cardapio" class="btn" href="#" style="margin-top:0;background:#FFFFFF;color:#0F172A;border:2px solid #C7D2FE;border-radius:14px;">Ver minha loja</a>
                     <button type="button" id="btn-copiar-link-loja" class="btn" style="margin-top:0;background:#FFFFFF;color:#0F172A;border:2px solid #C7D2FE;border-radius:14px;">Copiar link da loja</button>
                 </div>
+                <a href="https://wa.me/5521988366537?text=Oi!%20Acabei%20de%20cadastrar%20minha%20loja%20no%20AcheIAki%20e%20quero%20ajuda%20para%20configurar." target="_blank" rel="noopener" class="link" style="margin-top:6px;">Precisa de ajuda? Fale com nosso suporte no WhatsApp</a>
             </div>
             <div style="display:flex;justify-content:space-between;max-width:420px;margin:16px auto 0;font-size:0.9375rem;">
                 <a id="link-tutorial" class="link" href="#">Ver tutorial</a>
@@ -704,6 +774,222 @@
             });
 
             window.__pzValidarCnpjCadastro = validarCnpjMath;
+            window.__pzValidarCpfCadastro = function (cpf) {
+                const s = String(cpf || '').replace(/\D/g, '');
+                if (s.length !== 11 || /^(\d)\1{10}$/.test(s)) return false;
+                for (let t = 9; t < 11; t++) {
+                    let d = 0;
+                    for (let c = 0; c < t; c++) d += Number(s[c]) * ((t + 1) - c);
+                    d = ((10 * d) % 11) % 10;
+                    if (Number(s[t]) !== d) return false;
+                }
+                return true;
+            };
+
+            // Pre-seleção de plano via URL (?plano=start|pro|scale)
+            const qPlano = (new URLSearchParams(window.location.search).get('plano') || '').toLowerCase();
+            if (['start', 'pro', 'scale'].includes(qPlano)) {
+                const rPl = document.querySelector('input[name="plano_escolhido"][value="' + qPlano + '"]');
+                if (rPl) {
+                    rPl.checked = true;
+                    document.querySelectorAll('#cad-planos-cards .pz-nivel-card').forEach(function (c) {
+                        const at = c.getAttribute('data-plano-card') === qPlano;
+                        c.classList.toggle('ativo', at);
+                        c.style.border = at ? '2px solid #4F46E5' : '';
+                        c.style.background = at ? '#EEF2FF' : '';
+                    });
+                }
+            }
+
+            // Wizard 4 etapas + validação inline + auto-save / link de retomada
+            const RASCUNHO_KEY = 'aki_cad_rascunho_v1';
+            const STEP_TITLES = {
+                1: 'Etapa 1 de 4 — Sua conta',
+                2: 'Etapa 2 de 4 — Sua loja',
+                3: 'Etapa 3 de 4 — Endereço e entrega',
+                4: 'Etapa 4 de 4 — Plano e aceite'
+            };
+            let etapaAtual = 1;
+            const panes = document.querySelectorAll('#form-cadastro .cad-step-pane');
+            const dots = document.querySelectorAll('#cad-wizard-dots [data-dot]');
+            const fillEl = document.getElementById('cad-wizard-fill');
+            const titEl = document.getElementById('cad-etapa-titulo');
+
+            function registrarFunil(etapa) {
+                try {
+                    const log = JSON.parse(localStorage.getItem('aki_cad_funil_log') || '[]');
+                    log.push({ etapa: etapa, em: new Date().toISOString() });
+                    localStorage.setItem('aki_cad_funil_log', JSON.stringify(log.slice(-30)));
+                } catch (e) {}
+            }
+
+            function salvarRascunho() {
+                try {
+                    const dados = {
+                        etapa: etapaAtual,
+                        email: (document.getElementById('cad-email') || {}).value || '',
+                        login: (document.getElementById('login') || {}).value || '',
+                        nome: (document.getElementById('nome') || {}).value || '',
+                        tipo_documento: (document.getElementById('cad-tipo-doc') || {}).value || 'cnpj',
+                        cnpj: (document.getElementById('cad-cnpj') || {}).value || '',
+                        nicho: (document.getElementById('nicho') || {}).value || 'lanchonete',
+                        whatsapp: (document.getElementById('whatsapp') || {}).value || '',
+                        cep: (document.getElementById('cad-cep') || {}).value || '',
+                        rua: (document.getElementById('cad-rua') || {}).value || '',
+                        numero: (document.getElementById('cad-numero') || {}).value || '',
+                        bairro: (document.getElementById('cad-bairro') || {}).value || '',
+                        cidade: (document.getElementById('cad-cidade') || {}).value || '',
+                        estado: (document.getElementById('cad-estado') || {}).value || '',
+                        raio: (document.getElementById('cad-raio') || {}).value || '10',
+                        tempo: (document.getElementById('cad-tempo') || {}).value || '35',
+                        taxa: (document.getElementById('cad-taxa') || {}).value || '0'
+                    };
+                    localStorage.setItem(RASCUNHO_KEY, JSON.stringify(dados));
+                } catch (e) {}
+            }
+
+            function irParaEtapa(n) {
+                etapaAtual = Math.max(1, Math.min(4, Number(n) || 1));
+                panes.forEach(function (p) { p.hidden = Number(p.getAttribute('data-step')) !== etapaAtual; });
+                dots.forEach(function (d) {
+                    const idx = Number(d.getAttribute('data-dot'));
+                    d.classList.toggle('ativo', idx === etapaAtual);
+                    d.classList.toggle('feito', idx < etapaAtual);
+                });
+                if (fillEl) fillEl.style.width = (etapaAtual * 25) + '%';
+                if (titEl) titEl.textContent = STEP_TITLES[etapaAtual] || '';
+                salvarRascunho();
+                registrarFunil('etapa_' + etapaAtual);
+            }
+
+            function setFieldErr(id, msg) {
+                const el = document.getElementById('err-' + id);
+                if (el) el.textContent = msg || '';
+            }
+
+            const tipoDocSel = document.getElementById('cad-tipo-doc');
+            const docInput = document.getElementById('cad-cnpj');
+            const docLbl = document.getElementById('lbl-cad-doc');
+            function atualizarMascaraDoc() {
+                if (!docInput) return;
+                const ehCpf = tipoDocSel && tipoDocSel.value === 'cpf';
+                if (docLbl) docLbl.textContent = ehCpf ? 'CPF do responsável (Em formalização) *' : 'CNPJ da empresa (MEI/Empresa) *';
+                docInput.placeholder = ehCpf ? '000.000.000-00' : '00.000.000/0001-00';
+                docInput.maxLength = ehCpf ? 14 : 18;
+                const dig = docInput.value.replace(/\D/g, '');
+                if (ehCpf) {
+                    const d = dig.slice(0, 11);
+                    docInput.value = d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1-$2');
+                    if (d.length > 0 && d.length < 11) setFieldErr('cad-cnpj', 'CPF incompleto — faltam ' + (11 - d.length) + ' dígito(s).');
+                    else if (d.length === 11 && !window.__pzValidarCpfCadastro(d)) setFieldErr('cad-cnpj', 'CPF inválido. Confira os dígitos.');
+                    else setFieldErr('cad-cnpj', '');
+                } else {
+                    const d = dig.slice(0, 14);
+                    docInput.value = d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
+                    if (d.length > 0 && d.length < 14) setFieldErr('cad-cnpj', 'CNPJ incompleto — faltam ' + (14 - d.length) + ' dígito(s).');
+                    else if (d.length === 14 && !validarCnpjMath(d)) setFieldErr('cad-cnpj', 'CNPJ inválido. Confira os 14 dígitos.');
+                    else setFieldErr('cad-cnpj', '');
+                }
+            }
+            if (tipoDocSel) tipoDocSel.addEventListener('change', atualizarMascaraDoc);
+            if (docInput) docInput.addEventListener('input', atualizarMascaraDoc);
+
+            function validarEtapa(n) {
+                if (n === 1) {
+                    const em = (document.getElementById('cad-email') || {}).value.trim();
+                    const lg = (document.getElementById('login') || {}).value.trim();
+                    const s1 = (document.getElementById('senha') || {}).value;
+                    const s2 = (document.getElementById('cad-senha-conf') || {}).value;
+                    setFieldErr('cad-email', (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) ? 'Informe um e-mail válido.' : '');
+                    setFieldErr('login', lg.length < 3 ? 'Mínimo 3 caracteres.' : '');
+                    setFieldErr('senha', s1.length < 6 ? 'Mínimo 6 caracteres.' : '');
+                    setFieldErr('cad-senha-conf', s1 !== s2 ? 'As senhas não conferem.' : '');
+                    return em && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) && lg.length >= 3 && s1.length >= 6 && s1 === s2;
+                }
+                if (n === 2) {
+                    const nm = (document.getElementById('nome') || {}).value.trim();
+                    const ehCpf = tipoDocSel && tipoDocSel.value === 'cpf';
+                    const dig = docInput ? docInput.value.replace(/\D/g, '') : '';
+                    const zp = (document.getElementById('whatsapp') || {}).value.replace(/\D/g, '');
+                    setFieldErr('nome', nm.length < 3 ? 'Informe o nome da loja (mín. 3 letras).' : '');
+                    atualizarMascaraDoc();
+                    const docOk = ehCpf ? window.__pzValidarCpfCadastro(dig) : validarCnpjMath(dig);
+                    if (!docOk && !document.getElementById('err-cad-cnpj').textContent) {
+                        setFieldErr('cad-cnpj', ehCpf ? 'Informe um CPF válido.' : 'Informe um CNPJ válido.');
+                    }
+                    setFieldErr('whatsapp', zp.length < 10 ? 'Informe o WhatsApp com DDD.' : '');
+                    return nm.length >= 3 && docOk && zp.length >= 10;
+                }
+                if (n === 3) {
+                    const cep = (document.getElementById('cad-cep') || {}).value.replace(/\D/g, '');
+                    const rua = (document.getElementById('cad-rua') || {}).value.trim();
+                    const num = (document.getElementById('cad-numero') || {}).value.trim();
+                    const bai = (document.getElementById('cad-bairro') || {}).value.trim();
+                    const cid = (document.getElementById('cad-cidade') || {}).value.trim();
+                    const uf = (document.getElementById('cad-estado') || {}).value.trim();
+                    const ok = cep.length === 8 && rua.length >= 3 && num !== '' && bai.length >= 2 && cid.length >= 2 && uf.length === 2;
+                    setFieldErr('cad-cep', cep.length !== 8 ? 'CEP incompleto (8 dígitos).' : (!ok ? 'Complete rua, número, bairro, cidade e UF.' : ''));
+                    return ok;
+                }
+                return true;
+            }
+
+            document.querySelectorAll('#form-cadastro .cad-btn-next').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (validarEtapa(etapaAtual)) irParaEtapa(btn.getAttribute('data-next'));
+                });
+            });
+            document.querySelectorAll('#form-cadastro .cad-btn-prev').forEach(function (btn) {
+                btn.addEventListener('click', function () { irParaEtapa(btn.getAttribute('data-prev')); });
+            });
+            document.querySelectorAll('#form-cadastro input, #form-cadastro select').forEach(function (el) {
+                el.addEventListener('change', salvarRascunho);
+            });
+
+            const btnSalvarLink = document.getElementById('btn-cad-salvar-link');
+            const retMsg = document.getElementById('cad-retomada-msg');
+            if (btnSalvarLink) {
+                btnSalvarLink.addEventListener('click', function () {
+                    salvarRascunho();
+                    try {
+                        const raw = localStorage.getItem(RASCUNHO_KEY) || '{}';
+                        const tok = btoa(unescape(encodeURIComponent(raw)));
+                        const urlRet = window.location.origin + window.location.pathname + '?modo=cadastrar#rascunho=' + tok;
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(urlRet).catch(function () {});
+                        }
+                        if (retMsg) {
+                            retMsg.hidden = false;
+                            retMsg.innerHTML = 'Progresso salvo neste aparelho e link copiado! <a href="' + urlRet + '" class="link">Abrir link de continuação</a>';
+                        }
+                    } catch (e) {}
+                });
+            }
+
+            // Restaurar rascunho de hash ou localStorage
+            try {
+                let rawRasc = null;
+                if (window.location.hash && window.location.hash.indexOf('#rascunho=') === 0) {
+                    rawRasc = decodeURIComponent(escape(atob(window.location.hash.slice(10))));
+                } else {
+                    rawRasc = localStorage.getItem(RASCUNHO_KEY);
+                }
+                if (rawRasc) {
+                    const r = JSON.parse(rawRasc);
+                    if (r && typeof r === 'object') {
+                        const map = { 'cad-email': 'email', login: 'login', nome: 'nome', 'cad-tipo-doc': 'tipo_documento', 'cad-cnpj': 'cnpj', nicho: 'nicho', whatsapp: 'whatsapp', 'cad-cep': 'cep', 'cad-rua': 'rua', 'cad-numero': 'numero', 'cad-bairro': 'bairro', 'cad-cidade': 'cidade', 'cad-estado': 'estado', 'cad-raio': 'raio', 'cad-tempo': 'tempo', 'cad-taxa': 'taxa' };
+                        Object.keys(map).forEach(function (id) {
+                            const el = document.getElementById(id);
+                            if (el && r[map[id]]) el.value = r[map[id]];
+                        });
+                        if (r.etapa && r.etapa > 1) {
+                            irParaEtapa(r.etapa);
+                            if (retMsg) { retMsg.hidden = false; retMsg.textContent = 'Retomamos seu cadastro exatamente de onde você parou.'; }
+                        }
+                    }
+                }
+            } catch (e) {}
+            registrarFunil('inicio');
         })();
 
         document.getElementById('form-cadastro').addEventListener('submit', function (evento) {
@@ -716,6 +1002,7 @@
             };
 
             const nomeEmp = document.getElementById('nome').value.trim();
+            const tipoDoc = (document.getElementById('cad-tipo-doc') || {}).value || 'cnpj';
             const cnpjNum = document.getElementById('cad-cnpj').value.replace(/\D/g, '');
             const zapNum = document.getElementById('whatsapp').value.replace(/\D/g, '');
             const cepNum = document.getElementById('cad-cep').value.replace(/\D/g, '');
@@ -739,7 +1026,11 @@
             };
 
             if (nomeEmp.length < 3) return mostrarErro('Informe o nome completo do estabelecimento.');
-            if (!window.__pzValidarCnpjCadastro || !window.__pzValidarCnpjCadastro(cnpjNum)) {
+            if (tipoDoc === 'cpf') {
+                if (!window.__pzValidarCpfCadastro || !window.__pzValidarCpfCadastro(cnpjNum)) {
+                    return mostrarErro('CPF inválido. Informe os 11 dígitos de um CPF válido.');
+                }
+            } else if (!window.__pzValidarCnpjCadastro || !window.__pzValidarCnpjCadastro(cnpjNum)) {
                 return mostrarErro('CNPJ inválido. Informe os 14 dígitos de um CNPJ válido.');
             }
             if (zapNum.length < 10) return mostrarErro('Informe um WhatsApp válido com DDD.');
@@ -776,8 +1067,10 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     nome_empresa: nomeEmp,
-                    cnpj: cnpjNum,
-                    razao_social: document.getElementById('cad-razao').value.trim(),
+                    tipo_documento: tipoDoc,
+                    cnpj: tipoDoc === 'cnpj' ? cnpjNum : '',
+                    cpf: tipoDoc === 'cpf' ? cnpjNum : '',
+                    razao_social: (document.getElementById('cad-razao') || {}).value || '',
                     nicho: document.getElementById('nicho').value,
                     nivel_experiencia: nivelExperiencia,
                     plano: planoEscolhido,
@@ -798,9 +1091,10 @@
                     login: loginVal,
                     senha: senhaVal,
                     aceitou_termos: true,
+                    termos_versao: '2026-12-v1',
                     ia_personalizacao: aceitaIa,
                     website: document.getElementById('website').value,
-                    perfil: window.__pzPerfilCadastro || null
+                    perfil: null
                 })
             }).then(function (res) { return res.json(); }).then(function (data) {
                 if (!data.success) {
@@ -810,6 +1104,7 @@
                     return;
                 }
                 evento.target.hidden = true;
+                try { localStorage.removeItem('aki_cad_rascunho_v1'); } catch (e) {}
                 const pronto = document.getElementById('pronto');
                 pronto.hidden = false;
                 const quando = data.vencimento ? data.vencimento.split('-').reverse().join('/') : '';
@@ -817,6 +1112,10 @@
                 document.getElementById('texto-pronto').textContent = (quando ? ('Teste grátis até ' + quando + '. ') : '') + 'Nível escolhido: ' + rotNivel + ' (pode mudar no painel a qualquer hora). Usuário: ' + (data.login || '') + '. A senha é a que você acabou de criar — anote agora.';
                 document.getElementById('link-cardapio').href = data.url_cardapio || '#';
                 document.getElementById('link-painel').href = data.url_painel || '#';
+                const btnImp = document.getElementById('link-importar-cardapio');
+                if (btnImp && data.url_painel) {
+                    btnImp.href = data.url_painel + (String(data.url_painel).includes('?') ? '&' : '?') + 'aba=importar';
+                }
                 const btnCopiar = document.getElementById('btn-copiar-link-loja');
                 if (btnCopiar && data.url_cardapio) {
                     btnCopiar.onclick = function () {
@@ -936,7 +1235,6 @@
     </footer>
     <script src="js/lgpd-consent.js"></script>
     <script src="js/assistente-ia.js"></script>
-    <script src="js/perfil-qualificado.js"></script>
     <a href="https://wa.me/5521988366537?text=Oi!%20Quero%20conhecer%20o%20AcheIAki%20para%20a%20minha%20loja." target="_blank" rel="noopener" style="position:fixed;right:18px;bottom:18px;z-index:950;background:#14532D;color:#FFFFFF;padding:12px 18px;border-radius:999px;font-weight:700;font-size:0.9375rem;text-decoration:none;display:inline-flex;align-items:center;gap:8px;box-shadow:0 10px 24px rgba(15,23,42,0.28);min-height:48px;">
         <i class="fa-brands fa-whatsapp" style="font-size:1.2rem;"></i> Falar com consultor
     </a>

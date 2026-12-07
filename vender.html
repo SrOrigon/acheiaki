@@ -124,6 +124,16 @@
         .v-stat.destaque small { color: #14532D; }
         .v-stat.destaque strong { color: #14532D; font-size: 1.75rem; }
         .v-lote { background: #FEF3C7; border: 2px solid #F59E0B; border-radius: 20px; padding: 24px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+        .v-plans-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+        .v-plan-card { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 18px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; position: relative; }
+        .v-plan-card.destaque { background: #FFFFFF; border: 2.5px solid #4F46E5; box-shadow: 0 16px 32px -18px rgba(79, 70, 229, 0.35); }
+        .v-plan-badge { display: inline-block; align-self: flex-start; background: #4F46E5; color: #FFFFFF; font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; }
+        .v-plan-price { font-size: 1.9rem; font-weight: 800; color: #0F172A; line-height: 1.1; }
+        .v-plan-price span { font-size: 0.9rem; font-weight: 600; color: #475569; }
+        .v-plan-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem; color: #334155; flex: 1; }
+        .v-plan-list li { display: flex; gap: 8px; align-items: flex-start; }
+        .v-plan-list i { color: #16A34A; margin-top: 3px; flex-shrink: 0; }
+        @media (max-width: 860px) { .v-plans-grid { grid-template-columns: 1fr; } }
         .v-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
         .v-step { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; padding: 20px; }
         .v-step-num { width: 34px; height: 34px; border-radius: 999px; background: #4F46E5; color: #FFFFFF; font-weight: 800; display: grid; place-items: center; margin-bottom: 10px; }
@@ -134,8 +144,15 @@
         .v-table td.aki-col { background: #EEF2FF; font-weight: 700; color: #0F172A; }
         .v-faq details { border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; background: #FFFFFF; }
         .v-faq summary { font-weight: 700; cursor: pointer; color: #0F172A; font-size: 1rem; list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 36px; }
+        .v-scale-examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+        .v-scale-ex { background: #F8FAFC; border: 1px solid #C7D2FE; border-radius: 16px; padding: 16px; }
+        .v-scale-ex strong { display: block; color: #3730A3; font-size: 0.96rem; margin-bottom: 6px; }
+        .v-scale-ex p { margin: 0; color: #475569; font-size: 0.88rem; line-height: 1.45; }
+        .v-demo-box { background: #EEF2FF; border: 1.5px solid #C7D2FE; border-radius: 16px; padding: 14px 18px; margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; color: #1E1B4B; }
         .v-faq details p { margin: 10px 0 0; color: #475569; font-size: 0.9375rem; line-height: 1.55; }
         .v-wpp-float { position: fixed; right: 18px; bottom: 18px; z-index: 900; background: #14532D; color: #FFFFFF; padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 0.9375rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28); min-height: 48px; }
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
+        @media (max-width: 860px) { .v-plans-grid, .v-scale-examples { grid-template-columns: 1fr; } }
         @media (max-width: 780px) {
             .v-hero { padding: 26px 18px; }
             .v-sim-grid, .v-steps, .v-sim-cards { grid-template-columns: 1fr; }
@@ -159,57 +176,220 @@
     </header>
 
     <main class="v-main">
-        <!-- 1. HERO SECTION -->
+        <!-- 1. HERO SECTION (Economia + Demo sem cadastro logo na 1a dobra) -->
         <section class="v-hero">
-            <span class="v-hero-badge">Lote Fundador • 0% de comissão</span>
-            <h1>Receba pedidos ilimitados direto no seu WhatsApp, com link próprio e ZERO comissão por venda.</h1>
-            <p>Tenha sua vitrine online profissional em minutos, pare de perder margem para aplicativos tradicionais e organize seu atendimento.</p>
+            <span class="v-hero-badge">0% comissão por venda · 30 dias grátis sem cartão · A partir de R$ 49,90/mês</span>
+            <h1>Pare de perder até 27% por pedido em apps de entrega e venda direto no WhatsApp da sua loja.</h1>
+            <p>Feito para lanchonetes, pizzarias, marmitarias, açaiterias e comércios de bairro: você mantém 100% das vendas, controla preço e taxa de entrega no horário de pico e paga só uma mensalidade fixa.</p>
             <div class="v-hero-ctas">
                 <a href="cadastro.html?modo=cadastrar" class="v-cta-gold">Começar 30 dias grátis</a>
-                <a href="cadastro.html?modo=demo" class="v-cta-ghost">Testar Painel Demo sem cadastro</a>
+                <a href="cadastro.html?modo=demo" class="v-cta-ghost">Ver o painel por dentro (sem cadastro)</a>
+            </div>
+            <div class="v-demo-box">
+                <span style="font-size:0.93rem;"><strong>Na demonstração em 1 clique você vê por dentro:</strong> Kanban de pedidos com alerta, cadastro de produtos, controle de estoque, mensagens no WhatsApp, horários e formas de pagamento.</span>
+                <a href="loja/loja-demonstracao-acheiaki/" style="color:#3730A3;font-weight:800;text-decoration:underline;white-space:nowrap;">Abrir vitrine do cliente →</a>
             </div>
         </section>
 
-        <!-- 2. SIMULADOR INTERATIVO DE ECONOMIA -->
-        <section class="v-card" aria-labelledby="sim-titulo">
-            <h2 id="sim-titulo">Simulador de Economia: quanto você deixa de perder?</h2>
-            <p class="v-sub">Arraste a barra ou digite seu faturamento mensal estimado para comparar com aplicativos tradicionais (média de 15% a 27% por pedido).</p>
+        <!-- 2. SIMULADOR INTERATIVO DE ECONOMIA (Prova econômica antes dos planos) -->
+        <section class="v-card" id="simulador" aria-labelledby="sim-titulo">
+            <h2 id="sim-titulo">Simulador de Economia: compare 0% de comissão vs aplicativos</h2>
+            <p class="v-sub">Premissa visível: ajuste seu faturamento mensal e a comissão cobrada pelo app atual (15% a 27%) para conferir quanto sobra no seu caixa por mês e em 12 meses.</p>
             <div class="v-sim-grid">
                 <div>
-                    <label for="sim-fat-input" style="display:block;font-weight:700;margin-bottom:6px;">Faturamento mensal estimado (R$)</label>
+                    <label for="sim-fat-input" style="display:block;font-weight:700;margin-bottom:6px;">Faturamento mensal estimado em delivery (R$)</label>
                     <input type="number" id="sim-fat-input" class="v-input" min="2000" max="50000" step="500" value="10000">
                     <input type="range" id="sim-fat-range" class="v-range" min="2000" max="50000" step="500" value="10000" aria-label="Faturamento mensal">
-                    <div style="display:flex;justify-content:space-between;font-size:0.875rem;color:#475569;">
-                        <span>R$ 2.000</span>
-                        <span>R$ 25.000</span>
-                        <span>R$ 50.000</span>
+                    <div style="display:flex;justify-content:space-between;font-size:0.875rem;color:#475569;margin-bottom:14px;">
+                        <span>R$ 2.000,00</span>
+                        <span>R$ 25.000,00</span>
+                        <span>R$ 50.000,00</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div>
+                            <label for="sim-taxa-range" style="display:block;font-weight:700;font-size:0.86rem;margin-bottom:4px;">Comissão do app atual: <span id="sim-taxa-label">21%</span></label>
+                            <input type="range" id="sim-taxa-range" class="v-range" min="15" max="27" step="1" value="21" aria-label="Comissão do aplicativo atual">
+                        </div>
+                        <div>
+                            <label for="sim-plano-select" style="display:block;font-weight:700;font-size:0.86rem;margin-bottom:4px;">Comparar com o plano:</label>
+                            <select id="sim-plano-select" class="v-input" style="min-height:44px;font-size:0.92rem;padding:6px 10px;">
+                                <option value="start">Start — R$ 49,90</option>
+                                <option value="pro" selected>Pro — R$ 99,90</option>
+                                <option value="scale">Scale IA — R$ 169,90</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
                 <div class="v-sim-cards">
                     <div class="v-stat">
-                        <small>Em apps tradicionais (~21%/mês)</small>
+                        <small id="sim-apps-label">Gasto em apps tradicionais (21%/mês)</small>
                         <strong id="sim-apps-mes" style="color:#991B1B;">R$ 2.100,00</strong>
                     </div>
                     <div class="v-stat">
-                        <small>No AcheIAki Pro (Mais escolhido)</small>
+                        <small id="sim-aki-label">Mensalidade AcheIAki Pro</small>
                         <strong id="sim-aki-mes" style="color:#4F46E5;">R$ 99,90</strong>
                     </div>
-                    <div class="v-stat destaque">
-                        <small>Você economiza em 12 meses</small>
-                        <strong id="sim-eco-ano">R$ 23.881,20</strong>
+                    <div class="v-stat">
+                        <small>Economia mensal estimada</small>
+                        <strong id="sim-eco-mes" style="color:#14532D;">R$ 2.000,10</strong>
+                    </div>
+                    <div class="v-stat destaque" style="grid-column:auto;">
+                        <small>Em 12 meses no seu bolso</small>
+                        <strong id="sim-eco-ano" style="font-size:1.45rem;">R$ 24.001,20</strong>
+                    </div>
+                    <div style="grid-column:1/-1;">
+                        <a id="sim-cta-dinamico" href="cadastro.html?modo=cadastrar&plano=pro" class="v-btn-prim" style="width:100%;text-align:center;">Economize cerca de R$ 2.000,10/mês — começar 30 dias grátis</a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 3. OFERTA DE LANÇAMENTO ("PRIMEIROS FUNDADORES · LOTE 1") -->
+        <!-- 3. PLANOS, REGRAS DOS 30 DIAS GRÁTIS E TABELA COMPARATIVA -->
+        <section class="v-card" id="planos" aria-labelledby="planos-titulo">
+            <h2 id="planos-titulo">Planos transparentes — 0% de comissão sobre as suas vendas</h2>
+            <p class="v-sub"><strong>Sem pegadinha:</strong> o AcheIAki não cobra comissão sobre seus pedidos em nenhum plano. Eventuais tarifas da sua maquininha ou gateway de pagamento (se você usar) pertencem exclusivamente ao seu provedor financeiro.</p>
+
+            <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:16px;padding:16px 18px;margin-bottom:18px;color:#14532D;font-size:0.93rem;line-height:1.55;">
+                <strong>Como funcionam os 30 dias grátis:</strong> você cria sua loja no plano básico <strong>Start sem cadastrar cartão de crédito</strong>. No <strong>31º dia</strong>, se ainda não tiver assinado um plano pago, a vitrine pública fica pausada para novos pedidos, <strong>mas todo o seu cardápio, fotos e configurações continuam salvos</strong> — basta escolher Start, Pro ou Scale IA no painel para voltar ao ar na hora, <strong>sem fidelidade nem multa</strong>.
+            </div>
+
+            <div class="v-plans-grid">
+                <article class="v-plan-card">
+                    <span class="v-plan-badge" style="background:#E2E8F0;color:#0F172A;">Porta de entrada</span>
+                    <div>
+                        <h3 style="margin:0 0 4px;font-size:1.25rem;">Plano Start</h3>
+                        <div class="v-plan-price">R$ 49,90<span>/mês</span></div>
+                    </div>
+                    <ul class="v-plan-list">
+                        <li><i class="fa-solid fa-check"></i> <strong>0% comissão</strong> · até <strong>100 pedidos/mês</strong></li>
+                        <li><i class="fa-solid fa-check"></i> Até <strong>30 produtos</strong> com link próprio + QR Code</li>
+                        <li><i class="fa-solid fa-check"></i> Painel Kanban simples e impressão térmica</li>
+                        <li><i class="fa-solid fa-check"></i> 1 acesso do proprietário</li>
+                        <li><i class="fa-solid fa-check"></i> Cadastro do cardápio em até 24h pela equipe</li>
+                    </ul>
+                    <a href="cadastro.html?modo=cadastrar&plano=start" class="v-btn-sec">Começar 30 dias grátis</a>
+                </article>
+
+                <article class="v-plan-card destaque">
+                    <span class="v-plan-badge">Recomendado · Mais escolhido</span>
+                    <div>
+                        <h3 style="margin:0 0 4px;font-size:1.25rem;">Plano Pro</h3>
+                        <div class="v-plan-price">R$ 99,90<span>/mês</span></div>
+                    </div>
+                    <ul class="v-plan-list">
+                        <li><i class="fa-solid fa-check"></i> <strong>0% comissão</strong> · até <strong>300 pedidos/mês</strong></li>
+                        <li><i class="fa-solid fa-check"></i> Até <strong>80 produtos</strong> + Tela de Cozinha/Expedição</li>
+                        <li><i class="fa-solid fa-check"></i> Cupons de desconto, fidelidade e fluxo de caixa</li>
+                        <li><i class="fa-solid fa-check"></i> Até <strong>30 recuperações</strong> de carrinho/mês</li>
+                        <li><i class="fa-solid fa-check"></i> Até <strong>3 funcionários</strong> com permissões</li>
+                    </ul>
+                    <a href="cadastro.html?modo=cadastrar&plano=pro" class="v-btn-prim">Começar 30 dias grátis</a>
+                </article>
+
+                <article class="v-plan-card">
+                    <span class="v-plan-badge" style="background:#0F172A;color:#F8FAFC;">Ilimitado + IA 24h</span>
+                    <div>
+                        <h3 style="margin:0 0 4px;font-size:1.25rem;">Plano Scale IA</h3>
+                        <div class="v-plan-price">R$ 169,90<span>/mês</span></div>
+                    </div>
+                    <ul class="v-plan-list">
+                        <li><i class="fa-solid fa-check"></i> <strong>Pedidos e produtos ilimitados</strong> (0% comissão)</li>
+                        <li><i class="fa-solid fa-check"></i> Usuários ilimitados + Selo Oficial no topo do bairro</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>Assistente IA 24h</strong> + até <strong>1.000 disparos/mês</strong></li>
+                        <li><i class="fa-solid fa-check"></i> Estoque CMV, DRE, rastreio motoboy GPS e CSV livre</li>
+                        <li><i class="fa-solid fa-check"></i> Suporte prioritário direto no WhatsApp</li>
+                    </ul>
+                    <a href="cadastro.html?modo=cadastrar&plano=scale" class="v-btn-sec">Começar 30 dias grátis</a>
+                </article>
+            </div>
+
+            <div class="v-table-wrap" style="margin-top:24px;">
+                <table class="v-table" aria-label="Tabela comparativa completa entre Start, Pro e Scale IA">
+                    <thead>
+                        <tr>
+                            <th>O que muda entre os planos</th>
+                            <th>Start (R$ 49,90)</th>
+                            <th style="background:#EEF2FF;color:#4F46E5;">Pro (R$ 99,90)</th>
+                            <th>Scale IA (R$ 169,90)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Comissão sobre vendas</td>
+                            <td><strong>0% (R$ 0,00)</strong></td>
+                            <td class="aki-col"><strong>0% (R$ 0,00)</strong></td>
+                            <td><strong>0% (R$ 0,00)</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Pedidos por mês</td>
+                            <td>Até 100 pedidos/mês</td>
+                            <td class="aki-col">Até 300 pedidos/mês</td>
+                            <td><strong>Ilimitados</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Produtos no cardápio</td>
+                            <td>Até 30 produtos</td>
+                            <td class="aki-col">Até 80 produtos</td>
+                            <td><strong>Ilimitados</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Usuários e equipe</td>
+                            <td>1 usuário (dono)</td>
+                            <td class="aki-col">Até 3 funcionários</td>
+                            <td><strong>Ilimitados</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Tela de Cozinha / Expedição</td>
+                            <td>Painel Kanban simples</td>
+                            <td class="aki-col">Tela Cozinha + Impressão</td>
+                            <td>Cozinha + Rastreio Motoboy GPS</td>
+                        </tr>
+                        <tr>
+                            <td>Relatórios e base de clientes</td>
+                            <td>Resumo básico</td>
+                            <td class="aki-col">Fluxo de caixa + Cupons</td>
+                            <td>DRE, Estoque CMV e Exportação CSV</td>
+                        </tr>
+                        <tr>
+                            <td>Recursos de IA e automações</td>
+                            <td>Não incluso</td>
+                            <td class="aki-col">Até 30 recuperações/mês</td>
+                            <td>IA 24h + 1.000 mensagens WhatsApp/mês</td>
+                        </tr>
+                        <tr>
+                            <td>Suporte e montagem inicial</td>
+                            <td>Setup em 24h + WhatsApp</td>
+                            <td class="aki-col">Setup em 24h + Prioridade fila</td>
+                            <td>Setup em 24h + Suporte prioritário</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="v-scale-examples" aria-label="Exemplos práticos do que a IA do plano Scale IA faz">
+                <div class="v-scale-ex">
+                    <strong>1. Atendente IA no horário de pico</strong>
+                    <p>Em sexta à noite com chapa cheia, a IA responde dúvidas de endereço, prazo e sabores na hora e manda o link direto do item para fechar no carrinho sem travar seu WhatsApp.</p>
+                </div>
+                <div class="v-scale-ex">
+                    <strong>2. Sugestão automática que aumenta o ticket</strong>
+                    <p>Quando o cliente escolhe um lanche, combo ou marmita, o cardápio sugere bebida ou acompanhamento do seu próprio estoque no momento certo do fechamento.</p>
+                </div>
+                <div class="v-scale-ex">
+                    <strong>3. Recuperação de clientes sumidos</strong>
+                    <p>Envia lembretes automáticos (até 1.000 disparos/mês) para quem abandonou o carrinho ou está há dias sem pedir de novo, trazendo recompra com 0% de comissão.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. OFERTA DE LANÇAMENTO ("PRIMEIROS FUNDADORES · LOTE 1") -->
         <section class="v-lote">
             <div style="max-width:700px;">
-                <strong style="display:inline-block;color:#92400E;font-size:0.875rem;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Primeiros Fundadores — Lote 1 (20 primeiras lojas do bairro)</strong>
-                <h2 style="margin:0 0 6px;font-size:1.35rem;color:#0F172A;">50% OFF no 1º mês de pagamento + Isenção da taxa de montagem do cardápio em até 24h.</h2>
-                <p style="margin:0;color:#475569;">Tabela oficial cheia transparente: Start R$ 49,90 · <strong>Pro R$ 99,90 (Mais escolhido)</strong> · Scale IA R$ 169,90 (pedidos e produtos ilimitados, sem taxa por venda). Sem fidelidade.</p>
+                <strong style="display:inline-block;color:#92400E;font-size:0.875rem;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Primeiros Fundadores — Lote 1 (20 primeiras lojas por bairro em fase de lançamento local)</strong>
+                <h2 style="margin:0 0 6px;font-size:1.35rem;color:#0F172A;">O que você ganha: 50% OFF na 1ª mensalidade paga após os 30 dias grátis + montagem do catálogo em até 24h.</h2>
+                <p style="margin:0;color:#475569;"><strong>Até quando e quanto custa depois:</strong> o desconto vale para as 20 primeiras lojas aprovadas em cada bairro durante o lançamento local. Após o 1º mês com 50% OFF, você paga apenas a tabela normal do plano escolhido (R$ 49,90, R$ 99,90 ou R$ 169,90/mês), sem fidelidade.</p>
             </div>
-            <a href="cadastro.html?modo=cadastrar" class="v-btn-prim">Garantir vaga no Lote 1</a>
+            <a href="cadastro.html?modo=cadastrar" class="v-btn-prim">Começar 30 dias grátis</a>
         </section>
 
         <!-- 4. COMO FUNCIONA (3 PASSOS) + COMPARATIVO -->
@@ -275,25 +455,45 @@
         </section>
 
         <!-- 5. FAQ DE OBJEÇÕES -->
-        <section class="v-card v-faq">
-            <h2>Dúvidas frequentes</h2>
-            <p class="v-sub">Respostas diretas antes de você começar.</p>
+        <section class="v-card v-faq" id="faq">
+            <h2>Dúvidas frequentes dos lojistas</h2>
+            <p class="v-sub">Respostas simples e transparentes, alinhadas aos nossos Termos de Uso.</p>
             <details>
-                <summary>Preciso ter CNPJ? <i class="fa-solid fa-chevron-down"></i></summary>
-                <p>Você pode informar seu CNPJ (MEI, ME ou LTDA) para exibir o selo de loja verificada. Se ainda estiver formalizando, fale com nossa equipe no WhatsApp para liberar seu acesso.</p>
+                <summary>Preciso ter CNPJ para cadastrar minha loja? <i class="fa-solid fa-chevron-down"></i></summary>
+                <p>Você pode cadastrar seu <strong>CNPJ (MEI, ME ou LTDA)</strong> normalmente para receber o selo de loja verificada. Se você ainda está se formalizando como MEI, também pode iniciar o cadastro usando seu <strong>CPF</strong>.</p>
             </details>
             <details>
-                <summary>Vocês cobram porcentagem sobre as vendas? <i class="fa-solid fa-chevron-down"></i></summary>
-                <p>Não. A comissão é 0% em todos os planos. Você paga apenas uma mensalidade fixa após os 30 dias grátis.</p>
+                <summary>Posso cancelar quando quiser? Existe fidelidade ou multa? <i class="fa-solid fa-chevron-down"></i></summary>
+                <p>Você pode cancelar ou trocar de plano quando quiser direto no painel, sem fidelidade e sem multa de cancelamento. Se cancelar após pagar um ciclo, seu acesso continua até o fim do período já pago, e depois seu link sai do ar sem perda dos dados para exportação.</p>
             </details>
             <details>
-                <summary>Funciona para lojas que não são de comida? <i class="fa-solid fa-chevron-down"></i></summary>
-                <p>Sim! O AcheIAki adapta termos e avaliações automaticamente para mercados, farmácias, pet shops, roupas, eletrônicos, ferragens, presentes e serviços.</p>
+                <summary>Como recebo o dinheiro das vendas e quem paga a maquininha/gateway? <i class="fa-solid fa-chevron-down"></i></summary>
+                <p>O dinheiro dos pedidos vai direto para a sua loja (sua chave PIX, dinheiro ou maquininha na entrega). O AcheIAki cobra 0% de comissão; qualquer taxa cobrada pelo banco, maquininha ou gateway que você escolher é apenas do seu próprio meio de pagamento.</p>
             </details>
             <details>
-                <summary>Como o cliente paga? <i class="fa-solid fa-chevron-down"></i></summary>
-                <p>O dinheiro vai direto para você (PIX na sua chave, cartão na entrega/retirada ou dinheiro), sem intermediário segurando repasse.</p>
+                <summary>Em quanto tempo minha loja fica pronta e o que o setup em até 24h inclui? <i class="fa-solid fa-chevron-down"></i></summary>
+                <p>Sua loja nasce no mesmo instante ao concluir o cadastro. Se você preferir enviar foto, PDF ou planilha do seu cardápio ou tabela de preços, nossa equipe cadastra categorias, produtos, preços e adicionais em até 24h úteis sem taxa de montagem.</p>
             </details>
+            <details>
+                <summary>Como funcionam os 30 dias grátis sem cartão e o que acontece no 31º dia? <i class="fa-solid fa-chevron-down"></i></summary>
+                <p>Você começa no plano Start sem informar cartão de crédito e testa tudo por 30 dias. No 31º dia não há cobrança surpresa: se não contratar ainda, sua vitrine apenas pausa novos pedidos mantendo cardápio e fotos salvos; basta escolher um plano para reativar na hora.</p>
+            </details>
+            <details>
+                <summary>O que é responsabilidade da minha loja e o que é responsabilidade do AcheIAki? <i class="fa-solid fa-chevron-down"></i></summary>
+                <p>A <strong>sua loja</strong> responde pela qualidade dos produtos, preços, preparo, prazo de entrega, emissão de nota fiscal e atendimento dos pedidos. O <strong>AcheIAki</strong> responde pelo funcionamento técnico da vitrine, do painel, dos envios organizados no WhatsApp e da segurança dos dados.</p>
+            </details>
+        </section>
+
+        <!-- TRANSPARÊNCIA DE FASE DE LANÇAMENTO -->
+        <section class="v-card" style="background:#EEF2FF;border-color:#C7D2FE;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+            <div style="max-width:680px;">
+                <h2 style="font-size:1.2rem;">Fase de lançamento local — sem números inventados</h2>
+                <p style="margin:6px 0 0;color:#334155;font-size:0.95rem;line-height:1.5;">Estamos credenciando as primeiras lanchonetes, pizzarias, marmitarias e lojas de bairro da região. Por isso não publicamos depoimentos falsos: use o simulador acima com seus números reais ou clique no painel de demonstração por 1 minuto antes de criar sua conta.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="cadastro.html?modo=demo" class="v-btn-sec">Ver o painel por dentro (sem cadastro)</a>
+                <a href="cadastro.html?modo=cadastrar" class="v-btn-prim">Começar 30 dias grátis</a>
+            </div>
         </section>
     </main>
 
@@ -314,17 +514,26 @@
 
     <script>
         (function () {
-            // CONFIGURAÇÃO FÁCIL DA PÁGINA COMERCIAL
-            const PLANO_MENSAL_ACHEIAKI = 99.90;
-            const TAXA_APPS_MEDIA = 0.21; // média entre 15% e 27%
+            const PLANOS = {
+                start: { nome: 'Start', preco: 49.90 },
+                pro: { nome: 'Pro', preco: 99.90 },
+                scale: { nome: 'Scale IA', preco: 169.90 }
+            };
             const WHATSAPP_COMERCIAL = '5521988366537';
 
             const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             const inp = document.getElementById('sim-fat-input');
             const rng = document.getElementById('sim-fat-range');
+            const rngTaxa = document.getElementById('sim-taxa-range');
+            const lblTaxa = document.getElementById('sim-taxa-label');
+            const selPlano = document.getElementById('sim-plano-select');
             const elApps = document.getElementById('sim-apps-mes');
+            const elAppsLbl = document.getElementById('sim-apps-label');
             const elAki = document.getElementById('sim-aki-mes');
+            const elAkiLbl = document.getElementById('sim-aki-label');
+            const elEcoMes = document.getElementById('sim-eco-mes');
             const elAno = document.getElementById('sim-eco-ano');
+            const ctaDin = document.getElementById('sim-cta-dinamico');
             const wppFloat = document.getElementById('v-wpp-float');
 
             if (wppFloat) {
@@ -332,18 +541,32 @@
             }
 
             function atualizarSimulador(val) {
-                const fat = Math.max(2000, Math.min(50000, Number(val) || 10000));
+                const fat = Math.max(2000, Math.min(50000, Number(val != null ? val : (inp && inp.value)) || 10000));
+                const taxaPct = Math.max(15, Math.min(27, Number(rngTaxa && rngTaxa.value) || 21));
+                const chavePlano = (selPlano && PLANOS[selPlano.value]) ? selPlano.value : 'pro';
+                const plano = PLANOS[chavePlano];
                 if (inp && Number(inp.value) !== fat) inp.value = fat;
                 if (rng && Number(rng.value) !== fat) rng.value = fat;
-                const gastoAppsMes = fat * TAXA_APPS_MEDIA;
-                const ecoMes = Math.max(0, gastoAppsMes - PLANO_MENSAL_ACHEIAKI);
+                if (lblTaxa) lblTaxa.textContent = taxaPct + '%';
+                const gastoAppsMes = Math.round(fat * (taxaPct / 100) * 100) / 100;
+                const ecoMes = Math.max(0, Math.round((gastoAppsMes - plano.preco) * 100) / 100);
+                const ecoAno = Math.round(ecoMes * 12 * 100) / 100;
+                if (elAppsLbl) elAppsLbl.textContent = 'Gasto em apps tradicionais (' + taxaPct + '%/mês)';
                 if (elApps) elApps.textContent = brl(gastoAppsMes);
-                if (elAki) elAki.textContent = brl(PLANO_MENSAL_ACHEIAKI);
-                if (elAno) elAno.textContent = brl(ecoMes * 12);
+                if (elAkiLbl) elAkiLbl.textContent = 'Mensalidade AcheIAki ' + plano.nome;
+                if (elAki) elAki.textContent = brl(plano.preco);
+                if (elEcoMes) elEcoMes.textContent = brl(ecoMes);
+                if (elAno) elAno.textContent = brl(ecoAno);
+                if (ctaDin) {
+                    ctaDin.href = 'cadastro.html?modo=cadastrar&plano=' + encodeURIComponent(chavePlano);
+                    ctaDin.textContent = 'Economize cerca de ' + brl(ecoMes) + '/mês — começar 30 dias grátis';
+                }
             }
 
             if (inp) inp.addEventListener('input', () => atualizarSimulador(inp.value));
             if (rng) rng.addEventListener('input', () => atualizarSimulador(rng.value));
+            if (rngTaxa) rngTaxa.addEventListener('input', () => atualizarSimulador());
+            if (selPlano) selPlano.addEventListener('change', () => atualizarSimulador());
             atualizarSimulador(10000);
         })();
     </script>

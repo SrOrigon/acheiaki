@@ -13,7 +13,7 @@ require_once __DIR__ . '/saas_lib.php';
 function pedidozap_garantir_loja_demo($forcar = false)
 {
     $slug = 'loja-demonstracao-acheiaki';
-    $versaoAlvo = 13;
+    $versaoAlvo = 14;
     $anterior = Database::getTenant();
 
     try {
@@ -124,7 +124,7 @@ function pedidozap_garantir_loja_demo($forcar = false)
             'debito' => true,
             'credito' => true,
             'dinheiro' => true,
-            'chave_pix' => 'demo@acheiaki.com.br',
+            'chave_pix' => 'demo@acheiakionline.com',
         ];
         $config['AGENTE_IA'] = [
             'nome' => 'Copiloto AcheIAki IA',
@@ -150,10 +150,10 @@ function pedidozap_garantir_loja_demo($forcar = false)
         ];
         $config['UPSELL'] = [
             'ativo' => true,
-            'produto_id' => 'promo-fone-tws',
-            'imagem' => 'assets/images/demo-fone.webp',
-            'titulo' => 'Leve também o Fone TWS em oferta!',
-            'subtitulo' => 'Adicione com desconto direto no carrinho — Taxa Zero.',
+            'produto_id' => 'demo6',
+            'imagem' => 'assets/images/refri-lata.webp',
+            'titulo' => 'Leve também um Refrigerante Gelado!',
+            'subtitulo' => 'Adicione uma bebida bem gelada ao seu pedido — Taxa Zero.',
         ];
 
         $catsDemo = [
@@ -374,6 +374,74 @@ function pedidozap_garantir_loja_demo($forcar = false)
             }));
             $mudou = (count($filtrado) !== count($peds));
             $peds = $filtrado;
+            $temDemoSeed = false;
+            foreach ($peds as $pExist) {
+                if (is_array($pExist) && strpos((string) ($pExist['id'] ?? ''), 'DEMO-') === 0) {
+                    $temDemoSeed = true;
+                    break;
+                }
+            }
+            if (empty($peds) || !$temDemoSeed) {
+                $hojeData = date('Y-m-d');
+                $agoraIso = date('Y-m-d H:i:s');
+                $peds = [
+                    [
+                        'id' => 'DEMO-103',
+                        'cliente' => 'Mariana Rocha (Demo)',
+                        'celular' => '21999991103',
+                        'endereco' => 'Rua Campo Grande, 240 — Campo Grande',
+                        'tipo_entrega' => 'entrega',
+                        'frete' => 5.00,
+                        'desconto' => 0,
+                        'subtotal' => 35.00,
+                        'total' => 40.00,
+                        'pagamento' => 'PIX',
+                        'status' => 'novo',
+                        'data' => $agoraIso,
+                        'itens' => [
+                            ['id' => 'demo3', 'nome' => 'X-Bacon Artesanal', 'qtd' => 1, 'preco' => 28.00, 'observacao' => 'Sem cebola'],
+                            ['id' => 'demo6', 'nome' => 'Refrigerante Lata 350ml', 'qtd' => 1, 'preco' => 7.00],
+                        ],
+                    ],
+                    [
+                        'id' => 'DEMO-102',
+                        'cliente' => 'Lucas Mendes (Demo)',
+                        'celular' => '21999991102',
+                        'endereco' => 'Retirada no balcão',
+                        'tipo_entrega' => 'retirada',
+                        'frete' => 0.00,
+                        'desconto' => 0,
+                        'subtotal' => 36.00,
+                        'total' => 36.00,
+                        'pagamento' => 'Cartão na retirada',
+                        'status' => 'preparo',
+                        'data' => $hojeData . ' 12:15:00',
+                        'itens' => [
+                            ['id' => 'demo1', 'nome' => 'X-Burguer Clássico', 'qtd' => 1, 'preco' => 22.00],
+                            ['id' => 'demo5', 'nome' => 'Batata Frita Crocante (350g)', 'qtd' => 1, 'preco' => 14.00],
+                        ],
+                    ],
+                    [
+                        'id' => 'DEMO-101',
+                        'cliente' => 'Fernanda Alves (Demo)',
+                        'celular' => '21999991101',
+                        'endereco' => 'Av. Cesário de Melo, 1850 — Campo Grande',
+                        'tipo_entrega' => 'entrega',
+                        'frete' => 5.00,
+                        'desconto' => 0,
+                        'subtotal' => 43.90,
+                        'total' => 48.90,
+                        'pagamento' => 'Dinheiro (troco p/ R$ 100,00)',
+                        'status' => 'finalizado',
+                        'data' => $hojeData . ' 11:40:00',
+                        'itens' => [
+                            ['id' => 'promo-xbacon-combo', 'nome' => 'Combo X-Bacon Artesanal + Batata', 'qtd' => 1, 'preco' => 34.90],
+                            ['id' => 'demo7', 'nome' => 'Suco Natural da Fruta (400ml)', 'qtd' => 1, 'preco' => 9.00],
+                        ],
+                    ],
+                ];
+                $mudou = true;
+            }
             return $mudou;
         });
 

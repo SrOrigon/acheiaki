@@ -93,14 +93,37 @@ if ($acao === 'listar_lojas') {
         'comercio' => 'Loja & Comércio Local',
     ];
 
-    $montarItemLista = function (array $l, array $itensMatch, $dist) use ($rotulosNicho) {
+    $pzFmtHorario = function (array $horarios): string {
+        $tz = new DateTimeZone('America/Sao_Paulo');
+        $agora = new DateTimeImmutable('now', $tz);
+        $diaHoje = (int) $agora->format('w');
+        $nomes = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+        for ($off = 0; $off < 7; $off++) {
+            $d = ($diaHoje + $off) % 7;
+            $regra = $horarios[(string) $d] ?? ($horarios[$d] ?? null);
+            if (!is_array($regra) || empty($regra['ativo'])) {
+                continue;
+            }
+            $ini = trim((string) ($regra['inicio'] ?? '08:00'));
+            $fim = trim((string) ($regra['fim'] ?? '22:00'));
+            if ($off === 0) {
+                return $ini . ' às ' . $fim;
+            }
+            return ($off === 1 ? 'Abre amanhã às ' : 'Abre ' . ($nomes[$d] ?? '') . ' às ') . $ini;
+        }
+        return '';
+    };
+
+    $montarItemLista = function (array $l, array $itensMatch, $dist) use ($rotulosNicho, $pzFmtHorario) {
         $raioLoja = max(1.0, (float) ($l['raio_entrega_km'] ?? 10));
         $foraRaio = ($dist !== null && $dist > $raioLoja);
         $entregaEstendida = ($dist !== null && $dist > 15.0 && !$foraRaio);
         $nichoKey = pz_territorio_norm((string) ($l['nicho'] ?? ''));
         $nichoRotulo = $rotulosNicho[$nichoKey] ?? ($l['nicho'] ? ucfirst((string) $l['nicho']) : 'Comércio local');
+        $horariosLoja = is_array($l['horarios'] ?? null) ? $l['horarios'] : [];
         return [
             'slug' => $l['slug'],
+            'eh_demonstracao' => ($l['slug'] === 'loja-demonstracao-acheiaki'),
             'nome' => $l['nome'],
             'slogan' => $l['slogan'] ?? '',
             'cnpj_verificado' => !empty($l['cnpj_verificado']),
@@ -110,6 +133,7 @@ if ($acao === 'listar_lojas') {
             'bairro' => $l['bairro'],
             'estado' => $l['estado'],
             'aberto' => $l['aberto'],
+            'horario_resumo' => $pzFmtHorario($horariosLoja),
             'cor_primaria' => $l['cor_primaria'],
             'cor_secundaria' => $l['cor_secundaria'] ?? '#1f2937',
             'logo_url' => $l['logo_url'],
@@ -123,6 +147,7 @@ if ($acao === 'listar_lojas') {
             'resumo_avaliacoes' => $l['resumo_avaliacoes'] ?? null,
             'tempo_medio_min' => $l['tempo_medio_min'],
             'taxa_entrega_base' => $l['taxa_entrega_base'],
+            'pedido_minimo' => (float) ($l['frete']['pedido_minimo'] ?? 0),
             'raio_entrega_km' => $raioLoja,
             'preco_medio' => $l['preco_medio'],
             'media_preco_segmento' => $l['media_preco_segmento'] ?? 0,
@@ -284,6 +309,11 @@ if ($acao === 'listar_lojas') {
     }
 
     usort($resultado, function ($a, $b) use ($ordenar) {
+        $demoA = !empty($a['eh_demonstracao']) || (($a['slug'] ?? '') === 'loja-demonstracao-acheiaki');
+        $demoB = !empty($b['eh_demonstracao']) || (($b['slug'] ?? '') === 'loja-demonstracao-acheiaki');
+        if ($demoA !== $demoB) {
+            return (int) $demoA <=> (int) $demoB;
+        }
         if ($ordenar === 'preco') {
             return ($b['economia_vs_segmento_pct'] <=> $a['economia_vs_segmento_pct'])
                 ?: (($a['preco_medio'] > 0 ? $a['preco_medio'] : 9999) <=> ($b['preco_medio'] > 0 ? $b['preco_medio'] : 9999));
@@ -300,7 +330,7 @@ if ($acao === 'listar_lojas') {
         if ($ordenar === 'distancia' && $a['distancia_km'] !== null && $b['distancia_km'] !== null) {
             return $a['distancia_km'] <=> $b['distancia_km'];
         }
-        // Padrão: atende região -> destaque -> aberto -> score -> nota
+        // Padrão: lojas reais -> atende região -> destaque -> aberto -> score -> nota
         return ((int) $b['atende_regiao'] <=> (int) $a['atende_regiao'])
             ?: ((int) $b['destaque'] <=> (int) $a['destaque'])
             ?: ((int) $b['aberto'] <=> (int) $a['aberto'])
@@ -583,13 +613,35 @@ if ($acao === 'avaliar') {
 }
 
 if ($acao === 'indicar_loja') {
+    if (trim((string) ($body['website'] ?? '')) !== '') {
+        echo json_encode(['success' => true, 'message' => 'Recebido! Vamos analisar a indicação.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $ipInd = preg_replace('/[^0-9a-fA-F.:]/', '', (string) ($_SERVER['REMOTE_ADDR'] ?? 'cli'));
+    $lockInd = sys_get_temp_dir() . '/aki_ind_' . md5($ipInd) . '.json';
+    $janela = 300;
+    $hits = [];
+    if (is_file($lockInd)) {
+        $rawHits = json_decode((string) @file_get_contents($lockInd), true);
+        if (is_array($rawHits)) {
+            $hits = array_values(array_filter($rawHits, static fn($t) => (int) $t > (time() - $janela)));
+        }
+    }
+    if (count($hits) >= 5) {
+        http_response_code(429);
+        echo json_encode(['success' => false, 'message' => 'Muitas indicações em sequência. Aguarde alguns minutos e tente novamente.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $hits[] = time();
+    @file_put_contents($lockInd, json_encode($hits));
+
     $nomeInd = trim(strip_tags((string) ($body['nome_loja'] ?? '')));
     $contatoInd = trim(strip_tags((string) ($body['contato'] ?? '')));
     $bairroInd = trim(strip_tags((string) ($body['bairro'] ?? '')));
     $quemInd = trim(strip_tags((string) ($body['quem_indicou'] ?? '')));
-    if (mb_strlen($nomeInd, 'UTF-8') < 2) {
+    if (mb_strlen($nomeInd, 'UTF-8') < 2 || mb_strlen($bairroInd, 'UTF-8') < 2) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Informe o nome da lanchonete ou restaurante que você quer ver aqui.'], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['success' => false, 'message' => 'Informe o nome da loja e o bairro para que possamos convidá-la.'], JSON_UNESCAPED_UNICODE);
         exit;
     }
     $chaveInd = pz_territorio_norm($nomeInd . '_' . $bairroInd);
