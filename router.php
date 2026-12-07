@@ -48,6 +48,22 @@ if ($decodedPath !== '/health.php' && $akiUa !== '' && !preg_match('/(Googlebot|
     }
 }
 
+// Rotas antigas de WordPress (resquicio de site anterior neste dominio):
+// 410 Gone instrui o Googlebot a desindexar definitivamente e parar de rastrear.
+if (preg_match('#^/(?:wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|xmlrpc\.php)(?:/|$)#i', $decodedPath)) {
+    http_response_code(410);
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Content-Type: text/plain; charset=utf-8');
+    echo '410 Gone';
+    return true;
+}
+
+// Placeholder literal do SearchAction JSON-LD redirecionado com 301 para a raiz canonica
+if ($decodedPath === '/' && isset($_GET['q']) && trim((string) $_GET['q']) === '{search_term_string}') {
+    header('Location: /', true, 301);
+    return true;
+}
+
 // Bloqueia acesso direto a arquivos sensíveis, dados internos, scripts CLI e bibliotecas
 $bloqueados = [
     '#^/data(/|$)#i',
