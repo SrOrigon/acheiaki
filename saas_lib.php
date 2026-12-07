@@ -271,6 +271,12 @@ function pedidozap_saas_config()
     if ($envDpo !== '') {
         $cfg['dpo_email'] = $envDpo;
     }
+    if (stripos((string) ($cfg['dpo_email'] ?? ''), '@acheiaki.com.br') !== false) {
+        $cfg['dpo_email'] = 'privacidade@acheiakionline.com';
+    }
+    if (stripos((string) ($cfg['email_comercial'] ?? ''), '@acheiaki.com.br') !== false) {
+        $cfg['email_comercial'] = 'contato@acheiakionline.com';
+    }
     $envGsc = function_exists('pz_db_env_val') ? pz_db_env_val('ACHEIAKI_GSC_TOKEN') : '';
     if ($envGsc !== '') {
         $cfg['google_site_verification'] = $envGsc;
@@ -2027,6 +2033,7 @@ function pedidozap_criar_loja(array $dados)
         'lat' => $config['ENDERECO']['lat'] ?? 0,
         'lng' => $config['ENDERECO']['lng'] ?? 0,
         'em_teste' => $emTeste,
+        'consentimento_lgpd' => is_array($dados['consentimento_lgpd'] ?? null) ? $dados['consentimento_lgpd'] : null,
         'criado_em' => date('Y-m-d H:i:s'),
     ]);
 
