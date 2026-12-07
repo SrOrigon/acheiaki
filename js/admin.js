@@ -2201,6 +2201,8 @@ function ligarWhiteLabel() {
         { id: 'financeiro', rotulo: 'Caixa & DRE' },
         { id: 'clientes', rotulo: 'Clientes, Cupons & Recuperação' },
         { id: 'estoque', rotulo: 'Estoque & CMV' },
+        { id: 'territorio', rotulo: 'Território & Avaliações' },
+        { id: 'integracoes', rotulo: 'PDV, Fiscal & Escala' },
         { id: 'atendimento', rotulo: 'Atendimento' },
         { id: 'tutorial', rotulo: 'Primeiros passos (edição)' },
         { id: 'conta', rotulo: 'Meu Plano' },
@@ -2812,11 +2814,9 @@ function ligarWhiteLabel() {
         });
     });
 
-    try {
-        const tabUrl = new URLSearchParams(window.location.search).get('tab');
-        if (tabUrl) ativarAbaAdmin(tabUrl);
-        else if (typeof window.restaurarEstadoAdminUi === 'function') window.restaurarEstadoAdminUi();
-    } catch (e) { /* URL inválida */ }
+    const tabUrlInicial = (function () {
+        try { return new URLSearchParams(window.location.search).get('tab') || ''; } catch (e) { return ''; }
+    })();
 
     (function tentarEscolhaNivelInicial() {
         const slug = ctx.tenant || 'default';
@@ -2826,13 +2826,24 @@ function ligarWhiteLabel() {
         if (window.PedidoZapModoAdmin && typeof window.PedidoZapModoAdmin.set === 'function') {
             let salvo = cfg.NIVEL_EXPERIENCIA || 'basico';
             try { salvo = localStorage.getItem(slug + '_modo_admin') || salvo; } catch (e) { /* */ }
+            if (tabUrlInicial) {
+                const btnAlvo = document.querySelector('#admin-tabs [data-tab="' + tabUrlInicial + '"]');
+                const modoAlvo = btnAlvo ? (btnAlvo.getAttribute('data-modo') || '') : '';
+                if (modoAlvo === 'expert') salvo = 'expert';
+                else if (modoAlvo === 'avancado' && salvo === 'basico') salvo = 'avancado';
+            }
             window.PedidoZapModoAdmin.set(salvo, { silenciarConfig: true, naoMarcarConfirmado: true });
         }
-        if (!confLocal && !cfg.NIVEL_EXPERIENCIA_CONFIRMADO) {
+        if (!confLocal && !cfg.NIVEL_EXPERIENCIA_CONFIRMADO && !tabUrlInicial) {
             const modalNivel = document.getElementById('modal-nivel-boas-vindas');
             if (modalNivel) modalNivel.hidden = false;
         }
     })();
+
+    try {
+        if (tabUrlInicial) ativarAbaAdmin(tabUrlInicial);
+        else if (typeof window.restaurarEstadoAdminUi === 'function') window.restaurarEstadoAdminUi();
+    } catch (e) { /* URL inválida */ }
 
     tentarBoasVindas();
 

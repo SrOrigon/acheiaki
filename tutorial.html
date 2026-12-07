@@ -178,6 +178,30 @@
             color: #c2410c;
         }
 
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .filtro-btn {
+            border: 1px solid rgba(20, 23, 31, .14);
+            background: #fff;
+            color: #14171f;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filtro-btn.ativo {
+            background: #14171f;
+            color: #fff;
+            border-color: #14171f;
+        }
+
         .acoes {
             display: flex;
             flex-wrap: wrap;
@@ -234,6 +258,12 @@
             <p class="progresso-txt" id="tut-progresso"></p>
             <div class="video" id="tut-video-wrap"><iframe id="tut-video" title="Vídeo de ajuda" allowfullscreen
                     loading="lazy"></iframe></div>
+        </div>
+        <div class="filtros" id="tut-filtros" role="tablist" aria-label="Filtrar passos por plano">
+            <button type="button" class="filtro-btn ativo" data-filtro="todos">Todos os recursos</button>
+            <button type="button" class="filtro-btn" data-filtro="essencial">Todos os planos</button>
+            <button type="button" class="filtro-btn" data-filtro="pro">Plano Pro+</button>
+            <button type="button" class="filtro-btn" data-filtro="scale">Plano Scale IA</button>
         </div>
         <div class="lista" id="tut-lista"></div>
         <p class="vazio" id="tut-vazio" hidden>Nenhum passo configurado. Peça suporte ou edite no painel, aba Primeiros

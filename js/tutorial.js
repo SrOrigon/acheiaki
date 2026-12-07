@@ -109,6 +109,17 @@ async function iniciarTutorial() {
 
     const lista = document.getElementById('tut-lista');
     const vazio = document.getElementById('tut-vazio');
+    const filtrosWrap = document.getElementById('tut-filtros');
+    let filtroAtual = 'todos';
+
+    function passoCombinaFiltro(p) {
+        if (filtroAtual === 'todos') return true;
+        const pl = String(p.plano || 'Todos os planos').toLowerCase();
+        if (filtroAtual === 'essencial') return pl.includes('todos');
+        if (filtroAtual === 'pro') return pl.includes('pro');
+        if (filtroAtual === 'scale') return pl.includes('scale');
+        return true;
+    }
 
     function atualizarBarra() {
         const prog = lerProgresso();
@@ -135,8 +146,9 @@ async function iniciarTutorial() {
             return;
         }
         if (vazio) vazio.hidden = true;
-        lista.innerHTML = passos.map((p, i) => {
-            const id = p.id || slugId(p.titulo, 'passo-' + i);
+        const filtrados = passos.map((p, idx) => ({ p, idx })).filter(({ p }) => passoCombinaFiltro(p));
+        lista.innerHTML = filtrados.map(({ p, idx }) => {
+            const id = p.id || slugId(p.titulo, 'passo-' + idx);
             const feito = !!prog[id];
             const href = destinoPasso(p);
             const planoTxt = String(p.plano || '').trim();
@@ -147,7 +159,7 @@ async function iniciarTutorial() {
                 ? '<span class="plano-tag' + planoCls + '">' + escapar(planoTxt) + '</span>'
                 : '';
             return '<article class="passo' + (feito ? ' feito' : '') + '" data-id="' + escapar(id) + '">'
-                + '<h2><span class="num">' + (i + 1) + '</span><span>' + escapar(p.titulo || 'Passo ' + (i + 1)) + '</span>' + tagPlano + '</h2>'
+                + '<h2><span class="num">' + (idx + 1) + '</span><span>' + escapar(p.titulo || 'Passo ' + (idx + 1)) + '</span>' + tagPlano + '</h2>'
                 + '<p style="margin:0;color:#4b5563;">' + escapar(p.texto || '') + '</p>'
                 + '<div class="acoes">'
                 + '<a class="btn btn-prim" href="' + escapar(href) + '">' + escapar(btnIr) + '</a>'
@@ -159,6 +171,16 @@ async function iniciarTutorial() {
     }
 
     redesenhar();
+
+    if (filtrosWrap) {
+        filtrosWrap.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-filtro]');
+            if (!btn) return;
+            filtroAtual = btn.dataset.filtro || 'todos';
+            filtrosWrap.querySelectorAll('[data-filtro]').forEach((b) => b.classList.toggle('ativo', b === btn));
+            redesenhar();
+        });
+    }
 
     if (lista) {
         lista.addEventListener('click', (e) => {
