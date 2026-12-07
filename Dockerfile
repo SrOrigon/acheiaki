@@ -41,7 +41,7 @@ RUN { \
         echo 'session.cookie_samesite = Lax'; \
     } > /usr/local/etc/php/conf.d/security.ini
 
-ENV PHP_CLI_SERVER_WORKERS=8
+ENV PHP_CLI_SERVER_WORKERS=24
 ENV PZ_WORKER_DAEMON=1
 
 EXPOSE 8080

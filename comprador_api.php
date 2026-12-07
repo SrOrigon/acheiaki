@@ -265,9 +265,15 @@ Database::setTenant('default');
 
 if ($acao === 'config_login') {
     $pub = function_exists('pedidozap_integracoes_publicas') ? pedidozap_integracoes_publicas() : [];
+    $wppOtpPronto = false;
+    if (function_exists('pz_wpp_resolver_gateway')) {
+        $gwOtp = pz_wpp_resolver_gateway('default');
+        $wppOtpPronto = !empty($gwOtp['gateway_pronto']);
+    }
     echo json_encode([
         'success' => true,
         'google_oauth_client_id' => $pub['google_oauth_client_id'] ?? '',
+        'whatsapp_otp_habilitado' => $wppOtpPronto,
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }

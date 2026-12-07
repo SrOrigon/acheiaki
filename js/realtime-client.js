@@ -231,6 +231,9 @@
     function escutar(fn) {
         if (typeof fn !== 'function') return () => {};
         state.handlers.add(fn);
+        if (!state.es && !document.hidden) {
+            conectarSSE(detectarTenant());
+        }
         return () => state.handlers.delete(fn);
     }
 
@@ -238,14 +241,55 @@
         return state.conectado;
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => conectarSSE(detectarTenant()));
-    } else {
-        conectarSSE(detectarTenant());
+    function deveAutoConectarSSE() {
+        const path = (global.location.pathname || '').toLowerCase();
+        if (/(?:^|\/)(painel|cozinha|motoboy|admin)\.html$/i.test(path)) {
+            return true;
+        }
+        if (/(?:^|\/)rastreio\.html$/i.test(path)) {
+            try {
+                const qs = new URLSearchParams(global.location.search || '');
+                return Boolean(qs.get('id') || localStorage.getItem('ultimoPedidoId'));
+            } catch (e) {
+                return false;
+            }
+        }
+        return false;
     }
+
+    function desconectarSSE() {
+        if (state.es) {
+            try { state.es.close(); } catch (e) {}
+            state.es = null;
+        }
+        state.conectado = false;
+    }
+
+    function iniciarSeNecessario() {
+        if (deveAutoConectarSSE() && !document.hidden) {
+            conectarSSE(detectarTenant());
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', iniciarSeNecessario);
+    } else {
+        iniciarSeNecessario();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            desconectarSSE();
+        } else if (!state.es && (deveAutoConectarSSE() || state.handlers.size > 0)) {
+            conectarSSE(detectarTenant());
+        }
+    });
+
+    global.addEventListener('beforeunload', desconectarSSE);
 
     global.AcheIAkiRealtime = {
         conectar: conectarSSE,
+        desconectar: desconectarSSE,
         escutar,
         ativarPush,
         estaConectado,

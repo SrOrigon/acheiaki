@@ -275,6 +275,18 @@
         fetch('comprador_api.php?action=config_login')
             .then((r) => r.json())
             .then((cfg) => {
+                STATE.whatsappOtpHabilitado = !!(cfg && cfg.whatsapp_otp_habilitado);
+                if (!STATE.whatsappOtpHabilitado) {
+                    const tabOtp = document.querySelector('#mkt-auth-tabs button[data-auth="otp"]');
+                    if (tabOtp) tabOtp.hidden = true;
+                    if ($('mkt-form-otp')) $('mkt-form-otp').hidden = true;
+                    if (tabOtp && tabOtp.classList.contains('ativo')) {
+                        tabOtp.classList.remove('ativo');
+                        const tabLogin = document.querySelector('#mkt-auth-tabs button[data-auth="login"]');
+                        if (tabLogin) tabLogin.classList.add('ativo');
+                        if ($('mkt-form-login')) $('mkt-form-login').hidden = false;
+                    }
+                }
                 const cid = (cfg && cfg.google_oauth_client_id) ? String(cfg.google_oauth_client_id).trim() : '';
                 if (!cid || !document.getElementById('mkt-google-btn-oficial')) return;
                 if ($('mkt-google-wrap')) $('mkt-google-wrap').hidden = false;
@@ -1874,6 +1886,13 @@
 
         if ($('mkt-btn-buscar')) $('mkt-btn-buscar').addEventListener('click', () => carregarMarketplace());
         if ($('mkt-btn-esqueci-senha')) $('mkt-btn-esqueci-senha').addEventListener('click', () => {
+            if (!STATE.whatsappOtpHabilitado) {
+                if ($('mkt-conta-msg')) {
+                    $('mkt-conta-msg').style.color = '#475569';
+                    $('mkt-conta-msg').textContent = 'Para recuperar o acesso, fale com nosso suporte no WhatsApp pelo rodapé da página ou entre com sua conta Google.';
+                }
+                return;
+            }
             document.querySelectorAll('#mkt-auth-tabs button').forEach((x) => x.classList.toggle('ativo', x.dataset.auth === 'otp'));
             if ($('mkt-form-login')) $('mkt-form-login').hidden = true;
             if ($('mkt-form-cadastro')) $('mkt-form-cadastro').hidden = true;
