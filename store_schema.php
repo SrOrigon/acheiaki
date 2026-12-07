@@ -723,6 +723,35 @@ function pedidozap_limpar_cardapio_para_salvar(array $cardapio, array $config)
             } else {
                 $item['imagem'] = $img;
             }
+            foreach (['preco', 'precoOriginal'] as $campoPreco) {
+                if (isset($item[$campoPreco]) && $item[$campoPreco] !== '' && $item[$campoPreco] !== null) {
+                    $item[$campoPreco] = round((float) $item[$campoPreco], 2);
+                }
+            }
+            foreach (['tamanhos', 'opcionais'] as $listaPreco) {
+                if (!empty($item[$listaPreco]) && is_array($item[$listaPreco])) {
+                    foreach ($item[$listaPreco] as &$op) {
+                        if (is_array($op) && isset($op['preco']) && $op['preco'] !== '' && $op['preco'] !== null) {
+                            $op['preco'] = round((float) $op['preco'], 2);
+                        }
+                    }
+                    unset($op);
+                }
+            }
+            if (!empty($item['grupos']) && is_array($item['grupos'])) {
+                foreach ($item['grupos'] as &$grupo) {
+                    if (!is_array($grupo) || empty($grupo['itens']) || !is_array($grupo['itens'])) {
+                        continue;
+                    }
+                    foreach ($grupo['itens'] as &$opGrupo) {
+                        if (is_array($opGrupo) && isset($opGrupo['preco']) && $opGrupo['preco'] !== '' && $opGrupo['preco'] !== null) {
+                            $opGrupo['preco'] = round((float) $opGrupo['preco'], 2);
+                        }
+                    }
+                    unset($opGrupo);
+                }
+                unset($grupo);
+            }
             unset($item['imagens'], $item['galeria'], $item['fotos']);
         }
         unset($item);

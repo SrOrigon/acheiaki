@@ -1174,10 +1174,28 @@ async function iniciarAdmin() {
         if (prev) prev.textContent = linkCurto.replace(/^https?:\/\//, '');
         box.hidden = false;
 
+        function itemTemPreco(item) {
+            if (!item || typeof item !== 'object') return false;
+            if (Number(item.preco || 0) > 0) return true;
+            const listasPreco = [];
+            if (Array.isArray(item.tamanhos)) listasPreco.push(item.tamanhos);
+            if (Array.isArray(item.opcionais)) listasPreco.push(item.opcionais);
+            if (Array.isArray(item.grupos)) {
+                item.grupos.forEach((grupo) => {
+                    if (grupo && Array.isArray(grupo.itens)) listasPreco.push(grupo.itens);
+                });
+            }
+            return listasPreco.some((lista) => lista.some((op) => op && Number(op.preco || 0) > 0));
+        }
+
         function atualizarProgresso5Passos() {
-            const totalProds = Object.keys(dadosLocais || {}).reduce((acc, k) => {
+            const totalListados = Object.keys(dadosLocais || {}).reduce((acc, k) => {
                 const arr = Array.isArray(dadosLocais[k]) ? dadosLocais[k] : [];
-                return acc + arr.filter((it) => it && Number(it.preco || 0) > 0).length;
+                return acc + arr.filter((it) => it).length;
+            }, 0);
+            const totalComPreco = Object.keys(dadosLocais || {}).reduce((acc, k) => {
+                const arr = Array.isArray(dadosLocais[k]) ? dadosLocais[k] : [];
+                return acc + arr.filter((it) => itemTemPreco(it)).length;
             }, 0);
             const hors = configLocais.HORARIOS || {};
             const temHorarioAtivo = Object.keys(hors).some((k) => /^\d$/.test(k) && hors[k] && hors[k].ativo)
@@ -1185,7 +1203,7 @@ async function iniciarAdmin() {
             const numWpp = String((inputWhatsApp && inputWhatsApp.value) || configLocais.WHATSAPP_NUMBER || configLocais.WHATSAPP || '').replace(/\D/g, '');
             const pags = configLocais.PAGAMENTOS || {};
             const temPag = Boolean((pags.chave_pix || configLocais.CHAVE_PIX || '').trim() || pags.pix || pags.credito || pags.debito || pags.dinheiro || (Array.isArray(configLocais.FORMAS_PAGAMENTO) && configLocais.FORMAS_PAGAMENTO.length));
-            const p1 = totalProds >= 3;
+            const p1 = totalComPreco >= 3;
             const p2 = temHorarioAtivo;
             const p3 = numWpp.length >= 10;
             const p4 = temPag;
@@ -1200,8 +1218,8 @@ async function iniciarAdmin() {
             });
             const prodCnt = document.getElementById('aki-onb-prod-cnt');
             if (prodCnt) {
-                prodCnt.textContent = totalProds + ' produto(s) cadastrado(s)'
-                    + (p1 ? '.' : (' — faltam ' + Math.max(1, 3 - totalProds) + ' com preço, ou peça a montagem em 24h.'));
+                prodCnt.textContent = totalListados + ' produto(s) cadastrado(s)'
+                    + (p1 ? '.' : (' — faltam ' + Math.max(1, 3 - totalComPreco) + ' com preço, ou peça a montagem em 24h.'));
             }
             const txt = document.getElementById('aki-onb-progresso-txt');
             const bar = document.getElementById('aki-onb-progresso-bar');
@@ -1209,6 +1227,12 @@ async function iniciarAdmin() {
             if (bar) bar.style.width = Math.round((feitos / 5) * 100) + '%';
         }
         window.__akiAtualizarChecklist = atualizarProgresso5Passos;
+        if (!window.__akiChecklistStoreReadyListener) {
+            window.__akiChecklistStoreReadyListener = true;
+            document.addEventListener('pedidozap:store-ready', () => {
+                if (typeof window.__akiAtualizarChecklist === 'function') window.__akiAtualizarChecklist();
+            });
+        }
         atualizarProgresso5Passos();
 
         const bDisp = document.getElementById('aki-express-dispensar');
