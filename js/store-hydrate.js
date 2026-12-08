@@ -155,19 +155,41 @@
             sameAs.push('https://wa.me/' + String(config.WHATSAPP_NUMBER).replace(/\D/g, ''));
         }
 
+        const existingSsrNode = document.getElementById('seo-jsonld');
+        if (existingSsrNode && existingSsrNode.getAttribute('data-ssr') === '1') {
+            return;
+        }
+
+        const heroAbs = (() => {
+            const raw = (config.IDENTIDADE && (config.IDENTIDADE.HERO || config.IDENTIDADE.LOGO)) || '';
+            if (!raw || raw.startsWith('data:') || /placeholder/i.test(raw)) {
+                return new URL('/assets/images/hero-marketplace.jpg', location.origin).href;
+            }
+            try { return new URL(raw, location.origin).href; } catch (e) { return raw; }
+        })();
+
         const menu = { '@type': 'ItemList', name: 'Catálogo', itemListElement: [] };
         Object.keys(cardapio || {}).forEach((chave) => {
             const itens = cardapio[chave];
             if (!Array.isArray(itens) || !itens.length) return;
             itens.filter((item) => item && item.ativo !== false).slice(0, 30).forEach((item) => {
+                const rawImg = String(item.imagem || item.foto || '').trim();
+                let imgAbs = heroAbs;
+                if (rawImg && !rawImg.startsWith('data:') && !/placeholder/i.test(rawImg)) {
+                    try { imgAbs = new URL(rawImg, location.origin).href; } catch (e) { imgAbs = heroAbs; }
+                }
+                const semEstoque = Boolean(item.esgotado) || item.ativo === false || (item.estoque !== undefined && item.estoque !== '' && Number(item.estoque) <= 0);
                 menu.itemListElement.push({
                     '@type': 'Product',
                     name: item.nome,
+                    image: imgAbs,
                     description: item.descricao || '',
                     offers: {
                         '@type': 'Offer',
+                        url: location.origin + location.pathname,
                         price: Number(item.preco || 0).toFixed(2),
-                        priceCurrency: 'BRL'
+                        priceCurrency: 'BRL',
+                        availability: semEstoque ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'
                     }
                 });
             });

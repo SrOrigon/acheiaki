@@ -436,19 +436,62 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
                     ];
                 }
                 if (!empty($itensSeo)) {
+                    $freteCfg = is_array($cfgLoja['FRETE'] ?? null) ? $cfgLoja['FRETE'] : [];
+                    $freteFixoVal = (strtolower(trim((string) ($freteCfg['modo'] ?? ''))) === 'fixo' && isset($freteCfg['taxa_fixa']) && is_numeric($freteCfg['taxa_fixa']) && (float) $freteCfg['taxa_fixa'] >= 0)
+                        ? number_format((float) $freteCfg['taxa_fixa'], 2, '.', '')
+                        : null;
+                    $estadoFrete = trim((string) ($end['estado'] ?? $metaLoja['estado'] ?? ''));
                     $listEls = [];
                     foreach ($itensSeo as $it) {
-                        $listEls[] = [
+                        $rawImgIt = trim((string) ($it['imagem'] ?? $it['foto'] ?? ''));
+                        if ($rawImgIt === '' || stripos($rawImgIt, 'data:') === 0 || stripos($rawImgIt, 'placeholder') !== false) {
+                            $imgItAbs = $imgLoja;
+                        } elseif (stripos($rawImgIt, 'http://') === 0 || stripos($rawImgIt, 'https://') === 0) {
+                            $imgItAbs = $rawImgIt;
+                        } else {
+                            $imgItAbs = $baseUrl . '/' . ltrim($rawImgIt, '/');
+                        }
+                        $semEstoque = !empty($it['esgotado'])
+                            || (($it['ativo'] ?? true) === false)
+                            || (isset($it['estoque']) && is_numeric($it['estoque']) && (float) $it['estoque'] <= 0);
+                        $offerLd = [
+                            '@type' => 'Offer',
+                            'url' => $canonicalUrl,
+                            'price' => number_format((float) ($it['preco'] ?? 0), 2, '.', ''),
+                            'priceCurrency' => 'BRL',
+                            'availability' => $semEstoque ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+                        ];
+                        if ($freteFixoVal !== null) {
+                            $destFrete = ['@type' => 'DefinedRegion', 'addressCountry' => 'BR'];
+                            if ($estadoFrete !== '') {
+                                $destFrete['addressRegion'] = $estadoFrete;
+                            }
+                            $offerLd['shippingDetails'] = [
+                                '@type' => 'OfferShippingDetails',
+                                'shippingRate' => [
+                                    '@type' => 'MonetaryAmount',
+                                    'value' => $freteFixoVal,
+                                    'currency' => 'BRL',
+                                ],
+                                'shippingDestination' => $destFrete,
+                            ];
+                        }
+                        $prodLd = [
                             '@type' => 'Product',
                             'name' => (string) $it['nome'],
+                            'image' => $imgItAbs,
                             'description' => (string) ($it['descricao'] ?? ''),
-                            'offers' => [
-                                '@type' => 'Offer',
-                                'price' => number_format((float) ($it['preco'] ?? 0), 2, '.', ''),
-                                'priceCurrency' => 'BRL',
-                                'availability' => 'https://schema.org/InStock',
-                            ],
+                            'offers' => $offerLd,
                         ];
+                        $marcaIt = trim((string) ($it['marca'] ?? ''));
+                        if ($marcaIt !== '') {
+                            $prodLd['brand'] = ['@type' => 'Brand', 'name' => $marcaIt];
+                        }
+                        $gtinIt = preg_replace('/\D/', '', (string) ($it['gtin'] ?? $it['ean'] ?? ''));
+                        if (in_array(strlen($gtinIt), [8, 12, 13, 14], true)) {
+                            $prodLd['gtin'] = $gtinIt;
+                        }
+                        $listEls[] = $prodLd;
                     }
                     $ldStore['mainEntity'] = ['@type' => 'ItemList', 'name' => 'Catálogo', 'itemListElement' => $listEls];
                 }
@@ -460,7 +503,7 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
                     }
                 }
                 $bcItems[] = ['@type' => 'ListItem', 'position' => count($bcItems) + 1, 'name' => $nomeLoja, 'item' => $canonicalUrl];
-                $ldStoreScript = '<script id="seo-jsonld" type="application/ld+json">' . json_encode([
+                $ldStoreScript = '<script id="seo-jsonld" data-ssr="1" type="application/ld+json">' . json_encode([
                     '@context' => 'https://schema.org',
                     '@graph' => [$ldStore, ['@type' => 'BreadcrumbList', 'itemListElement' => $bcItems]],
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "</script>\n</head>";
