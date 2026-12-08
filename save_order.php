@@ -180,6 +180,16 @@ if (strlen((string) $bruto) > 200000) {
 $pedido = json_decode($bruto, true);
 pedidozap_bootstrap_tenant(is_array($pedido) ? $pedido : null);
 
+if (Database::getTenant() === 'loja-demonstracao-acheiaki') {
+    http_response_code(403);
+    echo json_encode([
+        'success' => false,
+        'codigo_erro' => 'loja_demo_bloqueada',
+        'message' => 'Esta é uma loja de demonstração — compras reais estão bloqueadas. Crie sua própria loja grátis para receber pedidos reais.',
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if (pedidozap_loja_bloqueada(Database::getTenant())) {
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => 'Este estabelecimento está temporariamente indisponível.'], JSON_UNESCAPED_UNICODE);

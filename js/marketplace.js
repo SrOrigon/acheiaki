@@ -421,6 +421,11 @@
             lng: String(l.lng || 0),
         });
 
+        const usuarioComumLogado = Boolean(STATE.comprador || STATE.token);
+        if (usuarioComumLogado) {
+            params.set('ocultar_demo', '1');
+        }
+
         const grid = $('mkt-grid-lojas');
         if (grid) {
             grid.innerHTML = Array.from({ length: 4 }, () =>
@@ -504,6 +509,12 @@
                 STATE.alternativas = Array.isArray(mktRes.recomendacoes_alternativas) ? mktRes.recomendacoes_alternativas : [];
                 STATE.totalLojasRegiao = Number(mktRes.total_lojas_regiao || 0);
                 STATE.totalLojasPlataforma = Number(mktRes.total_lojas_plataforma || 0);
+                if (usuarioComumLogado) {
+                    STATE.lojas = STATE.lojas.filter((l) => l && !l.eh_demonstracao && l.slug !== 'loja-demonstracao-acheiaki');
+                    if (algRes && Array.isArray(algRes.para_voce_pratos)) {
+                        algRes.para_voce_pratos = algRes.para_voce_pratos.filter((p) => p && p.slug !== 'loja-demonstracao-acheiaki' && p.loja_slug !== 'loja-demonstracao-acheiaki');
+                    }
+                }
                 STATE.pratosIa = (algRes && algRes.success && Array.isArray(algRes.para_voce_pratos)) ? algRes.para_voce_pratos : [];
 
                 const nichosDisp = (mktRes.filtros_disponiveis && (mktRes.filtros_disponiveis.nichos_cidade || mktRes.filtros_disponiveis.nichos)) || [];
@@ -1085,11 +1096,14 @@
                 return;
             }
 
+            const ehCompradorLogado = Boolean(STATE.comprador || STATE.token);
             gridEl.innerHTML = '<div class="aki-empty-state" style="grid-column:1/-1;margin-bottom:8px;">'
                 + '<h3>Ainda não temos lojas parceiras cadastradas neste filtro ou bairro</h3>'
-                + '<p>Indique sua loja favorita ou cadastre a sua com <strong>30 dias grátis</strong>. Se preferir conhecer o sistema antes, acesse nossa <strong>Loja Demonstração Oficial</strong>:</p>'
+                + (ehCompradorLogado
+                    ? '<p>Indique sua loja favorita do bairro ou limpe os filtros para ver outras regiões disponíveis.</p>'
+                    : '<p>Indique sua loja favorita ou cadastre a sua com <strong>30 dias grátis</strong>. Se preferir conhecer o sistema antes, acesse nossa <strong>Loja Demonstração Oficial</strong>:</p>')
                 + '<div class="aki-empty-actions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
-                + '<a href="loja/loja-demonstracao-acheiaki/" class="mkt-btn-prim" style="text-decoration:none;display:inline-flex;align-items:center;">Abrir Loja Demonstração</a>'
+                + (ehCompradorLogado ? '' : '<a href="loja/loja-demonstracao-acheiaki/" class="mkt-btn-prim" style="text-decoration:none;display:inline-flex;align-items:center;">Abrir Loja Demonstração</a>')
                 + '<button type="button" class="mkt-btn-outline" id="aki-empty-indicar-loja">Indicar uma loja</button>'
                 + '<a href="cadastro.html?modo=cadastrar" class="mkt-btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;">Sou lojista, quero cadastrar</a>'
                 + '<button type="button" class="mkt-btn-outline" id="aki-empty-limpar-filtros">Limpar filtros</button>'
@@ -1862,14 +1876,24 @@
         document.querySelectorAll('[data-atalho-nicho]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 selecionarSegmento(btn.dataset.atalhoNicho || '');
-                const grid = $('mkt-grid-lojas');
+                const usuarioComumLogado = Boolean(STATE.comprador || STATE.token);
+        if (usuarioComumLogado) {
+            params.set('ocultar_demo', '1');
+        }
+
+        const grid = $('mkt-grid-lojas');
                 if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
             });
         });
         if ($('mkt-atalho-baratos')) $('mkt-atalho-baratos').addEventListener('click', () => {
             if ($('mkt-ordenar')) $('mkt-ordenar').value = 'preco';
             selecionarSegmento('');
-            const grid = $('mkt-grid-lojas');
+            const usuarioComumLogado = Boolean(STATE.comprador || STATE.token);
+        if (usuarioComumLogado) {
+            params.set('ocultar_demo', '1');
+        }
+
+        const grid = $('mkt-grid-lojas');
             if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         if ($('mkt-atalho-pedidos')) $('mkt-atalho-pedidos').addEventListener('click', () => trocarAba('pedidos'));

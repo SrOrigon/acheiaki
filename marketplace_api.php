@@ -180,7 +180,8 @@ if ($acao === 'listar_lojas') {
             continue;
         }
         $ehDemoItem = ($slugItem === 'loja-demonstracao-acheiaki' || !empty($l['eh_demo']));
-        if ($ocultarDemoVitrine && $ehDemoItem && $busca === '') {
+        $ocultarDemoPorUsuario = (($_GET['ocultar_demo'] ?? '') === '1');
+        if ($ehDemoItem && ($ocultarDemoPorUsuario || ($ocultarDemoVitrine && $busca === ''))) {
             continue;
         }
         if ($soAbertas && !$l['aberto']) {

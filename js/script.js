@@ -800,7 +800,32 @@ function iniciarVitrine() {
         }
     }
 
+    function isLojaDemonstracao() {
+        const slug = (typeof TENANT !== 'undefined' && TENANT.slug) ? String(TENANT.slug) : '';
+        return slug === 'loja-demonstracao-acheiaki' || location.pathname.indexOf('/loja/loja-demonstracao-acheiaki') !== -1;
+    }
+
+    function aplicarTravaDemoCheckout() {
+        if (!isLojaDemonstracao() || !btnEnviarPedidoFinal) return false;
+        btnEnviarPedidoFinal.disabled = true;
+        btnEnviarPedidoFinal.classList.add('desabilitado');
+        btnEnviarPedidoFinal.textContent = '🔒 Loja de Demonstração — Compra desativada';
+        if (!document.getElementById('aki-aviso-trava-demo') && btnEnviarPedidoFinal.parentNode) {
+            const aviso = document.createElement('div');
+            aviso.id = 'aki-aviso-trava-demo';
+            aviso.style.cssText = 'margin:10px 0 12px;padding:12px 14px;border-radius:12px;background:#EEF2FF;border:1px solid #C7D2FE;color:#1E1B4B;font-size:0.88rem;line-height:1.45;';
+            aviso.innerHTML = '<strong>Modo Demonstração:</strong> você pode testar o cardápio e o carrinho livremente, mas o envio de compras reais está bloqueado nesta loja modelo. <a href="/cadastro.html?modo=cadastrar" style="color:#4F46E5;font-weight:800;text-decoration:underline;">Criar minha loja grátis</a>';
+            btnEnviarPedidoFinal.parentNode.insertBefore(aviso, btnEnviarPedidoFinal);
+        }
+        return true;
+    }
+
     function enviarPedidoWhatsApp() {
+        if (isLojaDemonstracao()) {
+            aplicarTravaDemoCheckout();
+            showToast('Modo Demonstração: compras reais estão bloqueadas nesta loja modelo.', 'info');
+            return;
+        }
         if (carrinho.length === 0) return;
         const temIndisponivel = carrinho.some((it) => {
             const pLive = encontrarProdutoPorId(it.idProduto);
@@ -1752,6 +1777,7 @@ function iniciarVitrine() {
     if (modalConfirmacao) observerConfirmacao.observe(modalConfirmacao, { attributes: true, attributeFilter: ['class'] });
 
     function verificarDisponibilidadeEntrega() {
+        if (aplicarTravaDemoCheckout()) return;
         const aberta = isLojaAberta();
 
         if (!aberta) {
@@ -1774,7 +1800,9 @@ function iniciarVitrine() {
         }
     }
 
-    if (btnEnviarPedidoFinal && textoBotaoConfirmar()) {
+    if (isLojaDemonstracao()) {
+        aplicarTravaDemoCheckout();
+    } else if (btnEnviarPedidoFinal && textoBotaoConfirmar()) {
         btnEnviarPedidoFinal.textContent = textoBotaoConfirmar();
     }
 
@@ -1782,6 +1810,7 @@ function iniciarVitrine() {
     radiosTipoEntrega.forEach(radio => {
         radio.addEventListener('change', (e) => {
             campoHorario.classList.toggle('escondido', e.target.value !== 'agendar');
+            if (aplicarTravaDemoCheckout()) return;
 
             if (e.target.value === 'agora') {
                 verificarDisponibilidadeEntrega();
