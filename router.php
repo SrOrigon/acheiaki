@@ -64,6 +64,14 @@ if ($decodedPath === '/' && isset($_GET['q']) && trim((string) $_GET['q']) === '
     return true;
 }
 
+// Parametro de UI ?escolha=cliente|empresa consolidado com 301 para fragmento (#) para nao gerar URL alternativa no Google
+if ($decodedPath === '/' && isset($_GET['escolha'])) {
+    $esc = strtolower(trim((string) $_GET['escolha']));
+    $destEsc = in_array($esc, ['cliente', 'empresa'], true) ? '/#escolha=' . $esc : '/';
+    header('Location: ' . $destEsc, true, 301);
+    return true;
+}
+
 // Bloqueia acesso direto a arquivos sensíveis, dados internos, scripts CLI e bibliotecas
 $bloqueados = [
     '#^/data(/|$)#i',

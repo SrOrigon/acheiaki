@@ -2631,7 +2631,8 @@
             trocarAba(abaUrl);
         }
         carregarPerfil().then(() => {
-            const escolhaUrl = qs.get('escolha');
+            const hashMatch = (window.location.hash || '').match(/escolha=(cliente|empresa)/i);
+            const escolhaUrl = qs.get('escolha') || (hashMatch ? hashMatch[1].toLowerCase() : '');
             if (!STATE.comprador && (escolhaUrl === 'cliente' || escolhaUrl === 'empresa')) {
                 verificarGateObrigatorio(true, escolhaUrl);
             }
