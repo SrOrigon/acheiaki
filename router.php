@@ -72,6 +72,12 @@ if ($decodedPath === '/' && isset($_GET['escolha'])) {
     return true;
 }
 
+// ?modo=cadastrar é o padrão de /cadastro.html; consolida com 301 para evitar URL alternativa no Google
+if ($decodedPath === '/cadastro.html' && isset($_GET['modo']) && strtolower(trim((string) $_GET['modo'])) === 'cadastrar' && count($_GET) === 1) {
+    header('Location: /cadastro.html', true, 301);
+    return true;
+}
+
 // Bloqueia acesso direto a arquivos sensíveis, dados internos, scripts CLI e bibliotecas
 $bloqueados = [
     '#^/data(/|$)#i',
