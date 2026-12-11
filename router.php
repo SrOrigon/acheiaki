@@ -50,7 +50,7 @@ if ($decodedPath !== '/health.php' && $akiUa !== '' && !preg_match('/(Googlebot|
 
 // Rotas antigas de WordPress (resquicio de site anterior neste dominio):
 // 410 Gone instrui o Googlebot a desindexar definitivamente e parar de rastrear.
-if (preg_match('#^/(?:wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|xmlrpc\.php)(?:/|$)#i', $decodedPath)) {
+if (preg_match('#^/(?:wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|xmlrpc\.php|feed|comments/feed)(?:/|$)#i', $decodedPath)) {
     http_response_code(410);
     header('X-Robots-Tag: noindex, nofollow');
     header('Content-Type: text/plain; charset=utf-8');
@@ -370,11 +370,13 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
             if ($baseFile === 'index.html') {
                 $heroTitulo = trim((string) ($cfgLoja['TEXTOS']['HERO_TITULO'] ?? '')) ?: $nomeLoja;
                 $heroSub = trim((string) ($cfgLoja['TEXTOS']['HERO_SUBTITULO'] ?? '')) ?: ($slogan !== '' ? $slogan : 'Escolha seus favoritos e peça agora.');
-                $html = str_replace(
-                    ['<h1 data-bind="nome">Nome da Sua Loja</h1>', '<h4 data-bind="nome">Nome da Sua Loja</h4>', 'alt="Nome da Sua Loja Logo"', '<h2 data-bind="hero-titulo">Bem-vindo à sua loja</h2>', '<p data-bind="hero-subtitulo">Escolha seus favoritos e peça agora.</p>'],
-                    ['<h1 data-bind="nome">' . $nEsc . '</h1>', '<h4 data-bind="nome">' . $nEsc . '</h4>', 'alt="' . $nEsc . ' Logo"', '<h2 data-bind="hero-titulo">' . htmlspecialchars($heroTitulo, ENT_QUOTES, 'UTF-8') . '</h2>', '<p data-bind="hero-subtitulo">' . htmlspecialchars($heroSub, ENT_QUOTES, 'UTF-8') . '</p>'],
-                    $html
-                );
+                $heroTitEsc = htmlspecialchars($heroTitulo, ENT_QUOTES, 'UTF-8');
+                $heroSubEsc = htmlspecialchars($heroSub, ENT_QUOTES, 'UTF-8');
+                $html = preg_replace('/<h1\b[^>]*data-bind=["\']nome["\'][^>]*>.*?<\/h1>/is', '<h1 data-bind="nome">' . $nEsc . '</h1>', $html, 1) ?? $html;
+                $html = preg_replace('/<h4\b[^>]*data-bind=["\']nome["\'][^>]*>.*?<\/h4>/is', '<h4 data-bind="nome">' . $nEsc . '</h4>', $html, 1) ?? $html;
+                $html = preg_replace('/alt=["\'](?:Nome da Sua Loja Logo|Logo da loja)["\']/i', 'alt="' . $nEsc . ' Logo"', $html) ?? $html;
+                $html = preg_replace('/<h2\b[^>]*data-bind=["\']hero-titulo["\'][^>]*>.*?<\/h2>/is', '<h2 data-bind="hero-titulo">' . $heroTitEsc . '</h2>', $html, 1) ?? $html;
+                $html = preg_replace('/<p\b[^>]*data-bind=["\']hero-subtitulo["\'][^>]*>.*?<\/p>/is', '<p data-bind="hero-subtitulo">' . $heroSubEsc . '</p>', $html, 1) ?? $html;
 
                 // Extrai itens ativos do catálogo para SEO SSR (#lista-mais-pedidos, limpo pelo JS ao hidratar) e JSON-LD
                 $itensSeo = [];
