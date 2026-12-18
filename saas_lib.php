@@ -1830,7 +1830,11 @@ function pedidozap_criar_loja(array $dados)
     $perfil = is_array($dados['perfil'] ?? null) ? $dados['perfil'] : null;
 
     $tipoDocumento = strtolower(trim((string) ($dados['tipo_documento'] ?? '')));
-    $docRaw = (string) ($dados['cnpj'] ?? ($dados['cpf'] ?? ($perfil['cnpj'] ?? '')));
+    $cnpjBruto = trim((string) ($dados['cnpj'] ?? ''));
+    $cpfBruto = trim((string) ($dados['cpf'] ?? ''));
+    $docRaw = $tipoDocumento === 'cpf'
+        ? ($cpfBruto !== '' ? $cpfBruto : $cnpjBruto)
+        : ($cnpjBruto !== '' ? $cnpjBruto : ($cpfBruto !== '' ? $cpfBruto : (string) ($perfil['cnpj'] ?? '')));
     $docDigits = preg_replace('/\D/', '', $docRaw);
     if ($tipoDocumento === '') {
         $tipoDocumento = (strlen($docDigits) === 11) ? 'cpf' : 'cnpj';
