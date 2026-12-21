@@ -1075,7 +1075,7 @@
                     try {
                         const raw = localStorage.getItem(RASCUNHO_KEY) || '{}';
                         const tok = btoa(unescape(encodeURIComponent(raw)));
-                        const urlRet = window.location.origin + window.location.pathname + '?modo=cadastrar#rascunho=' + tok;
+                        const urlRet = window.location.origin + window.location.pathname + '#rascunho=' + tok;
                         const wppRet = 'https://wa.me/?text=' + encodeURIComponent('Continue o cadastro da minha loja no AcheIAki de onde parei: ' + urlRet);
                         if (navigator.clipboard && navigator.clipboard.writeText) {
                             navigator.clipboard.writeText(urlRet).catch(function () {});

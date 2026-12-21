@@ -65,7 +65,7 @@ function atualizarBotaoSom() {
         bar.id = 'aki-demo-painel-bar';
         bar.style.cssText = 'background:#EEF2FF;border:2px solid #4F46E5;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;';
         bar.innerHTML = '<div style="font-size:0.92rem;color:#1E1B4B;"><strong>🎯 Modo Demonstração (Painel Kanban)</strong> — Visualize pedidos, som e etapas sem alterar lojas reais.</div>'
-            + '<a href="/cadastro.html?modo=cadastrar" style="background:#4F46E5;color:#FFFFFF;padding:8px 14px;border-radius:10px;font-weight:800;font-size:0.86rem;text-decoration:none;white-space:nowrap;">Criar minha loja grátis</a>';
+            + '<a href="/cadastro.html" style="background:#4F46E5;color:#FFFFFF;padding:8px 14px;border-radius:10px;font-weight:800;font-size:0.86rem;text-decoration:none;white-space:nowrap;">Criar minha loja grátis</a>';
         const header = document.querySelector('.header');
         if (header) header.insertBefore(bar, header.firstChild);
     });

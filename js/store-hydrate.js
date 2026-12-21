@@ -798,7 +798,7 @@
         el.style.cssText = 'background:linear-gradient(90deg,#14532d,#0f766e);color:#fff;padding:12px 16px;font-size:0.93rem;line-height:1.45;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;';
         el.innerHTML = '<span><strong>🎯 Loja de demonstração</strong> · Cardápio de exemplo, não é uma loja real. Entre no painel com um clique, sem senha na tela.</span>'
             + '<button type="button" id="aki-btn-demo-painel" style="background:#F59E0B;color:#0F172A;border:none;border-radius:8px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:0.86rem;">Testar Painel do Dono (1 clique)</button>'
-            + '<a href="' + rootBase + 'cadastro.html?modo=cadastrar" style="background:#fff;color:#14532d;border-radius:8px;padding:7px 14px;font-weight:800;text-decoration:none;font-size:0.86rem;">Criar minha loja — 30 dias grátis</a>';
+            + '<a href="' + rootBase + 'cadastro.html" style="background:#fff;color:#14532d;border-radius:8px;padding:7px 14px;font-weight:800;text-decoration:none;font-size:0.86rem;">Criar minha loja — 30 dias grátis</a>';
         const body = document.body;
         if (body && body.firstChild) body.insertBefore(el, body.firstChild);
         else if (body) body.appendChild(el);

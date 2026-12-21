@@ -238,7 +238,7 @@
                         <strong id="sim-eco-ano" style="font-size:1.45rem;">R$ 24.001,20</strong>
                     </div>
                     <div style="grid-column:1/-1;">
-                        <a id="sim-cta-dinamico" href="cadastro.html?modo=cadastrar&plano=pro" class="v-btn-prim" style="width:100%;text-align:center;">Economize cerca de R$ 2.000,10/mês — começar 30 dias grátis</a>
+                        <a id="sim-cta-dinamico" href="cadastro.html?plano=pro" class="v-btn-prim" style="width:100%;text-align:center;">Economize cerca de R$ 2.000,10/mês — começar 30 dias grátis</a>
                     </div>
                 </div>
             </div>
@@ -267,7 +267,7 @@
                         <li><i class="fa-solid fa-check"></i><span>1 acesso do proprietário</span></li>
                         <li><i class="fa-solid fa-check"></i><span>Cadastro do cardápio em até 24h pela equipe</span></li>
                     </ul>
-                    <a href="cadastro.html?modo=cadastrar&plano=start" class="v-btn-sec">Começar 30 dias grátis</a>
+                    <a href="cadastro.html?plano=start" class="v-btn-sec">Começar 30 dias grátis</a>
                 </article>
 
                 <article class="v-plan-card destaque">
@@ -283,7 +283,7 @@
                         <li><i class="fa-solid fa-check"></i><span>Recuperação de carrinhos (até <strong>30/mês</strong> via WhatsApp)</span></li>
                         <li><i class="fa-solid fa-check"></i><span>Até <strong>3 funcionários</strong> com permissões</span></li>
                     </ul>
-                    <a href="cadastro.html?modo=cadastrar&plano=pro" class="v-btn-prim">Começar 30 dias grátis</a>
+                    <a href="cadastro.html?plano=pro" class="v-btn-prim">Começar 30 dias grátis</a>
                 </article>
 
                 <article class="v-plan-card">
@@ -300,7 +300,7 @@
                         <li><i class="fa-solid fa-check"></i><span>Estoque CMV, DRE, rastreio motoboy GPS e CSV livre</span></li>
                         <li><i class="fa-solid fa-check"></i><span>Suporte prioritário direto no WhatsApp</span></li>
                     </ul>
-                    <a href="cadastro.html?modo=cadastrar&plano=scale" class="v-btn-sec">Começar 30 dias grátis</a>
+                    <a href="cadastro.html?plano=scale" class="v-btn-sec">Começar 30 dias grátis</a>
                 </article>
             </div>
 
@@ -390,7 +390,7 @@
                 <h2 style="margin:0 0 6px;font-size:1.35rem;color:#0F172A;">O que você ganha: 50% OFF na 1ª mensalidade paga após os 30 dias grátis + montagem do catálogo em até 24h.</h2>
                 <p style="margin:0;color:#475569;"><strong>Até quando e quanto custa depois:</strong> o desconto vale para as 20 primeiras lojas aprovadas em cada bairro durante o lançamento local. Após o 1º mês com 50% OFF, você paga apenas a tabela normal do plano escolhido (R$ 49,90, R$ 99,90 ou R$ 169,90/mês), sem fidelidade.</p>
             </div>
-            <a href="cadastro.html?modo=cadastrar" class="v-btn-prim">Começar 30 dias grátis</a>
+            <a href="cadastro.html" class="v-btn-prim">Começar 30 dias grátis</a>
         </section>
 
         <!-- 4. COMO FUNCIONA (3 PASSOS) + COMPARATIVO -->
@@ -578,7 +578,7 @@
                 if (elEcoMes) elEcoMes.textContent = brl(ecoMes);
                 if (elAno) elAno.textContent = brl(ecoAno);
                 if (ctaDin) {
-                    ctaDin.href = 'cadastro.html?modo=cadastrar&plano=' + encodeURIComponent(chavePlano);
+                    ctaDin.href = 'cadastro.html?plano=' + encodeURIComponent(chavePlano);
                     ctaDin.textContent = 'Economize cerca de ' + brl(ecoMes) + '/mês — começar 30 dias grátis';
                 }
             }

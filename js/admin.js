@@ -550,7 +550,7 @@ async function iniciarAdmin() {
             + '</div>'
             + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
             + '<button type="button" onclick="var t=document.querySelector(\'#admin-tabs [data-tab=cardapio]\');if(t)t.click();" style="background:#ea580c;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:0.84rem;">📸 Testar Produtos</button>'
-            + '<a href="' + (window.location.pathname.indexOf('/loja/') !== -1 ? '../../cadastro.html?modo=cadastrar' : 'cadastro.html?modo=cadastrar') + '" style="background:#15803d;color:#fff;border-radius:9px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:0.84rem;display:inline-flex;align-items:center;">Criar minha loja — 30 dias grátis</a>'
+            + '<a href="' + (window.location.pathname.indexOf('/loja/') !== -1 ? '../../cadastro.html' : 'cadastro.html') + '" style="background:#15803d;color:#fff;border-radius:9px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:0.84rem;display:inline-flex;align-items:center;">Criar minha loja — 30 dias grátis</a>'
             + '</div>';
         const headerEl = document.querySelector('.admin-header');
         if (headerEl && headerEl.parentNode) headerEl.parentNode.insertBefore(guiaDemo, headerEl.nextSibling);
