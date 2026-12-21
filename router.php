@@ -78,6 +78,12 @@ if ($decodedPath === '/cadastro.html' && isset($_GET['modo']) && strtolower(trim
     return true;
 }
 
+// Templates de categoria vazios na raiz (sem ?tenant= ou ?loja=) consolidados com 301 para /
+if (preg_match('#^/(hamburgueres|porcoes|bebidas|combos|acai)\.html$#i', $decodedPath) && empty($_GET['tenant']) && empty($_GET['loja'])) {
+    header('Location: /', true, 301);
+    return true;
+}
+
 // Páginas globais/legais com ?tenant= ou ?loja= redirecionam 301 para a URL canônica limpa
 if (in_array(strtolower($decodedPath), ['/termos.html', '/privacidade.html', '/vender.html', '/cadastro.html'], true) && (isset($_GET['tenant']) || isset($_GET['loja']))) {
     $qsClean = $_GET;
