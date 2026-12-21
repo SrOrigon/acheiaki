@@ -814,7 +814,7 @@ function iniciarVitrine() {
             const aviso = document.createElement('div');
             aviso.id = 'aki-aviso-trava-demo';
             aviso.style.cssText = 'margin:10px 0 12px;padding:12px 14px;border-radius:12px;background:#EEF2FF;border:1px solid #C7D2FE;color:#1E1B4B;font-size:0.88rem;line-height:1.45;';
-            aviso.innerHTML = '<strong>Modo Demonstração:</strong> você pode testar o cardápio e o carrinho livremente, mas o envio de compras reais está bloqueado nesta loja modelo. <a href="/cadastro.html?modo=cadastrar" style="color:#4F46E5;font-weight:800;text-decoration:underline;">Criar minha loja grátis</a>';
+            aviso.innerHTML = '<strong>Modo Demonstração:</strong> você pode testar o cardápio e o carrinho livremente, mas o envio de compras reais está bloqueado nesta loja modelo. <a href="/cadastro.html" style="color:#4F46E5;font-weight:800;text-decoration:underline;">Criar minha loja grátis</a>';
             btnEnviarPedidoFinal.parentNode.insertBefore(aviso, btnEnviarPedidoFinal);
         }
         return true;

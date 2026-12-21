@@ -1076,7 +1076,7 @@
             if (noticeEl) {
                 if (reais === 0 && demoCount > 0) {
                     noticeEl.hidden = false;
-                    noticeEl.innerHTML = '<strong>Fase de lançamento local:</strong> as primeiras lojas parceiras da sua região estão sendo credenciadas. Explore abaixo a <strong>Loja de demonstração</strong> para ver como o sistema funciona ou <a href="cadastro.html?modo=cadastrar" style="color:#3730A3;font-weight:800;">cadastre sua empresa com 30 dias grátis</a>.';
+                    noticeEl.innerHTML = '<strong>Fase de lançamento local:</strong> as primeiras lojas parceiras da sua região estão sendo credenciadas. Explore abaixo a <strong>Loja de demonstração</strong> para ver como o sistema funciona ou <a href="cadastro.html" style="color:#3730A3;font-weight:800;">cadastre sua empresa com 30 dias grátis</a>.';
                 } else {
                     noticeEl.hidden = true;
                 }
@@ -1105,7 +1105,7 @@
                 + '<div class="aki-empty-actions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
                 + (ehCompradorLogado ? '' : '<a href="loja/loja-demonstracao-acheiaki/" class="mkt-btn-prim" style="text-decoration:none;display:inline-flex;align-items:center;">Abrir Loja Demonstração</a>')
                 + '<button type="button" class="mkt-btn-outline" id="aki-empty-indicar-loja">Indicar uma loja</button>'
-                + '<a href="cadastro.html?modo=cadastrar" class="mkt-btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;">Sou lojista, quero cadastrar</a>'
+                + '<a href="cadastro.html" class="mkt-btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;">Sou lojista, quero cadastrar</a>'
                 + '<button type="button" class="mkt-btn-outline" id="aki-empty-limpar-filtros">Limpar filtros</button>'
                 + '</div></div>';
 

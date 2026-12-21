@@ -78,6 +78,34 @@ if ($decodedPath === '/cadastro.html' && isset($_GET['modo']) && strtolower(trim
     return true;
 }
 
+// Páginas globais/legais com ?tenant= ou ?loja= redirecionam 301 para a URL canônica limpa
+if (in_array(strtolower($decodedPath), ['/termos.html', '/privacidade.html', '/vender.html', '/cadastro.html'], true) && (isset($_GET['tenant']) || isset($_GET['loja']))) {
+    $qsClean = $_GET;
+    unset($qsClean['tenant'], $qsClean['loja']);
+    if (strtolower($decodedPath) === '/cadastro.html' && isset($qsClean['modo']) && strtolower(trim((string) $qsClean['modo'])) === 'cadastrar' && count($qsClean) === 1) {
+        unset($qsClean['modo']);
+    }
+    $qsOut = !empty($qsClean) ? '?' . http_build_query($qsClean) : '';
+    header('Location: ' . strtolower($decodedPath) . $qsOut, true, 301);
+    return true;
+}
+
+// /index.html?tenant=... redireciona 301: default -> /, loja real -> /loja/{slug}/
+if (strtolower($decodedPath) === '/index.html' && empty($_GET['canal']) && (isset($_GET['tenant']) || isset($_GET['loja']))) {
+    $slugIdx = strtolower(trim((string) ($_GET['tenant'] ?? $_GET['loja'] ?? '')));
+    if ($slugIdx === '' || $slugIdx === 'default') {
+        header('Location: /', true, 301);
+        return true;
+    }
+    if (preg_match('/^[a-z0-9][a-z0-9_-]{0,63}$/', $slugIdx)) {
+        $qsIdx = $_GET;
+        unset($qsIdx['tenant'], $qsIdx['loja']);
+        $qsIdxOut = !empty($qsIdx) ? '?' . http_build_query($qsIdx) : '';
+        header('Location: /loja/' . rawurlencode($slugIdx) . '/' . $qsIdxOut, true, 301);
+        return true;
+    }
+}
+
 // Bloqueia acesso direto a arquivos sensíveis, dados internos, scripts CLI e bibliotecas
 $bloqueados = [
     '#^/data(/|$)#i',
@@ -693,7 +721,7 @@ if (preg_match('#^/cidade/([a-z0-9-]+)/?$#i', $decodedPath, $mCidade)) {
     echo "<h1 style=\"margin:12px 0 6px;\">" . ($temReaisCidade ? "Lojas, Serviços e Comida em {$cidEsc}" : "{$cidEsc} em fase de lançamento no AcheIAki") . "</h1>";
     echo "<p style=\"color:#475569;margin:0 0 20px;\">Sem comissão para a loja, preço de balcão pra você. A taxa de entrega é definida por cada loja.</p>";
     if (empty($lojasCidade)) {
-        echo "<div class=\"aki-empty-state\"><h3>Ainda não temos lojas reais cadastradas em {$cidEsc}</h3><p>Indique uma loja do seu bairro na página inicial ou cadastre a sua empresa com 30 dias grátis.</p><a class=\"mkt-btn-prim\" href=\"/cadastro.html?modo=cadastrar\">Cadastrar empresa em {$cidEsc}</a></div>";
+        echo "<div class=\"aki-empty-state\"><h3>Ainda não temos lojas reais cadastradas em {$cidEsc}</h3><p>Indique uma loja do seu bairro na página inicial ou cadastre a sua empresa com 30 dias grátis.</p><a class=\"mkt-btn-prim\" href=\"/cadastro.html\">Cadastrar empresa em {$cidEsc}</a></div>";
     } else {
         if (!$temReaisCidade) {
             echo "<div class=\"aki-launch-notice\" style=\"margin-bottom:16px;\"><strong>Ambiente de demonstração:</strong> ainda não há lojas reais publicadas em {$cidEsc}. Veja abaixo como funciona a vitrine de demonstração ou cadastre sua loja com <strong>30 dias grátis e 0% de comissão</strong>.</div>";
@@ -858,7 +886,12 @@ if (preg_match('#^/loja/([a-zA-Z0-9_-]+)(?:/([A-Za-z0-9_-]+\.html)?)?$#i', $deco
     $htmlLow = strtolower($htmlName);
     if (in_array($htmlLow, ['marketplace.html', 'vender.html', 'cadastro.html', 'termos.html', 'privacidade.html'], true)) {
         $destinoRoot = ($htmlLow === 'marketplace.html') ? '/' : '/' . $htmlLow;
-        $qsStr = !empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
+        $qsRoot = $_GET;
+        unset($qsRoot['tenant'], $qsRoot['loja']);
+        if ($htmlLow === 'cadastro.html' && isset($qsRoot['modo']) && strtolower(trim((string) $qsRoot['modo'])) === 'cadastrar' && count($qsRoot) === 1) {
+            unset($qsRoot['modo']);
+        }
+        $qsStr = !empty($qsRoot) ? '?' . http_build_query($qsRoot) : '';
         header('Location: ' . $destinoRoot . $qsStr, true, 301);
         return true;
     }

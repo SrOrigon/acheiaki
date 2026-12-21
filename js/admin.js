@@ -640,7 +640,7 @@ async function iniciarAdmin() {
         inputTenantSlug.value = tenantAtual;
         inputTenantSlug.readOnly = true;
     }
-    if (linkVerSite) linkVerSite.href = tenantAtual === 'default' ? 'index.html?tenant=default' : adminPageUrl('index.html');
+    if (linkVerSite) linkVerSite.href = tenantAtual === 'default' ? '/' : adminPageUrl('index.html');
     if (linkKanban) linkKanban.href = adminPageUrl('painel.html');
     const linkCozinha = document.getElementById('link-cozinha');
     if (linkCozinha) linkCozinha.href = adminPageUrl('cozinha.html');
@@ -807,7 +807,7 @@ async function iniciarAdmin() {
     const btnVerSite = document.getElementById('btn-ver-site');
     if (btnVerSite) {
         btnVerSite.addEventListener('click', () => {
-            window.open(tenantAtual === 'default' ? 'index.html?tenant=default' : adminPageUrl('index.html'), '_blank');
+            window.open(tenantAtual === 'default' ? '/' : adminPageUrl('index.html'), '_blank');
         });
     }
 
