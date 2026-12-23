@@ -219,8 +219,9 @@ function iniciarVitrine() {
         return freteAtual;
     }
 
-    function htmlResumoValores(info) {
+    function htmlResumoValores(info, incluirTotal) {
         if (!info || carrinho.length === 0) return '';
+        const mostrarTotal = incluirTotal !== false;
         const pendente = modoRecebimento !== 'retirada' && !info.ok && !info.foraDaArea && !info.abaixoDoMinimo && !enderecoCliente.rua;
         if (pendente) {
             return '<p style="margin:0;">Subtotal: <strong>' + formatarMoeda(info.subtotal) + '</strong></p>'
@@ -235,7 +236,7 @@ function iniciarVitrine() {
         return '<p style="margin:0;">Subtotal: <strong>' + formatarMoeda(info.subtotal) + '</strong></p>'
             + '<p style="margin:0;">Taxa de entrega' + (info.detalhe ? ' (' + info.detalhe + ')' : '') + ': <strong>' + formatarMoeda(info.valor) + '</strong></p>'
             + (desc > 0 ? '<p style="margin:0;color:#059669;">Desconto (' + cupomAplicado.codigo + '): <strong>-' + formatarMoeda(desc) + '</strong></p>' : '')
-            + '<p style="margin:4px 0 0;font-size:1.05em;">Total: <strong>' + formatarMoeda(totalComDesc) + '</strong></p>'
+            + (mostrarTotal ? '<p style="margin:4px 0 0;font-size:1.05em;">Total: <strong>' + formatarMoeda(totalComDesc) + '</strong></p>' : '')
             + aviso;
     }
 
@@ -260,7 +261,7 @@ function iniciarVitrine() {
         const info = freteAtual || calcularFreteAtual();
         ['resumo-frete-carrinho', 'resumo-frete-confirmacao'].forEach((id) => {
             const el = document.getElementById(id);
-            if (el) el.innerHTML = htmlResumoValores(info);
+            if (el) el.innerHTML = htmlResumoValores(info, id !== 'resumo-frete-carrinho');
         });
         return info;
     }

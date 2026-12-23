@@ -1873,6 +1873,7 @@ textarea:focus-visible {
     }
 
     .mkt-hero.mkt-hero-v2 .mkt-search.mkt-search-v2 input {
+        flex: 1 1 calc(100% - 32px);
         min-height: 40px;
         font-size: 0.92rem;
     }
@@ -1904,4 +1905,13 @@ textarea:focus-visible {
         align-items: center;
         padding: 10px 12px;
     }
+}
+
+/* Ocultar barra de rolagem nativa feia nos chips horizontais de categoria */
+.aki-cat-chips {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.aki-cat-chips::-webkit-scrollbar {
+    display: none;
 }

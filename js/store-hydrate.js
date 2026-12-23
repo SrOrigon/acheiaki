@@ -407,8 +407,20 @@
             : (itensFonte.length
                 ? itensFonte.reduce((acc, it) => acc + Number(it.nota || 5), 0) / itensFonte.length
                 : 0);
-        const pct = vitrineRepState.resumo && vitrineRepState.resumo.percentuais ? vitrineRepState.resumo.percentuais : {};
-        const dist = vitrineRepState.resumo && vitrineRepState.resumo.distribuicao ? vitrineRepState.resumo.distribuicao : {};
+        let dist = (vitrineRepState.resumo && vitrineRepState.resumo.distribuicao) ? vitrineRepState.resumo.distribuicao : {};
+        let pct = (vitrineRepState.resumo && vitrineRepState.resumo.percentuais) ? vitrineRepState.resumo.percentuais : {};
+        const somaDist = [1, 2, 3, 4, 5].reduce((acc, s) => acc + Number(dist[String(s)] || 0), 0);
+        if (somaDist === 0 && itensFonte.length > 0) {
+            dist = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
+            itensFonte.forEach((it) => {
+                const st = Math.max(1, Math.min(5, Math.round(Number(it.nota || it.estrelas || 5))));
+                dist[String(st)] = (dist[String(st)] || 0) + 1;
+            });
+            pct = {};
+            [1, 2, 3, 4, 5].forEach((s) => {
+                pct[String(s)] = Math.round((dist[String(s)] / itensFonte.length) * 100);
+            });
+        }
         const criterios = vitrineRepState.resumo && vitrineRepState.resumo.criterios ? vitrineRepState.resumo.criterios : {};
         const topTags = vitrineRepState.resumo && Array.isArray(vitrineRepState.resumo.top_tags)
             ? vitrineRepState.resumo.top_tags
@@ -511,6 +523,8 @@
     }
 
     async function carregarAvaliacoesPublicasVitrine(tenant) {
+        if (vitrineRepState._loadingTenant === tenant) return;
+        vitrineRepState._loadingTenant = tenant;
         const cacheKey = 'pz_offline_reviews_' + tenant;
         try {
             const cached = localStorage.getItem(cacheKey);

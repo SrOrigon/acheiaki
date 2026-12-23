@@ -118,8 +118,8 @@ function pz_mp_ler_config_loja($slug = null)
         $salvo = [];
     }
 
-    $token = pz_mp_descriptografar($salvo['access_token_enc'] ?? ($salvo['access_token'] ?? ''));
-    $whSecret = pz_mp_descriptografar($salvo['webhook_secret_enc'] ?? ($salvo['webhook_secret'] ?? ''));
+    $token = pz_mp_descriptografar(!empty($salvo['access_token_enc']) ? $salvo['access_token_enc'] : ($salvo['access_token'] ?? ''));
+    $whSecret = pz_mp_descriptografar(!empty($salvo['webhook_secret_enc']) ? $salvo['webhook_secret_enc'] : ($salvo['webhook_secret'] ?? ''));
     $refresh = pz_mp_descriptografar($salvo['oauth_refresh_token_enc'] ?? '');
 
     return [

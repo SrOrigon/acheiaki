@@ -60,7 +60,7 @@ function pedidozap_default_tutorial_passos()
         [
             'id' => 'cardapio',
             'titulo' => 'Produtos, categorias, preços e fotos',
-            'texto' => 'Cadastre seus produtos, pratos ou serviços com preço, foto (convertida automaticamente para WebP leve) e opcionais na aba Meus Produtos. Se precisar criar ou renomear categorias, use Categorias (Manual). Limites: até 30 produtos no Start, até 80 no Pro e ilimitados no Scale IA.',
+            'texto' => 'Cadastre seus produtos, pratos ou serviços com preço, foto (convertida automaticamente para WebP leve) e opcionais na aba Meus Produtos. Se precisar criar ou renomear categorias, use Categorias (Manual). Limites: até 80 produtos no Start, até 150 no Pro e ilimitados no Scale IA.',
             'aba' => 'cardapio',
             'link' => '',
             'plano' => 'Todos os planos',

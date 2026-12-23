@@ -213,6 +213,9 @@ if ($acao === 'listar_lojas') {
             ];
             $catsLoja = is_array($l['categorias'] ?? null) ? $l['categorias'] : [];
             foreach ($catsLoja as $catSlug => $catMeta) {
+                if (is_array($catMeta) && array_key_exists('ativo', $catMeta) && !$catMeta['ativo']) {
+                    continue;
+                }
                 $partesLoja[] = (string) $catSlug;
                 if (is_array($catMeta)) {
                     $partesLoja[] = (string) ($catMeta['nome'] ?? '');
