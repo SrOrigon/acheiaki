@@ -212,8 +212,18 @@ if ($acao === 'listar_lojas') {
                 (string) ($l['cidade'] ?? ''),
             ];
             $catsLoja = is_array($l['categorias'] ?? null) ? $l['categorias'] : [];
+            $catsComItem = [];
+            foreach ($l['itens'] as $itCat) {
+                $cKey = pz_territorio_norm((string) ($itCat['categoria'] ?? ''));
+                if ($cKey !== '') {
+                    $catsComItem[$cKey] = true;
+                }
+            }
             foreach ($catsLoja as $catSlug => $catMeta) {
                 if (is_array($catMeta) && array_key_exists('ativo', $catMeta) && !$catMeta['ativo']) {
+                    continue;
+                }
+                if (!isset($catsComItem[pz_territorio_norm((string) $catSlug)])) {
                     continue;
                 }
                 $partesLoja[] = (string) $catSlug;
