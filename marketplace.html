@@ -119,27 +119,56 @@
 
         <!-- ABA 1: LOJAS -->
         <section id="mkt-pane-descobrir" class="mkt-pane">
-            <section class="mkt-hero">
-                <h1>Peça de lojas perto de você</h1>
-                <p>Você paga o preço da loja, sem taxa extra — ou venda seus produtos com 0% de comissão.</p>
-                <div class="mkt-search-wrap">
-                    <div class="mkt-search">
-                        <i class="fa-solid fa-magnifying-glass" style="color:#475569;" aria-hidden="true"></i>
-                        <input type="search" id="mkt-busca" aria-label="Buscar produto, categoria, loja ou bairro" placeholder="Buscar lanche, pizza, mercado, loja ou bairro...">
-                        <button type="button" id="mkt-btn-gps-topo" style="background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE;border-radius:10px;min-height:44px;padding:0 12px;font-weight:700;font-size:0.86rem;cursor:pointer;white-space:nowrap;" title="Informar CEP, endereço ou bairro">
-                            <i class="fa-solid fa-location-dot" aria-hidden="true"></i> CEP / Bairro
-                        </button>
-                        <button type="button" id="mkt-btn-buscar" class="mkt-btn-buscar">Buscar</button>
+            <section class="mkt-hero mkt-hero-v2">
+                <div class="mkt-hero-v2-main">
+                    <span class="mkt-hero-v2-badge"><i class="fa-solid fa-bolt" aria-hidden="true"></i> 0% comissão · Preço real da loja · Entrega local</span>
+                    <h1>Peça de lojas perto de você</h1>
+                    <p>Compre direto de comércios do seu bairro sem taxa extra — ou venda seus produtos com <strong>0% de comissão</strong> e assinatura fixa.</p>
+                    <div class="mkt-search-wrap">
+                        <div class="mkt-search mkt-search-v2">
+                            <i class="fa-solid fa-magnifying-glass mkt-search-ico" aria-hidden="true"></i>
+                            <input type="search" id="mkt-busca" aria-label="Buscar produto, categoria, loja ou bairro" placeholder="Buscar lanche, mercado, beleza, serviço ou bairro...">
+                            <button type="button" id="mkt-btn-gps-topo" class="mkt-btn-cep" title="Informar CEP, endereço ou bairro">
+                                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                <span>CEP / Bairro</span>
+                            </button>
+                            <button type="button" id="mkt-btn-buscar" class="mkt-btn-buscar">Buscar</button>
+                        </div>
+                    </div>
+                    <div class="mkt-hero-v2-actions">
+                        <a href="#mkt-grid-lojas" class="mkt-hero-btn mkt-hero-btn-prim">
+                            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                            <span>Pedir agora</span>
+                        </a>
+                        <a href="vender.html" class="mkt-hero-btn mkt-hero-btn-gold">
+                            <i class="fa-solid fa-store" aria-hidden="true"></i>
+                            <span>Quero vender no Ache<span class="aki-ia-dark">IA</span>ki</span>
+                        </a>
                     </div>
                 </div>
-                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
-                    <a href="#mkt-grid-lojas" style="background:#FFFFFF;color:#3730A3;border-radius:12px;padding:10px 18px;font-weight:800;font-size:0.92rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
-                        <i class="fa-solid fa-bag-shopping"></i> Pedir agora
-                    </a>
-                    <a href="vender.html" style="background:#F59E0B;color:#0F172A;border-radius:12px;padding:10px 18px;font-weight:800;font-size:0.92rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
-                        <i class="fa-solid fa-store"></i> Quero vender no AcheIAki
-                    </a>
-                </div>
+                <aside class="mkt-hero-v2-aside" aria-label="Vantagens do AcheIAki">
+                    <div class="mkt-hero-stat">
+                        <div class="mkt-hero-stat-ico"><i class="fa-solid fa-percent" aria-hidden="true"></i></div>
+                        <div>
+                            <strong>0% de comissão</strong>
+                            <span>Preço real de balcão, sem taxa escondida</span>
+                        </div>
+                    </div>
+                    <div class="mkt-hero-stat">
+                        <div class="mkt-hero-stat-ico"><i class="fa-solid fa-shop" aria-hidden="true"></i></div>
+                        <div>
+                            <strong>Todo o bairro aqui</strong>
+                            <span>Comida, mercado, beleza, serviços e mais</span>
+                        </div>
+                    </div>
+                    <div class="mkt-hero-stat">
+                        <div class="mkt-hero-stat-ico"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></div>
+                        <div>
+                            <strong>Direto no WhatsApp</strong>
+                            <span>Fale com a loja e acompanhe seu pedido</span>
+                        </div>
+                    </div>
+                </aside>
             </section>
 
             <div role="status" style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:14px;padding:11px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:0.9rem;color:#1E1B4B;">
