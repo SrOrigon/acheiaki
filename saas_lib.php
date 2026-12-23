@@ -207,8 +207,8 @@ function pedidozap_saas_config()
         'razao_social' => '',
         'slogan_plataforma' => 'Lanches, Pizzarias e Comida perto de você',
         'suporte_whatsapp' => '',
-        'email_comercial' => 'srorigon@gmail.com',
-        'dpo_email' => 'srorigon@gmail.com',
+        'email_comercial' => 'contato@acheiakionline.com',
+        'dpo_email' => 'contato@acheiakionline.com',
         'cnpj_plataforma' => '70.388.131/0001-73',
         'endereco_comercial' => '',
         'cidade_atendimento' => '',
@@ -301,11 +301,11 @@ function pedidozap_saas_config()
     if (trim((string) ($cfg['horario_atendimento'] ?? '')) === '' || trim((string) ($cfg['horario_atendimento'] ?? '')) === 'Seg a Sáb · 08h às 20h') {
         $cfg['horario_atendimento'] = 'Plataforma ativa 24h (o horário de funcionamento de cada loja é definido pelo próprio comerciante)';
     }
-    if (stripos((string) ($cfg['dpo_email'] ?? ''), '@acheiaki.com.br') !== false || strcasecmp(trim((string) ($cfg['dpo_email'] ?? '')), 'privacidade@acheiakionline.com') === 0) {
-        $cfg['dpo_email'] = 'srorigon@gmail.com';
+    if (trim((string) ($cfg['dpo_email'] ?? '')) === '' || stripos((string) ($cfg['dpo_email'] ?? ''), '@acheiaki.com.br') !== false || stripos((string) ($cfg['dpo_email'] ?? ''), '@gmail.com') !== false || strcasecmp(trim((string) ($cfg['dpo_email'] ?? '')), 'privacidade@acheiakionline.com') === 0) {
+        $cfg['dpo_email'] = 'contato@acheiakionline.com';
     }
-    if (stripos((string) ($cfg['email_comercial'] ?? ''), '@acheiaki.com.br') !== false || strcasecmp(trim((string) ($cfg['email_comercial'] ?? '')), 'contato@acheiakionline.com') === 0) {
-        $cfg['email_comercial'] = 'srorigon@gmail.com';
+    if (trim((string) ($cfg['email_comercial'] ?? '')) === '' || stripos((string) ($cfg['email_comercial'] ?? ''), '@acheiaki.com.br') !== false || stripos((string) ($cfg['email_comercial'] ?? ''), '@gmail.com') !== false) {
+        $cfg['email_comercial'] = 'contato@acheiakionline.com';
     }
     $envMapaIdentidade = [
         'ACHEIAKI_RAZAO_SOCIAL' => 'razao_social',
@@ -859,7 +859,7 @@ function pedidozap_cobranca_detalhes(array $loja, ?array $saas = null, ?string $
                 'nivel' => $diasRestantes <= 5 ? 'aviso' : 'info',
                 'chave' => ($diasRestantes <= 0 ? 'teste_hoje_' : ($diasRestantes <= 2 ? 'teste_2d_' : 'teste_ativo_')) . $vencimento,
                 'titulo' => $tituloT,
-                'mensagem' => 'Seu período de teste libera os recursos do plano básico Start (até 100 pedidos/mês e 30 produtos). Para liberar Cozinha, WhatsApp/IA ou recursos Pro/Scale IA — ou garantir sua loja ativa quando o teste terminar em ' . $vencBr . ' — pague pelo Mercado Pago (PIX ou Cartão).',
+                'mensagem' => 'Seu período de teste libera os recursos do plano básico Start (até 100 pedidos/mês e 80 produtos). Para liberar Cozinha, WhatsApp/IA ou recursos Pro/Scale IA — ou garantir sua loja ativa quando o teste terminar em ' . $vencBr . ' — pague pelo Mercado Pago (PIX ou Cartão).',
                 'cta_texto' => 'Pagar plano e liberar agora (' . pedidozap_fmt_brl($valorTotal) . ')',
             ];
         }

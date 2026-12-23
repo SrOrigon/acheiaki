@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#4F46E5">
     <title>AcheIAki para Lojistas — Catálogo e Cardápio Digital Sem Comissão</title>
-    <meta name="description" content="Receba pedidos ilimitados direto no seu WhatsApp com catálogo ou cardápio digital próprio e ZERO comissão por venda. 30 dias grátis + montagem em 24h.">
+    <meta name="description" content="Receba pedidos ilimitados direto no seu WhatsApp com catálogo ou cardápio digital próprio e 0% de comissão sobre seus pedidos. Monte na hora ou opte pelo Setup Assistido em 24h (grátis no Lote Fundador).">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="pt_BR">
@@ -246,11 +246,18 @@
 
         <!-- 3. PLANOS, REGRAS DOS 30 DIAS GRÁTIS E TABELA COMPARATIVA -->
         <section class="v-card" id="planos" aria-labelledby="planos-titulo">
-            <h2 id="planos-titulo">Planos transparentes — 0% de comissão sobre as suas vendas</h2>
-            <p class="v-sub"><strong>Sem pegadinha:</strong> o AcheIAki não cobra comissão sobre seus pedidos em nenhum plano. Eventuais tarifas da sua maquininha ou gateway de pagamento (se você usar) pertencem exclusivamente ao seu provedor financeiro.</p>
+            <h2 id="planos-titulo">Planos transparentes — 0% de comissão sobre seus pedidos</h2>
+            <p class="v-sub"><strong>Sem pegadinha:</strong> <strong>0% de comissão sobre seus pedidos — você paga apenas a assinatura fixa</strong> em todos os planos. Eventuais tarifas da sua maquininha ou gateway de pagamento (se você usar) pertencem exclusivamente ao seu provedor financeiro.</p>
 
-            <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:16px;padding:16px 18px;margin-bottom:18px;color:#14532D;font-size:0.93rem;line-height:1.55;">
-                <strong>Como funcionam os 30 dias grátis:</strong> você cria sua loja no plano básico <strong>Start sem cadastrar cartão de crédito</strong>. No <strong>31º dia</strong>, se ainda não tiver assinado um plano pago, a vitrine pública fica pausada para novos pedidos, <strong>mas todo o seu cardápio, fotos e configurações continuam salvos</strong> — basta escolher Start, Pro ou Scale IA no painel para voltar ao ar na hora, <strong>sem fidelidade nem multa</strong>.
+            <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:16px;padding:14px 18px;margin-bottom:16px;color:#1E1B4B;font-size:0.93rem;line-height:1.55;">
+                <strong>Como funcionam os 30 dias grátis:</strong> você cria sua loja no plano básico <strong>Start sem cadastrar cartão de crédito</strong> e monta tudo na hora (autoatendimento). No <strong>31º dia</strong>, se ainda não tiver assinado um plano pago, a vitrine pública fica pausada para novos pedidos, <strong>mas todo o seu cardápio, fotos e configurações continuam salvos</strong> — basta escolher Start, Pro ou Scale IA no painel para voltar ao ar, <strong>sem fidelidade nem multa</strong>.
+            </div>
+
+            <div id="v-ciclo-toggle-wrap" style="display:flex;justify-content:center;align-items:center;gap:10px;margin:0 0 18px;flex-wrap:wrap;" role="group" aria-label="Escolha o ciclo de cobrança">
+                <button type="button" id="v-btn-mensal" data-ciclo="mensal" style="min-height:42px;padding:8px 18px;border-radius:999px;border:2px solid #4F46E5;background:#4F46E5;color:#FFFFFF;font-weight:800;font-size:0.9rem;cursor:pointer;">Mensal</button>
+                <button type="button" id="v-btn-anual" data-ciclo="anual" style="min-height:42px;padding:8px 18px;border-radius:999px;border:2px solid #CBD5E1;background:#FFFFFF;color:#0F172A;font-weight:800;font-size:0.9rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                    Anual <span style="background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:800;">20% OFF · 2+ meses grátis</span>
+                </button>
             </div>
 
             <div class="v-plans-grid">
@@ -258,39 +265,42 @@
                     <span class="v-plan-badge" style="background:#E2E8F0;color:#0F172A;">Porta de entrada</span>
                     <div>
                         <h3 style="margin:0 0 4px;font-size:1.25rem;">Plano Start</h3>
-                        <div class="v-plan-price">R$ 49,90<span>/mês</span></div>
+                        <div class="v-plan-price" data-plan-price="start">R$ 49,90<span>/mês</span></div>
+                        <small data-plan-note="start" style="display:block;color:#475569;font-size:0.8rem;margin-top:2px;">Assinatura mensal fixa · sem fidelidade</small>
                     </div>
                     <ul class="v-plan-list">
                         <li><i class="fa-solid fa-check"></i><span><strong>0% comissão</strong> · até <strong>100 pedidos/mês</strong></span></li>
-                        <li><i class="fa-solid fa-check"></i><span>Até <strong>30 produtos</strong> com link próprio + QR Code</span></li>
+                        <li><i class="fa-solid fa-check"></i><span>Até <strong>80 produtos</strong> com link próprio + QR Code</span></li>
                         <li><i class="fa-solid fa-check"></i><span>Painel Kanban simples e impressão térmica</span></li>
                         <li><i class="fa-solid fa-check"></i><span>1 acesso do proprietário</span></li>
-                        <li><i class="fa-solid fa-check"></i><span>Cadastro do cardápio em até 24h pela equipe</span></li>
+                        <li><i class="fa-solid fa-check"></i><span>Monte na hora (self-service) · Setup Assistido opcional</span></li>
                     </ul>
-                    <a href="cadastro.html?plano=start" class="v-btn-sec">Começar 30 dias grátis</a>
+                    <a href="cadastro.html?plano=start" data-plan-cta="start" class="v-btn-sec">Começar 30 dias grátis</a>
                 </article>
 
                 <article class="v-plan-card destaque">
-                    <span class="v-plan-badge">Recomendado · Mais escolhido</span>
+                    <span class="v-plan-badge">Recomendado</span>
                     <div>
                         <h3 style="margin:0 0 4px;font-size:1.25rem;">Plano Pro</h3>
-                        <div class="v-plan-price">R$ 99,90<span>/mês</span></div>
+                        <div class="v-plan-price" data-plan-price="pro">R$ 99,90<span>/mês</span></div>
+                        <small data-plan-note="pro" style="display:block;color:#475569;font-size:0.8rem;margin-top:2px;">Assinatura mensal fixa · sem fidelidade</small>
                     </div>
                     <ul class="v-plan-list">
                         <li><i class="fa-solid fa-check"></i><span><strong>0% comissão</strong> · até <strong>300 pedidos/mês</strong></span></li>
-                        <li><i class="fa-solid fa-check"></i><span>Até <strong>80 produtos</strong> + Tela de Cozinha/Expedição</span></li>
+                        <li><i class="fa-solid fa-check"></i><span>Até <strong>150 produtos</strong> + Tela de Cozinha/Expedição</span></li>
                         <li><i class="fa-solid fa-check"></i><span>Cupons de desconto, fidelidade e fluxo de caixa</span></li>
                         <li><i class="fa-solid fa-check"></i><span>Recuperação de carrinhos (até <strong>30/mês</strong> via WhatsApp)</span></li>
                         <li><i class="fa-solid fa-check"></i><span>Até <strong>3 funcionários</strong> com permissões</span></li>
                     </ul>
-                    <a href="cadastro.html?plano=pro" class="v-btn-prim">Começar 30 dias grátis</a>
+                    <a href="cadastro.html?plano=pro" data-plan-cta="pro" class="v-btn-prim">Começar 30 dias grátis</a>
                 </article>
 
                 <article class="v-plan-card">
                     <span class="v-plan-badge" style="background:#0F172A;color:#F8FAFC;">Ilimitado + Automação</span>
                     <div>
                         <h3 style="margin:0 0 4px;font-size:1.25rem;">Plano Scale IA</h3>
-                        <div class="v-plan-price">R$ 169,90<span>/mês</span></div>
+                        <div class="v-plan-price" data-plan-price="scale">R$ 169,90<span>/mês</span></div>
+                        <small data-plan-note="scale" style="display:block;color:#475569;font-size:0.8rem;margin-top:2px;">Assinatura mensal fixa · sem fidelidade</small>
                     </div>
                     <ul class="v-plan-list">
                         <li><i class="fa-solid fa-check"></i><span><strong>Pedidos e produtos ilimitados</strong> (0% comissão)</span></li>
@@ -300,7 +310,7 @@
                         <li><i class="fa-solid fa-check"></i><span>Estoque CMV, DRE, rastreio motoboy GPS e CSV livre</span></li>
                         <li><i class="fa-solid fa-check"></i><span>Suporte prioritário direto no WhatsApp</span></li>
                     </ul>
-                    <a href="cadastro.html?plano=scale" class="v-btn-sec">Começar 30 dias grátis</a>
+                    <a href="cadastro.html?plano=scale" data-plan-cta="scale" class="v-btn-sec">Começar 30 dias grátis</a>
                 </article>
             </div>
 
@@ -329,8 +339,8 @@
                         </tr>
                         <tr>
                             <td>Produtos no cardápio</td>
-                            <td>Até 30 produtos</td>
-                            <td class="aki-col">Até 80 produtos</td>
+                            <td>Até 80 produtos</td>
+                            <td class="aki-col">Até 150 produtos</td>
                             <td><strong>Ilimitados</strong></td>
                         </tr>
                         <tr>
@@ -359,9 +369,9 @@
                         </tr>
                         <tr>
                             <td>Suporte e montagem inicial</td>
-                            <td>Setup em 24h + WhatsApp</td>
-                            <td class="aki-col">Setup em 24h + Prioridade fila</td>
-                            <td>Setup em 24h + Suporte prioritário</td>
+                            <td>Autoatendimento + WhatsApp (Setup 24h no Lote Fundador)</td>
+                            <td class="aki-col">Autoatendimento + Prioridade fila (Setup 24h no Lote Fundador)</td>
+                            <td>Autoatendimento + Suporte prioritário (Setup 24h no Lote Fundador)</td>
                         </tr>
                     </tbody>
                 </table>
@@ -383,25 +393,25 @@
             </div>
         </section>
 
-        <!-- 4. OFERTA DE LANÇAMENTO ("PRIMEIROS FUNDADORES · LOTE 1") -->
-        <section class="v-lote">
-            <div style="max-width:700px;">
-                <strong style="display:inline-block;color:#92400E;font-size:0.875rem;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Primeiros Fundadores — Lote 1 (20 primeiras lojas por bairro em fase de lançamento local)</strong>
-                <h2 style="margin:0 0 6px;font-size:1.35rem;color:#0F172A;">O que você ganha: 50% OFF na 1ª mensalidade paga após os 30 dias grátis + montagem do catálogo em até 24h.</h2>
-                <p style="margin:0;color:#475569;"><strong>Até quando e quanto custa depois:</strong> o desconto vale para as 20 primeiras lojas aprovadas em cada bairro durante o lançamento local. Após o 1º mês com 50% OFF, você paga apenas a tabela normal do plano escolhido (R$ 49,90, R$ 99,90 ou R$ 169,90/mês), sem fidelidade.</p>
+        <!-- 4. OFERTA DE LANÇAMENTO ("LOTE FUNDADOR · 90 DIAS GRÁTIS") -->
+        <section class="v-lote" id="lote-fundador">
+            <div style="max-width:720px;">
+                <span style="display:inline-flex;align-items:center;gap:6px;background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;font-size:0.8rem;font-weight:800;padding:4px 12px;border-radius:999px;margin-bottom:8px;">🔥 Vagas limitadas: 20 lojas fundadoras</span>
+                <h2 style="margin:0 0 6px;font-size:1.35rem;color:#0F172A;">Lote Fundador: 90 dias grátis para as 20 primeiras lojas + Setup Assistido em 24h grátis.</h2>
+                <p style="margin:0;color:#475569;"><strong>Como funciona:</strong> o teste padrão para qualquer loja é de <strong>30 dias grátis</strong>. As <strong>20 primeiras lojas fundadoras</strong> ganham <strong>90 dias grátis</strong> (e Setup Assistido em até 24h pela equipe) em troca de fotos reais da loja/cardápio e divulgação local. Depois do período grátis, você paga apenas a assinatura fixa escolhida (R$ 49,90, R$ 99,90 ou R$ 169,90/mês no mensal, ou 20% OFF no anual), com <strong>0% de comissão sobre seus pedidos</strong>.</p>
             </div>
-            <a href="cadastro.html" class="v-btn-prim">Começar 30 dias grátis</a>
+            <a href="cadastro.html" class="v-btn-prim">Garantir vaga no Lote Fundador</a>
         </section>
 
         <!-- 4. COMO FUNCIONA (3 PASSOS) + COMPARATIVO -->
         <section class="v-card">
             <h2>Como funciona em 3 passos</h2>
-            <p class="v-sub">Simples para você gerenciar e rápido para o seu cliente pedir.</p>
+            <p class="v-sub">Monte sua própria loja na hora (self-service) ou conte com o Setup Assistido em 24h (grátis no Lote Fundador).</p>
             <div class="v-steps">
                 <div class="v-step">
                     <div class="v-step-num">1</div>
                     <h3 style="margin:0 0 6px;font-size:1.05rem;">Cadastre sua loja</h3>
-                    <p style="margin:0;color:#475569;font-size:0.9375rem;">Crie em minutos ou envie seu catálogo para nossa equipe montar em até 24h.</p>
+                    <p style="margin:0;color:#475569;font-size:0.9375rem;">Monte sua loja na hora pelo painel guiado (autoatendimento) ou opte pelo Setup Assistido em 24h pela equipe (grátis no Lote Fundador).</p>
                 </div>
                 <div class="v-step">
                     <div class="v-step-num">2</div>
@@ -445,10 +455,10 @@
                             <td class="aki-col">100% sua</td>
                         </tr>
                         <tr>
-                            <td>Cadastro feito pela equipe</td>
+                            <td>Montagem inicial do catálogo</td>
                             <td>Não se aplica</td>
                             <td>Não</td>
-                            <td class="aki-col">Sim, em até 24h</td>
+                            <td class="aki-col">Self-service na hora (Setup 24h grátis no Lote Fundador)</td>
                         </tr>
                     </tbody>
                 </table>
@@ -535,13 +545,50 @@
     <script>
         (function () {
             const PLANOS = {
-                start: { nome: 'Start', preco: 49.90 },
-                pro: { nome: 'Pro', preco: 99.90 },
-                scale: { nome: 'Scale IA', preco: 169.90 }
+                start: { nome: 'Start', preco: 49.90, anualMensal: 39.92, anualTotal: 479.04 },
+                pro: { nome: 'Pro', preco: 99.90, anualMensal: 79.92, anualTotal: 959.04 },
+                scale: { nome: 'Scale IA', preco: 169.90, anualMensal: 135.92, anualTotal: 1631.04 }
             };
             const WHATSAPP_COMERCIAL = '5521988366537';
+            let cicloAtual = 'mensal';
 
             const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const btnMensal = document.getElementById('v-btn-mensal');
+            const btnAnual = document.getElementById('v-btn-anual');
+
+            function aplicarCicloPlanos(ciclo) {
+                cicloAtual = ciclo === 'anual' ? 'anual' : 'mensal';
+                if (btnMensal && btnAnual) {
+                    const ehAnual = cicloAtual === 'anual';
+                    btnMensal.style.background = ehAnual ? '#FFFFFF' : '#4F46E5';
+                    btnMensal.style.color = ehAnual ? '#0F172A' : '#FFFFFF';
+                    btnMensal.style.borderColor = ehAnual ? '#CBD5E1' : '#4F46E5';
+                    btnAnual.style.background = ehAnual ? '#4F46E5' : '#FFFFFF';
+                    btnAnual.style.color = ehAnual ? '#FFFFFF' : '#0F172A';
+                    btnAnual.style.borderColor = ehAnual ? '#4F46E5' : '#CBD5E1';
+                }
+                Object.keys(PLANOS).forEach((slug) => {
+                    const p = PLANOS[slug];
+                    const elPrice = document.querySelector('[data-plan-price="' + slug + '"]');
+                    const elNote = document.querySelector('[data-plan-note="' + slug + '"]');
+                    const elCta = document.querySelector('[data-plan-cta="' + slug + '"]');
+                    if (elPrice) {
+                        const val = cicloAtual === 'anual' ? p.anualMensal : p.preco;
+                        elPrice.innerHTML = brl(val) + '<span>/mês</span>';
+                    }
+                    if (elNote) {
+                        elNote.textContent = cicloAtual === 'anual'
+                            ? ('No plano anual (' + brl(p.anualTotal) + '/ano · 20% OFF)')
+                            : 'Assinatura mensal fixa · sem fidelidade';
+                    }
+                    if (elCta) {
+                        elCta.href = 'cadastro.html?plano=' + slug + (cicloAtual === 'anual' ? '&ciclo=anual' : '');
+                    }
+                });
+                atualizarSimulador();
+            }
+            if (btnMensal) btnMensal.addEventListener('click', () => aplicarCicloPlanos('mensal'));
+            if (btnAnual) btnAnual.addEventListener('click', () => aplicarCicloPlanos('anual'));
             const inp = document.getElementById('sim-fat-input');
             const rng = document.getElementById('sim-fat-range');
             const rngTaxa = document.getElementById('sim-taxa-range');
@@ -568,13 +615,14 @@
                 if (inp && Number(inp.value) !== fat) inp.value = fat;
                 if (rng && Number(rng.value) !== fat) rng.value = fat;
                 if (lblTaxa) lblTaxa.textContent = taxaPct + '%';
+                const precoRef = cicloAtual === 'anual' ? plano.anualMensal : plano.preco;
                 const gastoAppsMes = Math.round(fat * (taxaPct / 100) * 100) / 100;
-                const ecoMes = Math.max(0, Math.round((gastoAppsMes - plano.preco) * 100) / 100);
+                const ecoMes = Math.max(0, Math.round((gastoAppsMes - precoRef) * 100) / 100);
                 const ecoAno = Math.round(ecoMes * 12 * 100) / 100;
                 if (elAppsLbl) elAppsLbl.textContent = 'Gasto em apps tradicionais (' + taxaPct + '%/mês)';
                 if (elApps) elApps.textContent = brl(gastoAppsMes);
-                if (elAkiLbl) elAkiLbl.textContent = 'Mensalidade AcheIAki ' + plano.nome;
-                if (elAki) elAki.textContent = brl(plano.preco);
+                if (elAkiLbl) elAkiLbl.textContent = 'Mensalidade AcheIAki ' + plano.nome + (cicloAtual === 'anual' ? ' (anual)' : '');
+                if (elAki) elAki.textContent = brl(precoRef);
                 if (elEcoMes) elEcoMes.textContent = brl(ecoMes);
                 if (elAno) elAno.textContent = brl(ecoAno);
                 if (ctaDin) {

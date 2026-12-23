@@ -668,6 +668,18 @@
         if (!cont) return;
 
         const nichoAtivo = (STATE.nichoAtivo || '').toLowerCase();
+        if (cont.classList.contains('aki-cat-chips')) {
+            cont.querySelectorAll('.aki-cat-card[data-nicho]').forEach((b) => {
+                const match = (b.dataset.nicho || '').toLowerCase() === nichoAtivo;
+                b.classList.toggle('ativo', match);
+                b.setAttribute('aria-selected', match ? 'true' : 'false');
+            });
+            if (hintEl) {
+                hintEl.hidden = true;
+                hintEl.textContent = '';
+            }
+            return;
+        }
         const cardAtivoExistente = nichoAtivo
             ? Array.from(cont.querySelectorAll('.aki-cat-card[data-nicho]')).some((b) => (b.dataset.nicho || '').toLowerCase() === nichoAtivo)
             : false;
@@ -1097,15 +1109,16 @@
             }
 
             const ehCompradorLogado = Boolean(STATE.comprador || STATE.token);
+            const temFiltroNicho = Boolean(STATE.nichoAtivo);
             gridEl.innerHTML = '<div class="aki-empty-state" style="grid-column:1/-1;margin-bottom:8px;">'
-                + '<h3>Ainda não temos lojas parceiras cadastradas neste filtro ou bairro</h3>'
+                + '<h3>' + (temFiltroNicho ? 'Ainda não há lojas cadastradas nesta categoria' : 'Ainda não temos lojas parceiras cadastradas neste filtro ou bairro') + '</h3>'
                 + (ehCompradorLogado
-                    ? '<p>Indique sua loja favorita do bairro ou limpe os filtros para ver outras regiões disponíveis.</p>'
-                    : '<p>Indique sua loja favorita ou cadastre a sua com <strong>30 dias grátis</strong>. Se preferir conhecer o sistema antes, acesse nossa <strong>Loja Demonstração Oficial</strong>:</p>')
+                    ? '<p>Indique sua loja favorita do bairro ou limpe os filtros para ver outras opções disponíveis.</p>'
+                    : '<p>Traga seu negócio para o AcheIAki com <strong>30 dias grátis</strong> (ou <strong>90 dias no Lote Fundador</strong>) e <strong>0% de comissão sobre seus pedidos</strong>.</p>')
                 + '<div class="aki-empty-actions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
-                + (ehCompradorLogado ? '' : '<a href="loja/loja-demonstracao-acheiaki/" class="mkt-btn-prim" style="text-decoration:none;display:inline-flex;align-items:center;">Abrir Loja Demonstração</a>')
+                + '<a href="/cadastro.html" class="mkt-btn-prim" style="text-decoration:none;display:inline-flex;align-items:center;">Seja o primeiro desta categoria</a>'
+                + (ehCompradorLogado ? '' : '<a href="loja/loja-demonstracao-acheiaki/" class="mkt-btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;">Ver Loja Demo</a>')
                 + '<button type="button" class="mkt-btn-outline" id="aki-empty-indicar-loja">Indicar uma loja</button>'
-                + '<a href="cadastro.html" class="mkt-btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;">Sou lojista, quero cadastrar</a>'
                 + '<button type="button" class="mkt-btn-outline" id="aki-empty-limpar-filtros">Limpar filtros</button>'
                 + '</div></div>';
 

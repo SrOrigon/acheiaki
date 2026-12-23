@@ -115,26 +115,20 @@
             banner.id = 'aki-lgpd-banner';
             banner.className = 'aki-lgpd-banner';
             banner.setAttribute('role', 'dialog');
-            banner.setAttribute('aria-label', 'Permissão para mostrar preços perto de você');
+            banner.setAttribute('aria-label', 'Aviso de cookies e privacidade');
             banner.hidden = Boolean(ler()) || portalAberto;
             banner.innerHTML = ''
                 + '<div class="aki-lgpd-banner-top">'
-                + '<div class="aki-lgpd-ico"><i class="fa-solid fa-shield-halved"></i></div>'
-                + '<div>'
-                + '<h3 style="font-size:1.12rem;">Posso mostrar os melhores preços perto de você?</h3>'
-                + '<p style="font-size:0.95rem;">Guardamos seu carrinho e, com sua permissão, usamos o que você procura para mostrar comida mais barata na sua cidade. <a href="termos.html" target="_blank">Termos</a> · <a href="privacidade.html" target="_blank">Privacidade</a></p>'
-                + '</div>'
+                + '<p>Usamos cookies essenciais e de personalização. <a href="privacidade.html" target="_blank">Privacidade</a></p>'
                 + '</div>'
                 + '<div class="aki-lgpd-btns">'
-                + '<button type="button" class="aki-lgpd-btn aki-lgpd-btn-ghost" id="aki-lgpd-config">Escolher</button>'
-                + '<button type="button" class="aki-lgpd-btn aki-lgpd-btn-sec" id="aki-lgpd-essencial">Só o básico</button>'
-                + '<button type="button" class="aki-lgpd-btn aki-lgpd-btn-prim" id="aki-lgpd-aceitar" style="font-size:0.92rem;padding:10px 16px;"><i class="fa-solid fa-check"></i> Sim, pode mostrar</button>'
+                + '<button type="button" class="aki-lgpd-btn aki-lgpd-btn-sec" id="aki-lgpd-essencial">Recusar</button>'
+                + '<button type="button" class="aki-lgpd-btn aki-lgpd-btn-prim" id="aki-lgpd-aceitar">Aceitar</button>'
                 + '</div>';
             document.body.appendChild(banner);
 
             document.getElementById('aki-lgpd-aceitar').addEventListener('click', () => salvar(true));
             document.getElementById('aki-lgpd-essencial').addEventListener('click', () => salvar(false));
-            document.getElementById('aki-lgpd-config').addEventListener('click', abrirPreferencias);
         } else if (portalAberto) {
             document.getElementById('aki-lgpd-banner').hidden = true;
         }

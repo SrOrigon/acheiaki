@@ -2,8 +2,8 @@
 /**
  * Catálogo Oficial de Planos e Controle Real de Recursos (Feature Gating) — AcheIAki
  * Modelo comercial: 1 Unidade Física = 1 Assinatura, 0% comissão por pedido:
- *   - start (R$ 49,90/mês)    — Até 100 pedidos/mês e 30 produtos
- *   - pro   (R$ 99,90/mês)    — MAIS ESCOLHIDO: Até 300 pedidos/mês, 80 produtos, Cozinha e 30 recuperações/mês
+ *   - start (R$ 49,90/mês)    — Até 100 pedidos/mês e 80 produtos
+ *   - pro   (R$ 99,90/mês)    — RECOMENDADO: Até 300 pedidos/mês, 150 produtos, Cozinha e 30 recuperações/mês
  *   - scale (R$ 169,90/mês)   — Pedidos/produtos ilimitados (sem taxa por venda),
  *                               até 1.000 disparos ativos WhatsApp/IA/mês, IA 24h, CSV livre e Selo Oficial
  */
@@ -108,7 +108,7 @@ function pz_planos_catalogo(?array $saasCfg = null): array
             'selo_marketplace' => '',
             'limites' => [
                 'max_pedidos_mes' => 100,
-                'max_produtos' => 30,
+                'max_produtos' => 80,
                 'max_recuperacoes_mes' => 0,
                 'max_funcionarios' => 0,
                 'max_unidades' => 1,
@@ -143,7 +143,7 @@ function pz_planos_catalogo(?array $saasCfg = null): array
             ],
             'itens_destaque' => [
                 '0% de comissão por pedido · até 100 pedidos/mês',
-                'Até 30 produtos cadastrados com WebP automático (< 150 KB)',
+                'Até 80 produtos cadastrados com WebP automático (< 150 KB)',
                 'Painel simples de pedidos e link curto (/sua-loja)',
                 'Sem tela de cozinha/motoboy, robô automático ou CSV de clientes',
             ],
@@ -153,7 +153,7 @@ function pz_planos_catalogo(?array $saasCfg = null): array
             'nome' => 'Pro',
             'subtitulo' => 'Crescimento com cozinha e recuperação',
             'publico' => 'O favorito das lojas: até 300 pedidos/mês com Tela de Cozinha, cupons e recuperação de carrinho.',
-            'badge' => 'Mais escolhido',
+            'badge' => 'Recomendado',
             'recomendado' => true,
             'preco_mensal' => $pPro,
             'preco_anual' => $aPro,
@@ -163,7 +163,7 @@ function pz_planos_catalogo(?array $saasCfg = null): array
             'selo_marketplace' => '',
             'limites' => [
                 'max_pedidos_mes' => 300,
-                'max_produtos' => 80,
+                'max_produtos' => 150,
                 'max_recuperacoes_mes' => 30,
                 'max_funcionarios' => 3,
                 'max_unidades' => 1,
