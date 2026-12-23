@@ -602,8 +602,11 @@ $akiServeHtmlWithSeo = static function (string $filePath, ?string $tenantSlug = 
 
         if ($tenantSlug === null && in_array($baseFile, ['marketplace.html', 'vender.html', 'cadastro.html', 'termos.html', 'privacidade.html'], true) && strpos($html, 'id="aki-institucional-rodape"') === false) {
             $regiaoTxt = $cidAtPlat !== '' ? $cidAtPlat : 'Comércio e delivery local no Brasil';
-            $wppHref = $zapPlat !== '' ? ('https://wa.me/' . $zapPlat) : 'https://wa.me/5521988366537';
-            $wppShow = $zapPlat !== '' ? ('+' . htmlspecialchars($zapPlat, ENT_QUOTES, 'UTF-8')) : '+55 21 98836-6537';
+            if ($zapPlat === '' || $zapPlat === '5521988366537') {
+                $zapPlat = '5521976155163';
+            }
+            $wppHref = 'https://wa.me/' . $zapPlat;
+            $wppShow = $zapPlat === '5521976155163' ? '+55 21 97615-5163' : ('+' . htmlspecialchars($zapPlat, ENT_QUOTES, 'UTF-8'));
             $rodapeEmpresa = '<section id="aki-institucional-rodape" aria-label="Quem faz o AcheIAki e Contato Comercial" style="max-width:1120px;margin:0 auto 92px;padding:20px 18px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;font-size:0.86rem;color:#334155;line-height:1.55;">'
                 . '<div id="quem-faz" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;">'
                 . '<div><strong style="display:block;color:#0F172A;margin-bottom:4px;font-size:0.95rem;">Quem faz o AcheIAki</strong>'
